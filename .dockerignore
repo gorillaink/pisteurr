@@ -1,0 +1,8 @@
+.git
+.codex
+AGENTS.md
+docs
+tests
+artifacts
+**/__pycache__
+.env

@@ -1,0 +1,77 @@
+services:
+  pisteurr:
+    build:
+      context: .
+    image: pisteurr:local
+    container_name: pisteurr
+    init: true
+    restart: unless-stopped
+    user: "${PUID:-99}:${PGID:-100}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${WEB_BIND_IP:-127.0.0.1}:${WEB_PORT:-8787}:8080"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    environment:
+      PISTE_BIND: 0.0.0.0
+      PISTE_PORT: "8080"
+      PISTE_SOURCE: /media/source
+      PISTE_OUTPUT: /media/output
+    volumes:
+      - type: bind
+        source: ${SOURCE_MOVIES:?Définir SOURCE_MOVIES dans .env}
+        target: /media/source/movies
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_TV:?Définir SOURCE_TV dans .env}
+        target: /media/source/tv
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_ANIMES:?Définir SOURCE_ANIMES dans .env}
+        target: /media/source/animes
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_DOCUMENTAIRES:?Définir SOURCE_DOCUMENTAIRES dans .env}
+        target: /media/source/documentaires
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_REALITYTV:?Définir SOURCE_REALITYTV dans .env}
+        target: /media/source/realitytv
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_SHORTS:?Définir SOURCE_SHORTS dans .env}
+        target: /media/source/shorts
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_STANDUPS:?Définir SOURCE_STANDUPS dans .env}
+        target: /media/source/standups
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_THEATRE:?Définir SOURCE_THEATRE dans .env}
+        target: /media/source/theatre
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${OUTPUT_DIR:?Définir OUTPUT_DIR dans .env}
+        target: /media/output
+        bind:
+          create_host_path: false

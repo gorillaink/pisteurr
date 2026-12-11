@@ -1,0 +1,4 @@
+# Third-party notices
+
+- **FFmpeg** is provided by the Debian Bookworm package in the runtime image. Its build configuration and corresponding license notices are distributed by the base image/package repositories.
+- **whisper.cpp** is built from upstream tag `v1.9.6`, commit `96ec4d9823e9d0211944172da35f9f29134af990`; upstream source is available at [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) and is licensed under MIT. The build downloads OpenAI Whisper's multilingual `base` model in ggml format from [ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp), pinned by SHA-1 `465707469ff3a37a2b9b8d8f89f2f99de7299dac`. The model is distributed under the OpenAI Whisper MIT license. The model weights are embedded in the Docker image and are not part of this source repository.

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b171b">
+  <title>PISTEURR</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">≋</span>PISTEURR</div>
+    <div class="topright"><span class="dot" aria-hidden="true"></span><span data-i18n>Médiathèque du serveur</span><label for="ui-locale" class="locale-label" data-i18n>Langue de l’interface</label>
+      <select id="ui-locale" class="control" aria-label="Langue de l’interface"><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select>
+      <button id="settings-toggle" class="secondary settings-toggle" type="button" data-i18n>Préférences</button>
+    </div>
+  </header>
+
+  <section id="settings-panel" class="settings-panel panel" aria-labelledby="settings-title" hidden>
+    <div class="panelhead"><h2 id="settings-title" tabindex="-1" data-i18n>Préférences</h2><button id="settings-close" class="secondary" type="button" data-i18n>Fermer</button></div>
+    <div class="settings-body">
+      <fieldset id="preferred-languages" class="preferred-languages">
+        <legend data-i18n>Langues audio à conserver par défaut</legend>
+        <div class="language-options">
+          <label><input type="checkbox" value="eng" checked> English</label>
+          <label><input type="checkbox" value="fra" checked> Français</label>
+          <label><input type="checkbox" value="deu"> Deutsch</label>
+          <label><input type="checkbox" value="spa"> Español</label>
+          <label><input type="checkbox" value="nld"> Nederlands</label>
+          <label><input type="checkbox" value="ita"> Italiano</label>
+          <label><input type="checkbox" value="por"> Português</label>
+          <label><input type="checkbox" value="jpn"> 日本語</label>
+          <label><input type="checkbox" value="zho"> 中文</label>
+          <label><input type="checkbox" value="ara"> العربية</label>
+          <label><input type="checkbox" value="rus"> Русский</label>
+          <label><input type="checkbox" value="und"> <span data-i18n>Langue inconnue</span></label>
+        </div>
+        <p class="help"><span data-i18n>Les autres langues seront désélectionnées à l’ouverture du prochain fichier.</span> <span data-i18n>Les réglages du fichier courant ne changent pas.</span></p>
+      </fieldset>
+    </div>
+  </section>
+
+  <main>
+    <div class="intro">
+      <h1>Nettoyer les pistes d’une vidéo</h1>
+      <p data-i18n>Choisissez les pistes à garder. Votre vidéo est copiée sans encodage.</p>
+    </div>
+
+    <div class="shell">
+      <aside class="panel librarypanel" aria-labelledby="library-title">
+        <div class="panelhead">
+          <h2 id="library-title" data-i18n>Dossiers vidéo</h2>
+          <span class="count" id="file-count" hidden></span>
+        </div>
+        <div class="library">
+          <nav id="breadcrumbs" class="breadcrumbs" aria-label="Dossier de la médiathèque"></nav>
+          <input id="search" class="search" type="search" placeholder="Rechercher dans ce dossier" aria-label="Rechercher dans le dossier affiché" disabled>
+          <p id="library-status" class="small" role="status">Chargement de la bibliothèque…</p>
+          <button id="refresh" class="secondary" type="button" data-i18n hidden>Réessayer</button>
+          <div id="files" class="files"></div>
+        </div>
+        <div class="libraryfoot"><strong data-i18n>Source serveur en lecture seule</strong><br><span data-i18n>Les fichiers originaux restent à leur place.</span></div>
+      </aside>
+
+      <section class="panel" aria-labelledby="source-title">
+        <div class="source">
+          <div class="eyebrow" data-i18n>Fichier sélectionné</div>
+          <h2 id="source-title" tabindex="-1" data-i18n>Choisissez une source</h2>
+          <p id="source-meta" role="status" data-i18n>Sélectionnez un fichier dans la bibliothèque pour afficher ses pistes.</p>
+          <button id="back" class="secondary" type="button" data-i18n hidden>Revenir à la bibliothèque</button>
+        </div>
+        <div id="tracks"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="output-title">
+        <div class="panelhead"><h2 id="output-title" data-i18n>Préparer la sortie</h2></div>
+        <div class="output">
+          <form id="output-form" novalidate>
+            <fieldset id="output-controls" disabled>
+              <legend data-i18n>Format du fichier</legend>
+              <div class="format">
+                <label><input type="radio" name="format" value="mkv" checked><span>MKV</span></label>
+                <label><input type="radio" name="format" value="mp4"><span>MP4</span></label>
+              </div>
+              <label class="field" for="output-name" data-i18n>Nom du fichier</label>
+              <input class="control" id="output-name" type="text" aria-describedby="output-help name-issue" autocomplete="off" spellcheck="false">
+              <p class="help" id="output-help" data-i18n>Enregistré dans le dossier de sortie séparé.</p>
+              <p id="name-issue" class="warning" role="status" hidden></p>
+            </fieldset>
+
+            <div class="summary" id="summary" hidden>
+              <dl>
+                <div class="summaryrow"><dt data-i18n>Vidéo</dt><dd data-i18n>Copie sans encodage</dd></div>
+                <div class="summaryrow"><dt data-i18n>Pistes audio en sortie</dt><dd id="audio-outputs">0</dd></div>
+                <div class="summaryrow"><dt data-i18n>Chapitres</dt><dd id="chapters"></dd></div>
+                <div class="summaryrow"><dt data-i18n>Éléments écartés</dt><dd id="excluded"></dd></div>
+              </dl>
+              <ul id="probe-warnings" class="notice" hidden></ul>
+              <p class="notice" data-i18n>Les sous-titres incrustés dans l’image restent visibles.</p>
+            </div>
+
+            <p id="compatibility-status" class="warning" role="status" hidden></p>
+            <button id="start" class="primary" type="submit" disabled><span data-i18n>Créer le fichier</span> <span aria-hidden="true">→</span></button>
+          </form>
+
+          <div id="job" class="status" tabindex="-1" hidden>
+            <div id="job-announcement" role="status" aria-atomic="true">
+              <strong id="job-title"></strong>
+              <p id="job-message"></p>
+            </div>
+            <button id="rename-output" class="secondary" type="button" data-i18n hidden>Modifier le nom</button>
+            <progress id="job-progress" max="100" aria-label="Progression du traitement" hidden></progress>
+            <p id="job-percent" class="percent" aria-hidden="true" hidden></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+name: PISTEURR CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  container-and-media-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container (includes pinned local language detector)
+        run: docker build --tag pisteurr:ci .
+      - name: Generate isolated media fixtures
+        run: |
+          mkdir -p "$RUNNER_TEMP/pisteurr/output"
+          ./tests/fixtures.sh "$RUNNER_TEMP/pisteurr/source"
+          sudo chown -R 10001:10001 "$RUNNER_TEMP/pisteurr/output"
+      - name: Start isolated container
+        run: |
+          docker run --detach --rm --name pisteurr-ci \
+            --publish 127.0.0.1:8787:8080 \
+            --mount "type=bind,source=$RUNNER_TEMP/pisteurr/source,target=/media/source,readonly" \
+            --mount "type=bind,source=$RUNNER_TEMP/pisteurr/output,target=/media/output" \
+            pisteurr:ci
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8787/healthz; then exit 0; fi
+            sleep 2
+          done
+          docker logs pisteurr-ci
+          exit 1
+      - name: Verify audio, stream copy, path guards and publication
+        run: |
+          python3 tests/smoke.py --url http://127.0.0.1:8787 \
+            --source "$RUNNER_TEMP/pisteurr/source" \
+            --output "$RUNNER_TEMP/pisteurr/output" \
+            --test-language-detector
+      - name: Verify JavaScript syntax
+        run: |
+          node --check web/app.js
+          node --check web/i18n.js
+      - name: Stop isolated container
+        if: always()
+        run: docker stop pisteurr-ci || true

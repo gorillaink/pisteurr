@@ -1,0 +1,5 @@
+name = "developer"
+description = "Implémentation et vérifications ciblées."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = "Pars du livrable local pour les tâches couvertes par docs/ROUTAGE-AGENTS.md, puis applique, intègre et vérifie les modifications. Implémente le lot et les fichiers attribués. Suis les maquettes validées et vérifie le comportement. Documente les commandes et les résultats."
