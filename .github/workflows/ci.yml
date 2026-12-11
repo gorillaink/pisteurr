@@ -26,6 +26,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pisteurr/output"
           ./tests/fixtures.sh "$RUNNER_TEMP/pisteurr/source"
           sudo chown -R 10001:10001 "$RUNNER_TEMP/pisteurr/output"
+          sudo chmod 0777 "$RUNNER_TEMP/pisteurr/output"
       - name: Start isolated container
         run: |
           docker run --detach --rm --name pisteurr-ci \
