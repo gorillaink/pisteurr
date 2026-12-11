@@ -255,6 +255,7 @@ progress { display: block; width: 100%; height: 8px; margin-top: 12px; accent-co
 }
 
 .locale-label { color: var(--muted); font-size: 12px; }
+.topright .secondary { width: auto; margin-top: 0; }
 .topright .control { max-width: 130px; }
 .settings-panel { margin: 12px 32px 18px auto; max-width: 760px; }
 .settings-body { padding: 18px; }
@@ -274,6 +275,8 @@ progress { display: block; width: 100%; height: 8px; margin-top: 12px; accent-co
 .audio-assist .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .audio-assist .actions button { min-height: 40px; }
 @media (max-width: 700px) {
+  .top { height: auto; min-height: 64px; padding: 10px 15px; flex-direction: column; align-items: stretch; gap: 8px; }
+  .topright { width: 100%; justify-content: space-between; }
   .topright { gap: 7px; }
   .topright .locale-label { display: none; }
   .topright .control { max-width: 92px; }

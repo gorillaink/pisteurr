@@ -17,6 +17,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build container (includes pinned local language detector)
         run: docker build --tag pisteurr:ci .
+      - name: Install fixture and verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
       - name: Generate isolated media fixtures
         run: |
           mkdir -p "$RUNNER_TEMP/pisteurr/output"

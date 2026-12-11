@@ -8,12 +8,13 @@
 
 ## BLI-003 — PISTEURR
 
-- Repo privé créé : `https://github.com/gorillaink/pisteurr`. Code prêt pour le premier push après la revue des fichiers versionnés.
+- Repo privé créé et initialisé : `https://github.com/gorillaink/pisteurr`. Premier commit publié sur `main` : `2498636`.
 - `app.py` et `media.py` prennent en charge la copie originale et les variantes AAC, AC-3 et Opus pour une même piste; l’extrait et la détection passent par un worker local partagé. La détection ne choisit pas à la place de l’utilisateur.
 - `web/` contient les préférences persistantes de langue audio, la locale d’interface fr/en/de/es et le parcours de suggestion/confirmation. L’écoute et l’analyse sont exécutées sur le serveur Docker local, sans service cloud.
-- La maquette active couvre les variantes, préférences et détection simulée. La vérification à 375 px a révélé puis corrigé un débordement d’en-tête; les préférences de la maquette restent éditables et la confirmation suit leur valeur.
+- La maquette active couvre les variantes, préférences et détection simulée. La vérification à 375 px a révélé puis corrigé un débordement d’en-tête. Le navigateur a ensuite révélé le même problème dans l’application réelle, causé par la largeur globale du bouton secondaire; corrigé dans `web/styles.css` et vérifié à 375 et 1440 px, avec une piste de langue inconnue affichée.
+- L’aperçu d’une piste inconnue a répondu `audio/mpeg` avec 12 892 octets dans le scénario synthétique. Le binaire Whisper n’existe pas sur l’environnement natif : l’API annonce proprement la fonctionnalité indisponible et conserve la sélection. La CI construit puis vérifie cette dépendance dans Docker.
 - La recette `tests/smoke.py` passe sur médias synthétiques : vidéo inchangée, copie et variantes audio multiples, codecs/langues, navigation confinée, collisions et nettoyage des temporaires. Syntaxe Python et JavaScript passée.
-- La machine de développement n’a pas de daemon Docker ni CMake; l’image n’a donc pas été construite ici. `.github/workflows/ci.yml` fera un build complet de whisper.cpp, puis exécutera la détection sur une piste synthétique dans un conteneur isolé après le push.
+- La machine de développement n’a pas de daemon Docker ni CMake; l’image n’a donc pas été construite ici. Le premier build GitHub a compilé whisper.cpp, mais le runner ne possédait pas `ffmpeg` pour produire les fixtures. Le workflow installe cette dépendance avant la génération; une seconde exécution sur le commit final est requise.
 - Le conteneur du NAS n’a pas été modifié. Le déploiement reste à approuver après preuve CI et revue des changements.
 
 ## Première itération
