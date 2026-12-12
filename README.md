@@ -40,7 +40,7 @@ Le Dockerfile construit `whisper.cpp` depuis la révision épinglée et téléch
 
 Les huit bibliothèques vidéo sont montées indépendamment en lecture seule; `downloads`, `photos`, `music` et les autres dossiers adjacents ne sont pas exposés. `/mnt/user/output` est le dossier de sortie persistant configuré par défaut. Celui-ci doit être inscriptible par `PUID:PGID` et supporter les liens physiques.
 
-**État du NAS :** le preview `piste-claire-preview` tourne jusqu’à la fin de la migration autorisée. Le moteur Docker installé n’expose pas `docker compose`; le déploiement s’effectue depuis Mombasa avec `scripts/deploy-to-unraid.sh`, puis `scripts/deploy-unraid.sh` sur le NAS.
+**État du NAS :** PISTEURR est déployé et sain sous le nom de conteneur `pisteurr`, sur `127.0.0.1:8787`. Le moteur Docker installé n’expose pas `docker compose`; le déploiement et les mises à jour s’effectuent depuis Mombasa avec `scripts/deploy-to-unraid.sh`, puis `scripts/deploy-unraid.sh` sur le NAS. Le déploiement du commit `4f08aee` a remplacé le preview après vérification du healthcheck.
 
 ## Développement et recette
 

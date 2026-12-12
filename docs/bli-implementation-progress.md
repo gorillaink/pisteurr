@@ -2,9 +2,9 @@
 
 | BLI | État | Périmètre et preuves |
 | --- | --- | --- |
-| [BLI-001](backlog/BLI-001.md) | Recette terminée, preview actif | Nettoyage vidéo avec choix d’une source dans la médiathèque serveur par navigation dossier. |
-| [BLI-002](backlog/BLI-002.md) | Configuration Compose et scripts de transfert/déploiement prêts | Chemins, port et identité configurables dans `.env`; Compose pour les hôtes standards, archive SSH depuis Mombasa et CLI avec healthcheck/rollback sur PluckyPuffin. |
-| [BLI-003](backlog/BLI-003.md) | Implémenté et recette CI passée ; déploiement NAS en attente d’approbation humaine | Marque PISTEURR, sorties audio multiples par piste, préférences et quatre locales, suggestion Whisper locale à confirmer, dépôt privé et CI Docker. |
+| [BLI-001](backlog/BLI-001.md) | Déployé et sain sur PluckyPuffin | Nettoyage vidéo avec choix d’une source dans la médiathèque serveur par navigation dossier. |
+| [BLI-002](backlog/BLI-002.md) | Déployé ; mises à jour par script SSH | Chemins, port et identité configurables dans `.env`; Compose pour les hôtes standards, archive SSH depuis Mombasa et CLI avec healthcheck/rollback sur PluckyPuffin. |
+| [BLI-003](backlog/BLI-003.md) | Déployé et sain | Marque PISTEURR, sorties audio multiples par piste, préférences et quatre locales, suggestion Whisper locale à confirmer, dépôt privé et CI Docker. |
 
 ## BLI-003 — PISTEURR
 
@@ -15,13 +15,13 @@
 - L’aperçu d’une piste inconnue a répondu `audio/mpeg` avec 12 892 octets dans le scénario synthétique. Le binaire Whisper n’existe pas sur l’environnement natif : l’API annonce proprement la fonctionnalité indisponible et conserve la sélection. La CI construit puis vérifie cette dépendance dans Docker.
 - La recette `tests/smoke.py` passe sur médias synthétiques : vidéo inchangée, copie et variantes audio multiples, codecs/langues, navigation confinée, collisions et nettoyage des temporaires. Syntaxe Python et JavaScript passée.
 - La machine de développement n’a pas de daemon Docker ni CMake. Le run GitHub Actions `48907202324` passe sur le commit `95b41db` : build de l’image, vérification des dépendances et du hash modèle, recette média complète, détection Whisper fonctionnelle sur une fixture vocale `eng` vérifiée par SHA-256, score brut borné et confirmation requise. L’analyse a révélé puis corrigé le WAV streamé à taille inconnue, et le helper est lié statiquement pour éviter une dépendance runtime manquante. Python, JavaScript et le reste des tests média passent.
-- Le conteneur du NAS n’a pas été modifié. Le dépôt privé `gorillaink/pisteurr` sur `main` contient les changements. Comme Docker Compose et les identifiants GitHub manquent sur PluckyPuffin, `scripts/deploy-to-unraid.sh` transfère un commit propre depuis Mombasa ; `scripts/deploy-unraid.sh` applique ensuite les montages et protections via Docker CLI. Le run CI `48909992467` valide la syntaxe, la simulation `.env.example`, le remplacement après healthcheck et la restauration du preview en cas d’échec, puis passe le build et la recette média complète. Une approbation humaine a été reçue ; le remplacement est en cours de préparation.
+- Le dépôt privé `gorillaink/pisteurr` sur `main` contient les changements. Comme Docker Compose et les identifiants GitHub manquent sur PluckyPuffin, `scripts/deploy-to-unraid.sh` transfère un commit propre depuis Mombasa ; `scripts/deploy-unraid.sh` applique ensuite les montages et protections via Docker CLI. Le run CI `48909992467` valide le rollback simulé et `48952779892` valide également le wrapper de transfert. Le commit `4f08aee` a été transféré sur PluckyPuffin ; le déploiement a remplacé `piste-claire-preview` par `pisteurr` après healthcheck sain. `/healthz`, le titre PISTEURR, les huit sources en lecture seule et l’écriture temporaire dans `/mnt/user/output` ont été vérifiés. Les protections du conteneur sont actives. Aucun transcodage n’était actif au basculement.
 
 ## Première itération
 
 Le besoin et les critères ont été cadrés par le BA Sol. Le workflow du projet est défini dans `AGENTS.md`. Les profils de rôle et la limite de trois sous-agents sont configurés dans `.codex/`.
 
-Le conteneur cible est PluckyPuffin (x86-64, Docker Engine 29.8.2). Le preview `piste-claire-preview` est actif sur `127.0.0.1:8787`, accessible par tunnel SSH depuis Mombasa. Sa source est constituée des huit dossiers vidéo montés séparément en lecture seule ; les autres contenus du share Plex ne sont pas visibles. `/media/output` est le bind persistant `/mnt/user/output`, inscriptible par l’UID/GID `99:100`. Le conteneur utilise `restart=unless-stopped`. L’écriture du dossier de sortie a été vérifiée avec un fichier temporaire aussitôt supprimé ; aucune conversion n’a été relancée. L’application n’est pas publiée via le reverse proxy. Le Docker CLI est disponible ; Compose ne l’est pas, d’où le script de migration et de mise à jour.
+Le conteneur cible est PluckyPuffin (x86-64, Docker Engine 29.8.2). `pisteurr` est actif sur `127.0.0.1:8787`, accessible par tunnel SSH depuis Mombasa. Sa source est constituée des huit dossiers vidéo montés séparément en lecture seule ; les autres contenus du share Plex ne sont pas visibles. `/media/output` est le bind persistant `/mnt/user/output`, inscriptible par l’UID/GID `99:100`. Le conteneur utilise `restart=unless-stopped`, rootfs lecture seule, capacités retirées et `no-new-privileges`. Le dossier de sortie a été vérifié avec un fichier temporaire aussitôt supprimé. L’application n’est pas publiée via le reverse proxy. Le Docker CLI est disponible ; Compose ne l’est pas.
 
 ## Routage des travaux suivants
 

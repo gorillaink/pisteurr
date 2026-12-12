@@ -65,7 +65,7 @@ La recette vérifie que `GET /api/files?path=…` ne retourne que les enfants im
 
 Le navigateur sur le serveur synthétique couvre recherche dans le dossier, ouverture, focus du fil d’Ariane, sélection d’une vidéo imbriquée, remontée à la racine sans perdre la sélection inspectée, viewport 375 px et cibles tactiles de 44 px. La maquette couvre les mêmes transitions et l’état vide ; elle ne simule pas encore l’erreur de chargement.
 
-## Preview PluckyPuffin
+## Preview PluckyPuffin avant migration
 
 Le conteneur `piste-claire-preview` sert l’image reconstruite sur `127.0.0.1:8787`. Les mounts inspectés sont huit répertoires vidéo sous `/mnt/user/data` vers les enfants correspondants de `/media/source` (lecture seule). `downloads`, `incomplete`, `nextcloud`, `photos`, `music` et `transcode` ne sont pas montés. `/media/output` est le bind persistant `/mnt/user/output` en écriture. Le conteneur utilise un utilisateur non privilégié `99:100`, rootfs en lecture seule, capabilities retirées, aucune publication hors loopback et `restart=unless-stopped`. `GET /api/files` retourne immédiatement les enfants de la racine ; les requêtes vers `movies/en` chargent uniquement ses 4 169 enfants immédiats. La page affiche 4 169 entrées en 0,42 s sur le poste, sans débordement à 375 px.
 
@@ -73,7 +73,13 @@ Depuis la bibliothèque, une vidéo réelle a été choisie dans `/mnt/user/data
 
 Le contrôle de portée demande aussi `/api/files?path=downloads` : il renvoie 404. La liste racine ne contient que les huit bibliothèques montées.
 
-Après l’échec signalé par l’utilisateur, l’ancien conteneur s’est arrêté (code 255 à 20:09:38 CET, avant le reboot ultérieur), avec `OOMKilled=false`. Le journal Docker était vide ; le tmpfs de 2 Gio a disparu avec l’arrêt, donc il est impossible de prouver s’il était plein. L’utilisateur a autorisé son remplacement par le bind persistant `/mnt/user/output`. `docker exec` a confirmé que l’UID conteneur `99:100` peut créer puis supprimer un fichier de contrôle dans ce dossier. Le service est sain ; aucune conversion réelle n’a été relancée.
+Après l’échec signalé par l’utilisateur, l’ancien conteneur s’est arrêté (code 255 à 20:09:38 CET, avant le reboot ultérieur), avec `OOMKilled=false`. Le journal Docker était vide ; le tmpfs de 2 Gio a disparu avec l’arrêt, donc il est impossible de prouver s’il était plein. L’utilisateur a autorisé son remplacement par le bind persistant `/mnt/user/output`. `docker exec` a confirmé que l’UID conteneur `99:100` pouvait créer puis supprimer un fichier de contrôle. Aucune conversion réelle n’a été relancée.
+
+## Déploiement PISTEURR sur PluckyPuffin
+
+CI `48952779892` réussie pour le commit `4f08aee`. L’archive a été transférée depuis Mombasa et le build sur PluckyPuffin a réussi. Le script a attendu l’état `healthy`, puis retiré `piste-claire-preview`.
+
+Après basculement, `pisteurr` est sain sur `127.0.0.1:8787`; `/healthz` retourne `{"status":"ok"}` et la page porte le titre `PISTEURR`. `docker inspect` confirme UID/GID `99:100`, rootfs lecture seule, `cap-drop=ALL`, `no-new-privileges` et `restart=unless-stopped`. Les huit bibliothèques restent en lecture seule et `/mnt/user/output` en lecture/écriture ; une création/suppression temporaire via le processus applicatif a confirmé l’écriture. Aucun FFmpeg n’était actif au basculement. Aucun transcodage réel n’a été effectué dans cette recette de déploiement.
 
 ## Recette native de BLI-003 — PISTEURR
 
