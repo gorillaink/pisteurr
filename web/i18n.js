@@ -223,6 +223,13 @@
     const saved = audioLanguages();
     for (const input of document.querySelectorAll("#preferred-languages input")) input.checked = matchLanguage(input.value, saved);
   }
+  const previewMessages = {
+    en: { "Préparer l’extrait de 20 secondes": "Prepare 20-second excerpt", "Préparation de l’extrait…": "Preparing excerpt…", "Extrait prêt. Appuyez sur lecture pour l’écouter.": "Excerpt ready. Press play to listen.", "Le serveur n’a pas renvoyé un extrait audio lisible.": "The server did not return a playable audio excerpt.", "L’extrait audio est vide ou trop volumineux.": "The audio excerpt is empty or too large." },
+    de: { "Préparer l’extrait de 20 secondes": "20-Sekunden-Ausschnitt vorbereiten", "Préparation de l’extrait…": "Ausschnitt wird vorbereitet…", "Extrait prêt. Appuyez sur lecture pour l’écouter.": "Ausschnitt bereit. Zum Anhören auf Wiedergabe drücken.", "Le serveur n’a pas renvoyé un extrait audio lisible.": "Der Server hat keinen abspielbaren Audioausschnitt zurückgegeben.", "L’extrait audio est vide ou trop volumineux.": "Der Audioausschnitt ist leer oder zu groß." },
+    es: { "Préparer l’extrait de 20 secondes": "Preparar fragmento de 20 segundos", "Préparation de l’extrait…": "Preparando fragmento…", "Extrait prêt. Appuyez sur lecture pour l’écouter.": "Fragmento listo. Pulsa reproducir para escucharlo.", "Le serveur n’a pas renvoyé un extrait audio lisible.": "El servidor no devolvió un fragmento de audio reproducible.", "L’extrait audio est vide ou trop volumineux.": "El fragmento de audio está vacío o es demasiado grande." }
+  };
+  for (const locale of Object.keys(previewMessages)) Object.assign(messages[locale], previewMessages[locale]);
+
   window.PisteurrI18n = { t, setText, translate, get locale() { return locale; }, audioLanguages, saveAudioLanguages, matchLanguage, displayLanguages };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();

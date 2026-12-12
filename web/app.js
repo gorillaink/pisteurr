@@ -202,6 +202,7 @@ async function selectFile(path) {
     return;
   }
   probeRequest?.abort();
+  disposeTrackPreviews();
   const controller = new AbortController();
   probeRequest = controller;
   chosenPath = path;
@@ -292,11 +293,63 @@ function createTrack(stream) {
       const assist = element("div", null, "audio-assist");
       assist.append(element("p", "La langue de cette piste n’est pas déclarée. Écoutez un extrait et demandez une suggestion locale. Elle ne modifie pas votre choix avant confirmation.", "help"));
       assist.append(element("p", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.", "help"));
+      const preparePreview = element("button", "Préparer l’extrait de 20 secondes");
+      preparePreview.type = "button";
       const player = element("audio");
       player.controls = true;
-      player.preload = "none";
+      player.preload = "metadata";
+      player.hidden = true;
       player.setAttribute("aria-label", PisteurrI18n.t("Écouter un extrait de 20 secondes") + " · " + description);
-      player.src = "/api/audio-preview?" + new URLSearchParams({ path: inspected.path, index: String(index) });
+      const previewStatus = element("p", null, "status");
+      previewStatus.hidden = true;
+      previewStatus.setAttribute("role", "status");
+      track.previewPlayer = player;
+      track.previewStatus = previewStatus;
+      const previewFailed = () => {
+        PisteurrI18n.setText(previewStatus, "Le navigateur n’a pas pu lire cet extrait audio. Réessayez.");
+        previewStatus.hidden = false;
+        player.hidden = true;
+        preparePreview.hidden = false;
+        preparePreview.disabled = false;
+        if (track.previewUrl) URL.revokeObjectURL(track.previewUrl);
+        track.previewUrl = null;
+        player.removeAttribute("src");
+        player.load();
+      };
+      player.addEventListener("error", previewFailed);
+      player.addEventListener("loadedmetadata", () => {
+        if (!Number.isFinite(player.duration) || player.duration <= 0) previewFailed();
+      });
+      preparePreview.addEventListener("click", async () => {
+        preparePreview.disabled = true;
+        PisteurrI18n.setText(previewStatus, "Préparation de l’extrait…");
+        previewStatus.hidden = false;
+        try {
+          const query = new URLSearchParams({ path: inspected.path, index: String(index) });
+          const response = await fetch("/api/audio-preview?" + query, { cache: "no-store" });
+          if (!response.ok) {
+            const body = await response.json().catch(() => null);
+            throw new Error(body?.message || "Impossible de préparer cet extrait audio.");
+          }
+          if (!response.headers.get("Content-Type")?.startsWith("audio/mpeg")) throw new Error("Le serveur n’a pas renvoyé un extrait audio lisible.");
+          const blob = await response.blob();
+          if (!blob.size || blob.size > 2 * 1024 * 1024) throw new Error("L’extrait audio est vide ou trop volumineux.");
+          track.previewUrl = URL.createObjectURL(blob);
+          if (!tracks.includes(track)) {
+            URL.revokeObjectURL(track.previewUrl);
+            track.previewUrl = null;
+            return;
+          }
+          player.src = track.previewUrl;
+          player.hidden = false;
+          player.load();
+          PisteurrI18n.setText(previewStatus, "Extrait prêt. Appuyez sur lecture pour l’écouter.");
+          preparePreview.hidden = true;
+        } catch (error) {
+          PisteurrI18n.setText(previewStatus, error.message || "Impossible de préparer cet extrait audio.");
+          preparePreview.disabled = false;
+        }
+      });
       const actions = element("div", null, "actions");
       const detect = element("button", "Détecter la langue sur le serveur");
       detect.type = "button";
@@ -340,7 +393,7 @@ function createTrack(stream) {
       });
       uncertain.addEventListener("click", () => showText(result, "La piste reste sélectionnée comme langue inconnue."));
       actions.append(detect, uncertain);
-      assist.append(player, actions, result);
+      assist.append(preparePreview, previewStatus, player, actions, result);
       row.append(assist);
     }
   }
@@ -369,6 +422,17 @@ function renderTracks() {
     return section;
   });
   tracksPanel.replaceChildren(...sections);
+}
+
+function disposeTrackPreviews() {
+  for (const track of tracks) {
+    if (!track.previewUrl) continue;
+    track.previewPlayer?.pause();
+    track.previewPlayer?.removeAttribute("src");
+    track.previewPlayer?.load();
+    URL.revokeObjectURL(track.previewUrl);
+    track.previewUrl = null;
+  }
 }
 
 function renderSummary() {
