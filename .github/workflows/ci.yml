@@ -93,6 +93,7 @@ jobs:
         run: |
           node --check web/app.js
           node --check web/i18n.js
+          node tests/test_i18n_preferences.cjs
       - name: Stop isolated container
         if: always()
         run: docker stop pisteurr-ci || true
