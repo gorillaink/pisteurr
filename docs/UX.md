@@ -60,7 +60,7 @@ L’utilisateur garde une ligne par piste source, puis choisit explicitement les
 
 Un bouton « Préférences » ouvre un panneau de réglages sans quitter la sélection. Langue d’interface (fr/en/de/es) et langues audio conservées par défaut sont séparées. Expliquer « les autres langues démarrent désélectionnées » et indiquer que les choix du fichier courant ne changent pas lors de l’édition des préférences.
 
-Pour une langue non déclarée : étiquette « Langue inconnue », contrôle audio d’un extrait de 20 secondes et action « Détecter la langue sur le serveur ». Pendant la détection, annoncer l’activité. Si résultat exploitable, présenter langue + extrait texte court + avertissement « suggestion, à confirmer », avec boutons « Confirmer la langue » et « Laisser inconnue ». Ne jamais modifier automatiquement la case de conservation. Si silence/musique/erreur, garder la sélection actuelle et donner l’action de décision manuelle.
+Pour une langue non déclarée : étiquette « Langue inconnue », contrôle audio d’un extrait de 20 secondes et action « Détecter la langue sur le serveur ». Pendant la détection, annoncer l’activité. Si résultat exploitable, présenter langue + extrait texte court + avertissement « suggestion, à confirmer », avec le texte transcrit, le score brut du modèle clairement étiqueté non calibré, un avertissement sur les accents et dialogues multilingues, puis les boutons « Confirmer la langue » et « Laisser inconnue ». Ne jamais modifier automatiquement la case de conservation. Si silence/musique/erreur, garder la sélection actuelle et donner l’action de décision manuelle.
 
 ### Structure et états
 

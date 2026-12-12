@@ -46,7 +46,7 @@ DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 PROBE_TIMEOUT = 30
 PROBE_MAX_BYTES = 16 * 1024 * 1024
 AUDIO_EXCERPT_SECONDS = 20
-WHISPER_BINARY = os.environ.get("PISTEUR_WHISPER_BIN", "/usr/local/bin/whisper-cli")
+WHISPER_BINARY = os.environ.get("PISTEUR_WHISPER_BIN", "/usr/local/bin/pisteurr-whisper-language-probe")
 WHISPER_MODEL = os.environ.get("PISTEUR_WHISPER_MODEL", "/opt/whisper/ggml-base.bin")
 WHISPER_TO_ISO639_2 = {
     "en": "eng", "fr": "fra", "de": "deu", "es": "spa", "pt": "por", "it": "ita", "nl": "nld",
@@ -431,44 +431,42 @@ def audio_excerpt(path, source_fd, stream_index, duration, output="mp3"):
 
 
 def detect_audio_language(wav_bytes):
-    """Suggest a spoken language from a small local excerpt; never treat it as truth."""
+    """Suggest a spoken language and its raw model probability; never treat it as truth."""
     if not os.path.isfile(WHISPER_BINARY) or not os.path.isfile(WHISPER_MODEL):
         raise MediaError(503, "language_detector_unavailable", "La détection locale de langue n’est pas installée.")
     with tempfile.TemporaryDirectory(prefix="pisteurr-language-", dir="/tmp") as work:
         wav_path = os.path.join(work, "excerpt.wav")
-        output_prefix = os.path.join(work, "result")
         with open(wav_path, "xb") as audio_file:
             audio_file.write(wav_bytes)
-        command = [
-            WHISPER_BINARY, "-m", WHISPER_MODEL, "-f", wav_path, "-t", "2",
-            "-bo", "1", "-bs", "1", "-l", "auto", "-oj", "-of", output_prefix,
-            "-ng", "-nf", "-sns", "-nt",
-        ]
         try:
             result = subprocess.run(
-                command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                [WHISPER_BINARY, WHISPER_MODEL, wav_path],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, timeout=90, check=False,
             )
             if result.returncode != 0:
                 raise MediaError(422, "language_detection_failed", "L’extrait n’a pas pu être analysé.")
-            with open(output_prefix + ".json", "rb") as json_file:
-                data = json.load(json_file)
-        except MediaError:
-            raise
+            data = json.loads(result.stdout)
         except (OSError, subprocess.TimeoutExpired, ValueError, UnicodeError):
             raise MediaError(422, "language_detection_failed", "L’analyse locale de l’extrait a échoué.") from None
 
-    language = data.get("result", {}).get("language")
-    segments = data.get("transcription", [])
-    transcript = " ".join(
-        segment.get("text", "").strip()
-        for segment in segments if isinstance(segment, dict)
-    ).strip()
+    if not isinstance(data, dict):
+        raise MediaError(422, "language_uncertain", "Aucune parole suffisamment claire pour proposer une langue. Écoutez l’extrait et choisissez vous-même.")
+    language = data.get("language")
+    transcript = data.get("transcript", "").strip()
+    probability = data.get("probability")
     # Whisper can hallucinate on music/silence. Require a minimally useful speech transcript.
     words = [word for word in transcript.split() if any(char.isalpha() for char in word)]
-    if not isinstance(language, str) or not language or len(words) < 4:
+    if (not isinstance(language, str) or not language or len(words) < 4
+            or isinstance(probability, bool) or not isinstance(probability, (int, float))
+            or not math.isfinite(probability) or not 0.0 <= probability <= 1.0):
         raise MediaError(422, "language_uncertain", "Aucune parole suffisamment claire pour proposer une langue. Écoutez l’extrait et choisissez vous-même.")
     language_code = WHISPER_TO_ISO639_2.get(language)
     if language_code is None:
         raise MediaError(422, "language_uncertain", "La langue de l’extrait n’a pas pu être identifiée avec assez de fiabilité.")
-    return {"language": language_code, "transcript": transcript[:240], "needsConfirmation": True}
+    return {
+        "language": language_code,
+        "transcript": transcript[:240],
+        "confidence": float(probability),
+        "needsConfirmation": True,
+    }

@@ -432,8 +432,11 @@ def main():
         )
         require(response.get("needsConfirmation") is True
                 and response.get("language") == "eng"
-                and len(response.get("transcript", "").split()) >= 4, response)
-        print("Whisper local reconnaît l’anglais sur une fixture parlée et exige confirmation.")
+                and len(response.get("transcript", "").split()) >= 4
+                and isinstance(response.get("confidence"), (int, float))
+                and not isinstance(response.get("confidence"), bool)
+                and 0.0 <= response["confidence"] <= 1.0, response)
+        print("Whisper local reconnaît l’anglais, fournit son score de probabilité et exige confirmation.")
 
 
 if __name__ == "__main__":

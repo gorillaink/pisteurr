@@ -291,6 +291,7 @@ function createTrack(stream) {
     if (!language || /^(und|unk|unknown|zxx|mis)$/i.test(language)) {
       const assist = element("div", null, "audio-assist");
       assist.append(element("p", "La langue de cette piste n’est pas déclarée. Écoutez un extrait et demandez une suggestion locale. Elle ne modifie pas votre choix avant confirmation.", "help"));
+      assist.append(element("p", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.", "help"));
       const player = element("audio");
       player.controls = true;
       player.preload = "none";
@@ -313,6 +314,11 @@ function createTrack(stream) {
           track.suggestedLanguage = suggestion.language;
           track.suggestedText = suggestion.transcript;
           showText(result, "Suggestion : " + languageName(suggestion.language) + " — « " + suggestion.transcript + " ». Confirmez avant d’appliquer.");
+          const score = element("span", "Score du modèle (non calibré)");
+          const percentage = new Intl.NumberFormat(PisteurrI18n.locale, { maximumFractionDigits: 0 })
+            .format(suggestion.confidence * 100);
+          score.append(document.createTextNode(": " + percentage + " %"));
+          result.append(document.createElement("br"), score);
           const confirm = element("button", "Confirmer la langue");
           confirm.type = "button";
           confirm.addEventListener("click", () => {

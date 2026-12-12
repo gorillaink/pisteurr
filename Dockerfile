@@ -2,16 +2,23 @@ FROM debian:bookworm-slim AS whisper-build
 ARG DEBIAN_FRONTEND=noninteractive
 ARG WHISPER_CPP_TAG=v1.9.6
 ARG WHISPER_CPP_COMMIT=96ec4d9823e9d0211944172da35f9f29134af990
+COPY tools/whisper-language-probe.cpp /tmp/whisper-language-probe.cpp
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential ca-certificates cmake curl git \
     && rm -rf /var/lib/apt/lists/*
 RUN git clone --quiet --depth 1 --branch "${WHISPER_CPP_TAG}" https://github.com/ggml-org/whisper.cpp.git /src/whisper.cpp \
     && test "$(git -C /src/whisper.cpp rev-parse HEAD)" = "${WHISPER_CPP_COMMIT}" \
+    && cp /tmp/whisper-language-probe.cpp /src/whisper.cpp/examples/cli/ \
+    && printf '%s\n' \
+        'add_executable(pisteurr-whisper-language-probe pisteurr-whisper-language-probe.cpp)' \
+        'include(DefaultTargetOptions)' \
+        'target_link_libraries(pisteurr-whisper-language-probe PRIVATE whisper ${CMAKE_THREAD_LIBS_INIT})' \
+        >> /src/whisper.cpp/examples/cli/CMakeLists.txt \
     && cmake -S /src/whisper.cpp -B /src/whisper.cpp/build \
         -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF \
         -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON -DWHISPER_BUILD_SERVER=OFF \
-    && cmake --build /src/whisper.cpp/build --target whisper-cli --parallel 2 \
-    && install -D /src/whisper.cpp/build/bin/whisper-cli /out/whisper-cli \
+    && cmake --build /src/whisper.cpp/build --target pisteurr-whisper-language-probe --parallel 2 \
+    && install -D /src/whisper.cpp/build/bin/pisteurr-whisper-language-probe /out/pisteurr-whisper-language-probe \
     && mkdir -p /out/models \
     && curl --fail --location --retry 3 \
         https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin \
@@ -22,7 +29,7 @@ FROM python:3.12-slim-bookworm AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg libgomp1 libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=whisper-build /out/whisper-cli /usr/local/bin/whisper-cli
+COPY --from=whisper-build /out/pisteurr-whisper-language-probe /usr/local/bin/pisteurr-whisper-language-probe
 COPY --from=whisper-build /out/models/ggml-base.bin /opt/whisper/ggml-base.bin
 WORKDIR /app
 RUN mkdir -p /media/source /media/output
@@ -31,7 +38,7 @@ COPY web/ ./web/
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     PISTE_BIND=0.0.0.0 PISTE_PORT=8080 \
     PISTE_SOURCE=/media/source PISTE_OUTPUT=/media/output \
-    PISTEUR_WHISPER_BIN=/usr/local/bin/whisper-cli \
+    PISTEUR_WHISPER_BIN=/usr/local/bin/pisteurr-whisper-language-probe \
     PISTEUR_WHISPER_MODEL=/opt/whisper/ggml-base.bin
 USER 10001:10001
 EXPOSE 8080
