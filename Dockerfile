@@ -17,7 +17,7 @@ RUN git clone --quiet --depth 1 --branch "${WHISPER_CPP_TAG}" https://github.com
     && cmake -S /src/whisper.cpp -B /src/whisper.cpp/build \
         -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF \
         -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON -DWHISPER_BUILD_SERVER=OFF \
-    && cmake --build /src/whisper.cpp/build --target whisper-cli pisteurr-whisper-language-probe --parallel 2 \
+    && cmake --build /src/whisper.cpp/build --target whisper-cli parakeet pisteurr-whisper-language-probe --parallel 2 \
     && cmake --install /src/whisper.cpp/build --prefix /out/usr/local \
     && install -D /src/whisper.cpp/build/bin/pisteurr-whisper-language-probe /out/pisteurr-whisper-language-probe \
     && mkdir -p /out/models \
