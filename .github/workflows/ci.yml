@@ -25,6 +25,16 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/pisteurr/output"
           ./tests/fixtures.sh "$RUNNER_TEMP/pisteurr/source"
+          curl --fail --location --retry 3 \
+            https://github.com/ggml-org/whisper.cpp/raw/refs/tags/v1.9.6/samples/jfk.wav \
+            --output "$RUNNER_TEMP/pisteurr/jfk.wav"
+          printf '%s  %s\n' \
+            59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e \
+            "$RUNNER_TEMP/pisteurr/jfk.wav" | sha256sum --check
+          ffmpeg -v error -nostdin -f lavfi -i 'color=c=black:s=64x64:r=1:d=11' \
+            -i "$RUNNER_TEMP/pisteurr/jfk.wav" -map 0:v:0 -map 1:a:0 \
+            -c:v libx264 -threads:v 1 -pix_fmt yuv420p -c:a aac -b:a 64k \
+            -metadata:s:a:0 language=und -shortest "$RUNNER_TEMP/pisteurr/source/speech.mkv"
           sudo chown -R 10001:10001 "$RUNNER_TEMP/pisteurr/output"
       - name: Start isolated container
         run: |

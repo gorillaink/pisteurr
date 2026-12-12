@@ -241,7 +241,8 @@ def run(api, source_root, output_root, test_write_failure, gate):
     require(source_root != output_root and source_root not in output_root.parents
             and output_root not in source_root.parents, "Utiliser deux dossiers de recette disjoints")
     prefix = f"recette-{uuid.uuid4().hex[:8]}"
-    sources = {path: checksum(source_root / path) for path in FIXTURES}
+    fixtures = FIXTURES | ({"speech.mkv"} if (source_root / "speech.mkv").is_file() else set())
+    sources = {path: checksum(source_root / path) for path in fixtures}
     initial_output = set(output_root.iterdir())
     created = set()
 
@@ -254,7 +255,7 @@ def run(api, source_root, output_root, test_write_failure, gate):
 
     root = api.files()
     expected_root_files = sorted(
-        (Path(path).name for path in FIXTURES if "/" not in path), key=str.casefold
+        (Path(path).name for path in fixtures if "/" not in path), key=str.casefold
     )
     require(root["path"] == "" and root["directories"] == ["Dossier test"]
             and root["files"] == expected_root_files, f"Liste racine inattendue: {root}")
@@ -404,7 +405,7 @@ def run(api, source_root, output_root, test_write_failure, gate):
         created.update(check_concurrent_collision(api, output_root, prefix, gate))
         print("Progression indéterminée en cours, occupation, collision à la publication et reprise vérifiées.")
     require(set(output_root.iterdir()) == initial_output | created, "Fichiers de sortie inattendus")
-    require({path: checksum(source_root / path) for path in FIXTURES} == sources,
+    require({path: checksum(source_root / path) for path in fixtures} == sources,
             "Une source a été modifiée")
     print("Collisions, empreintes des fichiers protégés et absence de temporaires résiduels vérifiées.")
 
@@ -417,23 +418,22 @@ def main():
     parser.add_argument("--test-write-failure", action="store_true",
                         help="Retirer temporairement les droits d’écriture du dossier de sortie isolé")
     parser.add_argument("--test-language-detector", action="store_true",
-                        help="Appeler le modèle Whisper local sur une piste synthétique non parlée")
+                        help="Appeler Whisper sur la fixture de parole speech.mkv et exiger une suggestion confirmable")
     parser.add_argument("--gate", type=Path, help="Dossier de pause pour l’enveloppe FFmpeg de recette")
     args = parser.parse_args()
     api = API(args.url)
     run(api, args.source.resolve(), args.output.resolve(), args.test_write_failure, args.gate)
     if args.test_language_detector:
+        require((args.source / "speech.mkv").is_file(),
+                "Télécharger la fixture de parole de CI sous speech.mkv avant ce contrôle")
         response = api.request(
-            "/api/audio-language?" + urlencode({"path": "cover.mp4", "index": 1}),
-            (200, 422), timeout=120,
+            "/api/audio-language?" + urlencode({"path": "speech.mkv", "index": 1}),
+            200, timeout=120,
         )
-        if response.get("code"):
-            require(response["code"] == "language_uncertain", response)
-        else:
-            require(response.get("needsConfirmation") is True
-                    and isinstance(response.get("language"), str)
-                    and isinstance(response.get("transcript"), str), response)
-        print("Whisper local exécuté; réponse incertaine sans parole ou proposition explicitement à confirmer vérifiée.")
+        require(response.get("needsConfirmation") is True
+                and response.get("language") == "eng"
+                and len(response.get("transcript", "").split()) >= 4, response)
+        print("Whisper local reconnaît l’anglais sur une fixture parlée et exige confirmation.")
 
 
 if __name__ == "__main__":
