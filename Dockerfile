@@ -15,10 +15,9 @@ RUN git clone --quiet --depth 1 --branch "${WHISPER_CPP_TAG}" https://github.com
         'target_link_libraries(pisteurr-whisper-language-probe PRIVATE whisper ${CMAKE_THREAD_LIBS_INIT})' \
         >> /src/whisper.cpp/examples/cli/CMakeLists.txt \
     && cmake -S /src/whisper.cpp -B /src/whisper.cpp/build \
-        -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF \
+        -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DBUILD_SHARED_LIBS=OFF \
         -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON -DWHISPER_BUILD_SERVER=OFF \
-    && cmake --build /src/whisper.cpp/build --target whisper-cli parakeet pisteurr-whisper-language-probe --parallel 2 \
-    && cmake --install /src/whisper.cpp/build --prefix /out/usr/local \
+    && cmake --build /src/whisper.cpp/build --target pisteurr-whisper-language-probe --parallel 2 \
     && install -D /src/whisper.cpp/build/bin/pisteurr-whisper-language-probe /out/pisteurr-whisper-language-probe \
     && mkdir -p /out/models \
     && curl --fail --location --retry 3 \
@@ -30,8 +29,6 @@ FROM python:3.12-slim-bookworm AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg libgomp1 libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=whisper-build /out/usr/local/lib/ /usr/local/lib/
-RUN ldconfig
 COPY --from=whisper-build /out/pisteurr-whisper-language-probe /usr/local/bin/pisteurr-whisper-language-probe
 COPY --from=whisper-build /out/models/ggml-base.bin /opt/whisper/ggml-base.bin
 WORKDIR /app
