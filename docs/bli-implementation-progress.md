@@ -3,7 +3,7 @@
 | BLI | État | Périmètre et preuves |
 | --- | --- | --- |
 | [BLI-001](backlog/BLI-001.md) | Recette terminée, preview actif | Nettoyage vidéo avec choix d’une source dans la médiathèque serveur par navigation dossier. |
-| [BLI-002](backlog/BLI-002.md) | Configuration Compose et CLI prête ; déploiement NAS en attente d’approbation humaine | Chemins, port et identité configurables dans `.env`; Compose pour les hôtes standards, script CLI avec healthcheck et rollback sur PluckyPuffin. |
+| [BLI-002](backlog/BLI-002.md) | Configuration Compose et scripts de transfert/déploiement prêts | Chemins, port et identité configurables dans `.env`; Compose pour les hôtes standards, archive SSH depuis Mombasa et CLI avec healthcheck/rollback sur PluckyPuffin. |
 | [BLI-003](backlog/BLI-003.md) | Implémenté et recette CI passée ; déploiement NAS en attente d’approbation humaine | Marque PISTEURR, sorties audio multiples par piste, préférences et quatre locales, suggestion Whisper locale à confirmer, dépôt privé et CI Docker. |
 
 ## BLI-003 — PISTEURR
@@ -15,7 +15,7 @@
 - L’aperçu d’une piste inconnue a répondu `audio/mpeg` avec 12 892 octets dans le scénario synthétique. Le binaire Whisper n’existe pas sur l’environnement natif : l’API annonce proprement la fonctionnalité indisponible et conserve la sélection. La CI construit puis vérifie cette dépendance dans Docker.
 - La recette `tests/smoke.py` passe sur médias synthétiques : vidéo inchangée, copie et variantes audio multiples, codecs/langues, navigation confinée, collisions et nettoyage des temporaires. Syntaxe Python et JavaScript passée.
 - La machine de développement n’a pas de daemon Docker ni CMake. Le run GitHub Actions `48907202324` passe sur le commit `95b41db` : build de l’image, vérification des dépendances et du hash modèle, recette média complète, détection Whisper fonctionnelle sur une fixture vocale `eng` vérifiée par SHA-256, score brut borné et confirmation requise. L’analyse a révélé puis corrigé le WAV streamé à taille inconnue, et le helper est lié statiquement pour éviter une dépendance runtime manquante. Python, JavaScript et le reste des tests média passent.
-- Le conteneur du NAS n’a pas été modifié. Le dépôt privé `gorillaink/pisteurr` sur `main` contient les changements. Comme Docker Compose manque sur PluckyPuffin, `scripts/deploy-unraid.sh` déploie les mêmes montages et protections via Docker CLI ; sa migration initiale explicite le nom `piste-claire-preview`, attend le healthcheck et conserve un rollback. Le run CI `48909992467` valide la syntaxe, la simulation `.env.example`, le remplacement après healthcheck et la restauration du preview en cas d’échec, puis passe le build et la recette média complète. Le remplacement du preview reste à faire après approbation humaine.
+- Le conteneur du NAS n’a pas été modifié. Le dépôt privé `gorillaink/pisteurr` sur `main` contient les changements. Comme Docker Compose et les identifiants GitHub manquent sur PluckyPuffin, `scripts/deploy-to-unraid.sh` transfère un commit propre depuis Mombasa ; `scripts/deploy-unraid.sh` applique ensuite les montages et protections via Docker CLI. Le run CI `48909992467` valide la syntaxe, la simulation `.env.example`, le remplacement après healthcheck et la restauration du preview en cas d’échec, puis passe le build et la recette média complète. Une approbation humaine a été reçue ; le remplacement est en cours de préparation.
 
 ## Première itération
 

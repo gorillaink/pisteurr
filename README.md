@@ -12,23 +12,22 @@ Dépôt privé : [github.com/gorillaink/pisteurr](https://github.com/gorillaink/
 
 ## Déployer sur PluckyPuffin
 
-Pré-requis : Docker Engine, accès au dossier du dépôt et aux shares montés. `compose.yaml` décrit le conteneur pour les hôtes Compose ; le script `scripts/deploy-unraid.sh` utilise le Docker CLI du NAS. `.env` porte les chemins, l’identité et le port locaux.
+Pré-requis : depuis Mombasa, accès SSH au NAS et une copie locale du dépôt ; sur PluckyPuffin, Docker Engine et les shares vidéo montés. `compose.yaml` décrit le conteneur pour les hôtes Compose ; les scripts de déploiement utilisent le Docker CLI du NAS sans installer Compose ni stocker de clé GitHub sur le NAS. Le fichier `.env` persistant du NAS porte les chemins, l’identité et le port.
 
 ```bash
 git clone https://github.com/gorillaink/pisteurr.git
 cd pisteurr
-cp .env.example .env
-# Adapter .env aux chemins et droits de ce NAS
-./scripts/deploy-unraid.sh --replace-container piste-claire-preview
+./scripts/deploy-to-unraid.sh --dry-run
+./scripts/deploy-to-unraid.sh
 ```
 
-Le script construit d’abord l’image et vérifie que les dossiers source et sortie existent et sont disjoints. Il attend que PISTEURR soit sain avant de supprimer l’ancien conteneur ; en cas d’échec, il restaure le conteneur précédent. Le nom à remplacer doit être fourni explicitement pour la migration initiale. Les sources sont montées en lecture seule et la sortie reste `/mnt/user/output` par défaut. Pour simuler la commande sans arrêter ni démarrer de conteneur, exécuter `./scripts/deploy-unraid.sh --dry-run --replace-container piste-claire-preview`.
+Le script local transfère le commit propre par SSH dans un dossier de version. Il initialise le `.env` persistant du NAS depuis `.env.example` s’il n’existe pas, puis construit l’image sur le NAS. Le script distant vérifie les dossiers, monte les sources en lecture seule, conserve `/mnt/user/output` par défaut, attend le healthcheck avant de supprimer l’ancien conteneur et restaure celui-ci si le nouveau échoue. La première migration remplace explicitement `piste-claire-preview`. Les versions sources restent disponibles sous `/mnt/user/appdata/pisteurr/releases/`.
 
 Pour installer une mise à jour ultérieure :
 
 ```bash
 git pull --ff-only
-./scripts/deploy-unraid.sh
+./scripts/deploy-to-unraid.sh
 ```
 
 Vérifier ensuite `http://127.0.0.1:8787/healthz`. L’interface écoute sur loopback par défaut; l’accès depuis le poste passe par tunnel SSH :
@@ -41,7 +40,7 @@ Le Dockerfile construit `whisper.cpp` depuis la révision épinglée et téléch
 
 Les huit bibliothèques vidéo sont montées indépendamment en lecture seule; `downloads`, `photos`, `music` et les autres dossiers adjacents ne sont pas exposés. `/mnt/user/output` est le dossier de sortie persistant configuré par défaut. Celui-ci doit être inscriptible par `PUID:PGID` et supporter les liens physiques.
 
-**État du NAS :** le preview `piste-claire-preview` tourne actuellement sur le NAS et n’a pas été remplacé par PISTEURR. Le moteur Docker installé n’expose pas `docker compose`; `scripts/deploy-unraid.sh` utilise le Docker CLI déjà présent. Le déploiement nécessite encore l’approbation humaine avant de remplacer le conteneur actif.
+**État du NAS :** le preview `piste-claire-preview` tourne jusqu’à la fin de la migration autorisée. Le moteur Docker installé n’expose pas `docker compose`; le déploiement s’effectue depuis Mombasa avec `scripts/deploy-to-unraid.sh`, puis `scripts/deploy-unraid.sh` sur le NAS.
 
 ## Développement et recette
 

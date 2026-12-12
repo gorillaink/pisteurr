@@ -20,19 +20,20 @@ Compose refuse de créer automatiquement un dossier source ou de sortie manquant
 
 ## Mise en place
 
-Sur PluckyPuffin, depuis la copie du dépôt :
+Depuis Mombasa, dans une copie propre du dépôt :
 
 ```bash
-cp .env.example .env
-./scripts/deploy-unraid.sh --replace-container piste-claire-preview
+./scripts/deploy-to-unraid.sh --dry-run
+./scripts/deploy-to-unraid.sh
 ```
 
-Éditer `.env` avant le déploiement pour adapter chemins, port et identité ; créer préalablement chaque chemin source et sortie choisi. Le fichier `.env` est ignoré par Git. Le script vérifie les répertoires, construit l’image avant de toucher au conteneur existant, utilise les montages en lecture seule et attend le healthcheck avant de retirer l’ancien conteneur. Il restaure l’ancien conteneur si le nouveau ne devient pas sain. `--replace-container` est requis pour la migration initiale afin de nommer explicitement l’instance qui libère le port. Ne pas exposer `WEB_BIND_IP` sur `0.0.0.0` sans configurer une authentification et une exposition réseau appropriées.
+Le script local transfère le commit propre vers un répertoire versionné du NAS par SSH et lance le déploiement Docker CLI à distance. À la première exécution, `.env.example` initialise `/mnt/user/appdata/pisteurr/.env` avec les chemins PluckyPuffin. Adapter ce fichier persistant avant la prochaine mise à jour si les chemins, le port ou l’identité changent. Il n’est jamais inclus dans l’archive Git transférée. Les répertoires sources et sortie doivent exister et être disjoints. Le script distant construit l’image avant de toucher au conteneur existant, attend le healthcheck avant de supprimer l’ancien conteneur et le restaure si le nouveau échoue. La migration initiale nomme explicitement `piste-claire-preview`. Ne pas exposer `WEB_BIND_IP` sur `0.0.0.0` sans configurer une authentification et une exposition réseau appropriées.
 
-Simuler l’opération sans construire d’image ni toucher au service :
+Simuler l’envoi sans SSH, puis simuler la commande Docker distante sans construire ni toucher au service :
 
 ```bash
-./scripts/deploy-unraid.sh --dry-run --replace-container piste-claire-preview
+./scripts/deploy-to-unraid.sh --dry-run
+ssh root@192.168.1.10 'cd /mnt/user/appdata/pisteurr/releases/<commit> && ./scripts/deploy-unraid.sh --dry-run --replace-container piste-claire-preview'
 ```
 
 Sur un hôte avec Docker Compose, `docker compose --env-file .env config` puis `docker compose up -d --build` reste disponible avec les mêmes variables et protections.
@@ -44,7 +45,7 @@ Pour consulter : `docker logs --follow pisteurr`. L’arrêt manuel utilise `doc
 - Les sources sont huit bind mounts indépendants en lecture seule. `downloads`, `incomplete`, `nextcloud`, `photos`, `music` et `transcode` ne sont pas inclus par défaut.
 - La sortie est un bind mount persistant séparé. Le compte conteneur doit pouvoir créer des fichiers et des liens physiques dans ce dossier. Le système de fichiers de la sortie doit prendre en charge les liens physiques.
 - Le conteneur utilise un utilisateur non privilégié, un rootfs en lecture seule, `no-new-privileges`, aucune capability Linux et un tmpfs `/tmp` de 32 Mio.
-- Le preview actif utilise huit sources en lecture seule, un bind persistant `/mnt/user/output` et le port loopback via tunnel SSH. Il est lancé avec Docker CLI car le moteur Docker de PluckyPuffin ne dispose pas actuellement de `docker compose`. `scripts/deploy-unraid.sh` prend en charge la migration et les mises à jour sur ce NAS.
+- Le preview actif utilise huit sources en lecture seule, un bind persistant `/mnt/user/output` et le port loopback via tunnel SSH. Il est lancé avec Docker CLI car le moteur Docker de PluckyPuffin ne dispose pas actuellement de `docker compose`. `scripts/deploy-to-unraid.sh` transfère les versions depuis Mombasa, puis `scripts/deploy-unraid.sh` prend en charge la migration et les mises à jour sur ce NAS.
 
 La configuration Compose est validée par CI. Sur PluckyPuffin, le script CLI utilise les mêmes variables et protections ; aucune installation de Compose n’est nécessaire.
 
