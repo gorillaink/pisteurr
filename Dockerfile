@@ -10,7 +10,7 @@ RUN git clone --quiet --depth 1 --branch "${WHISPER_CPP_TAG}" https://github.com
     && test "$(git -C /src/whisper.cpp rev-parse HEAD)" = "${WHISPER_CPP_COMMIT}" \
     && cp /tmp/whisper-language-probe.cpp /src/whisper.cpp/examples/cli/ \
     && printf '%s\n' \
-        'add_executable(pisteurr-whisper-language-probe pisteurr-whisper-language-probe.cpp)' \
+        'add_executable(pisteurr-whisper-language-probe whisper-language-probe.cpp)' \
         'include(DefaultTargetOptions)' \
         'target_link_libraries(pisteurr-whisper-language-probe PRIVATE whisper ${CMAKE_THREAD_LIBS_INIT})' \
         >> /src/whisper.cpp/examples/cli/CMakeLists.txt \
