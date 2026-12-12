@@ -33,7 +33,7 @@
       "Le serveur ne retrouve plus ce traitement.": "The server can no longer find this job.", "Suivi interrompu": "Progress updates interrupted",
       "Nouvelle tentative de connexion en cours.": "Reconnecting…", "Envoi de la demande": "Submitting request", "Reprise du suivi": "Resuming progress updates",
       "Progression du traitement": "Processing progress", "Langue de l’interface": "Interface language", "Préférences": "Preferences",
-      "Langues audio à conserver par défaut": "Audio languages to keep by default", "Les autres langues seront désélectionnées à l’ouverture du prochain fichier.": "Other languages will be deselected when you open the next file.",
+      "Langues audio à conserver par défaut": "Audio languages to keep by default", "Sans préférence, toutes les pistes audio sont cochées. Avec des langues préférées, seules les correspondantes le seront au prochain fichier.": "Without a preference, all audio tracks are checked. With preferred languages, only matching ones will be checked for the next file.",
       "Les réglages du fichier courant ne changent pas.": "Settings for the current file will not change.", "Ajouter une langue": "Add a language", "Enregistrer": "Save",
       "Conserver l’original (copie)": "Keep original (copy)", "Ajouter une version compatible": "Add a compatible version", "encodage": "encoded version",
       "Écouter un extrait de 20 secondes": "Listen to a 20-second excerpt", "Détecter la langue sur le serveur": "Detect language on the server",
@@ -77,7 +77,7 @@
       "Progression indéterminée.": "Fortschritt unbekannt.", "Suivi indisponible": "Fortschritt nicht verfügbar", "Le serveur ne retrouve plus ce traitement.": "Der Server findet diesen Vorgang nicht mehr.",
       "Suivi interrompu": "Fortschrittsanzeige unterbrochen", "Nouvelle tentative de connexion en cours.": "Verbindung wird erneut hergestellt…", "Envoi de la demande": "Anfrage wird gesendet", "Reprise du suivi": "Fortschrittsanzeige wird fortgesetzt",
       "Progression du traitement": "Verarbeitungsfortschritt", "Langue de l’interface": "Oberflächensprache", "Préférences": "Einstellungen", "Langues audio à conserver par défaut": "Standardmäßig beizubehaltende Audiosprachen",
-      "Les autres langues seront désélectionnées à l’ouverture du prochain fichier.": "Andere Sprachen werden beim Öffnen der nächsten Datei abgewählt.", "Les réglages du fichier courant ne changent pas.": "Die Einstellungen der aktuellen Datei bleiben unverändert.",
+      "Sans préférence, toutes les pistes audio sont cochées. Avec des langues préférées, seules les correspondantes le seront au prochain fichier.": "Ohne Präferenz werden alle Audiospuren markiert. Mit bevorzugten Sprachen werden nur die passenden Sprachen bei der nächsten Datei markiert.", "Les réglages du fichier courant ne changent pas.": "Die Einstellungen der aktuellen Datei bleiben unverändert.",
       "Ajouter une langue": "Sprache hinzufügen", "Enregistrer": "Speichern", "Conserver l’original (copie)": "Original beibehalten (Kopie)", "Ajouter une version compatible": "Kompatible Version hinzufügen", "encodage": "kodierte Version",
       "Écouter un extrait de 20 secondes": "20-Sekunden-Ausschnitt anhören", "Détecter la langue sur le serveur": "Sprache auf dem Server erkennen", "Cette suggestion peut être erronée, notamment sur la musique ou le silence.": "Dieser Vorschlag kann falsch sein, besonders bei Musik oder Stille.", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.": "Akzente oder Dialoge mit mehreren Sprachen können die Zuverlässigkeit verringern.", "Score du modèle (non calibré)": "Modellwert (nicht kalibriert)",
       "Confirmer la langue": "Sprache bestätigen", "Laisser inconnue": "Unbekannt lassen", "Langue détectée à confirmer": "Erkannte Sprache — Bestätigung erforderlich", "Analyse locale en cours…": "Lokale Analyse läuft…",
@@ -100,7 +100,7 @@
       "Chargement de la médiathèque du serveur…": "Cargando la biblioteca del servidor…", "Inspection en cours…": "Inspeccionando…", "Impossible d’inspecter": "No se pudo inspeccionar", "Impossible de lire ce dossier.": "No se pudo leer esta carpeta.", "Aucune piste vidéo à copier.": "No hay ninguna pista de vídeo que copiar.",
       "Corrigez les incompatibilités indiquées dans les pistes.": "Corrige las incompatibilidades indicadas en las pistas.", "Saisissez un nom de sortie plus court.": "Escribe un nombre de salida más corto.", "Un traitement est déjà en cours": "Ya hay un proceso en curso", "Attendez la fin du traitement avant de réessayer.": "Espera a que termine el proceso actual.", "Le traitement a échoué": "El proceso ha fallado", "Impossible de lancer le traitement": "No se pudo iniciar el proceso", "Corrigez le problème, puis relancez le traitement.": "Corrige el problema y vuelve a intentarlo.",
       "Un fichier porte déjà ce nom. Modifiez-le pour réessayer sans perdre vos réglages.": "Ya existe un archivo con ese nombre. Cámbialo para volver a intentarlo sin perder la configuración.", "Nom de sortie déjà utilisé": "El nombre de salida ya existe", "Fichier prêt": "Archivo listo", "Traitement en cours": "Procesando", "Traitement en attente": "En espera de procesamiento", "Progression indéterminée.": "Progreso desconocido.", "Suivi indisponible": "Seguimiento no disponible", "Le serveur ne retrouve plus ce traitement.": "El servidor ya no encuentra este proceso.", "Suivi interrompu": "Seguimiento interrumpido", "Nouvelle tentative de connexion en cours.": "Reconectando…", "Envoi de la demande": "Enviando solicitud", "Reprise du suivi": "Reanudando el seguimiento", "Progression du traitement": "Progreso del proceso",
-      "Langue de l’interface": "Idioma de la interfaz", "Préférences": "Preferencias", "Langues audio à conserver par défaut": "Idiomas de audio que se conservarán por defecto", "Les autres langues seront désélectionnées à l’ouverture du prochain fichier.": "Los demás idiomas se desmarcarán al abrir el siguiente archivo.", "Les réglages du fichier courant ne changent pas.": "La configuración del archivo actual no cambiará.", "Ajouter une langue": "Añadir idioma", "Enregistrer": "Guardar", "Conserver l’original (copie)": "Conservar original (copia)", "Ajouter une version compatible": "Añadir una versión compatible", "encodage": "versión codificada", "Écouter un extrait de 20 secondes": "Escuchar un fragmento de 20 segundos", "Détecter la langue sur le serveur": "Detectar el idioma en el servidor", "Cette suggestion peut être erronée, notamment sur la musique ou le silence.": "La sugerencia puede ser errónea, especialmente con música o silencio.", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.": "Los acentos o diálogos que mezclan varios idiomas pueden reducir la fiabilidad.", "Score du modèle (non calibré)": "Puntuación del modelo (sin calibrar)", "Confirmer la langue": "Confirmar idioma", "Laisser inconnue": "Dejar como desconocido", "Langue détectée à confirmer": "Idioma detectado: requiere confirmación", "Analyse locale en cours…": "Análisis local en curso…", "Aucune parole suffisamment claire pour proposer une langue. Écoutez l’extrait et choisissez vous-même.": "No se detectó habla suficientemente clara. Escucha el fragmento y elige manualmente.", "Résultat simulé. Aucun média n’a été lu ni créé.": "Resultado simulado. No se leyó ni creó ningún archivo multimedia.", "Maquette · données simulées": "Maqueta · datos simulados", "Médiathèque locale": "Biblioteca multimedia local", "Ouvrir le dossier": "Abrir carpeta", "Piste": "Pista", "Langue": "Idioma", "Format": "Formato", "Copie sans encodage": "Copia sin recodificar", "Aucune piste compatible": "No hay pistas compatibles", "La source ne sera jamais modifiée.": "El archivo de origen nunca se modificará.", "Créer la copie": "Crear copia"
+      "Langue de l’interface": "Idioma de la interfaz", "Préférences": "Preferencias", "Langues audio à conserver par défaut": "Idiomas de audio que se conservarán por defecto", "Sans préférence, toutes les pistes audio sont cochées. Avec des langues préférées, seules les correspondantes le seront au prochain fichier.": "Sin preferencia, se marcan todas las pistas de audio. Con idiomas preferidos, solo los coincidentes se marcarán en el próximo archivo.", "Les réglages du fichier courant ne changent pas.": "La configuración del archivo actual no cambiará.", "Ajouter une langue": "Añadir idioma", "Enregistrer": "Guardar", "Conserver l’original (copie)": "Conservar original (copia)", "Ajouter une version compatible": "Añadir una versión compatible", "encodage": "versión codificada", "Écouter un extrait de 20 secondes": "Escuchar un fragmento de 20 segundos", "Détecter la langue sur le serveur": "Detectar el idioma en el servidor", "Cette suggestion peut être erronée, notamment sur la musique ou le silence.": "La sugerencia puede ser errónea, especialmente con música o silencio.", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.": "Los acentos o diálogos que mezclan varios idiomas pueden reducir la fiabilidad.", "Score du modèle (non calibré)": "Puntuación del modelo (sin calibrar)", "Confirmer la langue": "Confirmar idioma", "Laisser inconnue": "Dejar como desconocido", "Langue détectée à confirmer": "Idioma detectado: requiere confirmación", "Analyse locale en cours…": "Análisis local en curso…", "Aucune parole suffisamment claire pour proposer une langue. Écoutez l’extrait et choisissez vous-même.": "No se detectó habla suficientemente clara. Escucha el fragmento y elige manualmente.", "Résultat simulé. Aucun média n’a été lu ni créé.": "Resultado simulado. No se leyó ni creó ningún archivo multimedia.", "Maquette · données simulées": "Maqueta · datos simulados", "Médiathèque locale": "Biblioteca multimedia local", "Ouvrir le dossier": "Abrir carpeta", "Piste": "Pista", "Langue": "Idioma", "Format": "Formato", "Copie sans encodage": "Copia sin recodificar", "Aucune piste compatible": "No hay pistas compatibles", "La source ne sera jamais modifiée.": "El archivo de origen nunca se modificará.", "Créer la copie": "Crear copia"
     }
   };
   Object.assign(messages.en, {
@@ -154,12 +154,16 @@
       "Le traitement a échoué.": "El procesamiento ha fallado.", "Impossible d’écrire dans le dossier de sortie.": "No se puede escribir en la carpeta de salida."
     }
   })) Object.assign(messages[locale], additions);
-  const aliases = { en: "eng", fr: "fra", de: "deu", es: "spa", nl: "nld", it: "ita", pt: "por" };
+  const aliases = { fr: "fra", fra: "fra", fre: "fra", en: "eng", eng: "eng", de: "deu", deu: "deu", ger: "deu", es: "spa", spa: "spa", nl: "nld", nld: "nld", dut: "nld", it: "ita", ita: "ita", pt: "por", por: "por", ja: "jpn", jpn: "jpn", zh: "zho", zho: "zho", chi: "zho", ar: "ara", ara: "ara", ru: "rus", rus: "rus", und: "und" };
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
-  const keys = { locale: "pisteurr.ui-locale", audio: "pisteurr.audio-languages" };
+  const keys = { locale: "pisteurr.ui-locale.v1", audio: "pisteurr.audio-languages.v1" };
+  const legacyKeys = { locale: "pisteurr.ui-locale", audio: "pisteurr.audio-languages" };
   const get = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const put = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Current-page preferences still work. */ } };
+  const migrate = (key, legacy) => { const value = get(key); if (value === null) { const old = get(legacy); if (old !== null) put(key, old); } };
+  migrate(keys.locale, legacyKeys.locale);
+  migrate(keys.audio, legacyKeys.audio);
   let locale = get(keys.locale) || "fr";
   if (!["fr", "en", "de", "es"].includes(locale)) locale = "fr";
 
@@ -205,18 +209,24 @@
     const localeControl = document.getElementById("ui-locale");
     if (localeControl) localeControl.value = locale;
   }
+  const canonicalLanguage = (value) => {
+    const normalized = String(value || "").trim().toLowerCase();
+    return aliases[normalized] || normalized;
+  };
+
   function audioLanguages() {
-    try { return JSON.parse(get(keys.audio) || '["eng","fra"]'); }
-    catch { return ["eng", "fra"]; }
+    try {
+      const values = JSON.parse(get(keys.audio) || "[]");
+      return Array.isArray(values) ? values.map(canonicalLanguage).filter(Boolean) : [];
+    } catch { return []; }
   }
   function saveAudioLanguages(values) {
-    put(keys.audio, JSON.stringify([...new Set(values.map((value) => aliases[value] || value))]));
+    put(keys.audio, JSON.stringify([...new Set(values.map(canonicalLanguage).filter(Boolean))]));
   }
   function matchLanguage(code, preferred = audioLanguages()) {
-    if (!code) return true;
-    const normalized = code.toLowerCase();
-    const full = aliases[normalized] || normalized;
-    return preferred.some((item) => item.toLowerCase() === full || item.toLowerCase() === normalized);
+    const normalized = canonicalLanguage(code);
+    if (!preferred.length) return true;
+    return preferred.includes(normalized || "und");
   }
   function displayLanguages() {
     return new Intl.DisplayNames([locale], { type: "language", fallback: "none" });
@@ -233,7 +243,7 @@
       saveAudioLanguages([...document.querySelectorAll("#preferred-languages input:checked")].map((input) => input.value));
     });
     const saved = audioLanguages();
-    for (const input of document.querySelectorAll("#preferred-languages input")) input.checked = matchLanguage(input.value, saved);
+    for (const input of document.querySelectorAll("#preferred-languages input")) input.checked = saved.includes(canonicalLanguage(input.value));
   }
   const previewMessages = {
     en: { "Préparer l’extrait de 20 secondes": "Prepare 20-second excerpt", "Préparation de l’extrait…": "Preparing excerpt…", "Extrait prêt. Appuyez sur lecture pour l’écouter.": "Excerpt ready. Press play to listen.", "Le serveur n’a pas renvoyé un extrait audio lisible.": "The server did not return a playable audio excerpt.", "L’extrait audio est vide ou trop volumineux.": "The audio excerpt is empty or too large." },
