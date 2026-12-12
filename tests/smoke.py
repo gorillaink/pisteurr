@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import os
 import stat
 import subprocess
 import time
@@ -29,6 +30,17 @@ FIXTURES = {
 def require(condition, detail):
     if not condition:
         raise AssertionError(detail)
+
+
+def expected_output(name, container):
+    stem = Path(name).stem
+    import re
+    stem = re.sub(r"(?:-ACCRA)+$", "", stem, flags=re.IGNORECASE)
+    return f"{stem}-ACCRA.{container}"
+
+
+def tree_entries(root):
+    return set(root.rglob("*"))
 
 
 def checksum(path):
@@ -135,16 +147,25 @@ class API:
             return body
 
     def probe(self, path, expected=200):
-        return self.request("/api/probe?" + urlencode({"path": path}), expected)
+        result = self.request("/api/probe?" + urlencode({"path": "movies/publishable/movies/" + path}), expected)
+        if expected == 200:
+            result["path"] = result["path"][len("movies/publishable/movies/"):]
+        return result
 
     def files(self, path="", expected=200):
-        return self.request("/api/files?" + urlencode({"path": path}), expected)
+        remote_path = "movies/publishable/movies" + ("/" + path if path else "")
+        result = self.request("/api/files?" + urlencode({"path": remote_path}), expected)
+        if expected == 200:
+            result["path"] = path
+        return result
 
     def submit(self, job, expected=202):
-        return self.request("/api/jobs", expected, job)
+        payload = dict(job)
+        payload["path"] = "movies/publishable/movies/" + payload["path"]
+        return self.request("/api/jobs", expected, payload)
 
     def audio_preview(self, path, index):
-        url = self.base_url + "/api/audio-preview?" + urlencode({"path": path, "index": index})
+        url = self.base_url + "/api/audio-preview?" + urlencode({"path": "movies/publishable/movies/" + path, "index": index})
         request = Request(url, headers={"Origin": self.base_url})
         with urlopen(request, timeout=15) as response:
             data = response.read()
@@ -185,6 +206,7 @@ def check_chapters(media):
 
 def check_write_failure(api, output_root, prefix):
     target = make_job("multitrack.mkv", f"{prefix}-echec.mkv")
+    expected_name = expected_output(target["output"], target["container"])
     initial_contents = set(output_root.iterdir())
     old_mode = stat.S_IMODE(output_root.stat().st_mode)
     try:
@@ -196,14 +218,14 @@ def check_write_failure(api, output_root, prefix):
     finally:
         output_root.chmod(old_mode)
     succeeded = api.finish(api.submit(target))
-    require(succeeded.get("output") == target["output"], succeeded)
-    return output_root / target["output"]
+    require(succeeded.get("output") == expected_name, succeeded)
+    return output_root / expected_name
 
 
 def check_concurrent_collision(api, output_root, prefix, gate):
     job = make_job("duree-indeterminee.mkv", f"{prefix}-concurrent.mkv")
     other_job = make_job("multitrack.mkv", f"{prefix}-autre.mkv")
-    target = output_root / job["output"]
+    target = output_root / expected_output(job["output"], job["container"])
     require(gate.is_dir(), f"Dossier de synchronisation absent: {gate}")
     for marker in ("armed", "paused", "release"):
         require(not (gate / marker).exists(), f"Marqueur de recette préexistant: {gate / marker}")
@@ -229,27 +251,29 @@ def check_concurrent_collision(api, output_root, prefix, gate):
         require(failed["error"]["code"] == "output_exists", failed)
         require(checksum(target) == protected_hash, "La sortie concurrente a été modifiée")
         retry = api.finish(api.submit(other_job))
-        require(retry.get("output") == other_job["output"], retry)
+        require(retry.get("output") == expected_output(other_job["output"], other_job["container"]), retry)
     finally:
         for marker in ("armed", "paused", "release"):
             (gate / marker).unlink(missing_ok=True)
-    return {target, output_root / other_job["output"]}
+    return {target, output_root / expected_output(other_job["output"], other_job["container"])}
 
 
-def run(api, source_root, output_root, test_write_failure, gate):
+def run(api, source_root, output_root, work_root, test_write_failure, gate):
     require(source_root.is_dir() and output_root.is_dir(), "Les deux dossiers de recette doivent exister")
-    require(source_root != output_root and source_root not in output_root.parents
-            and output_root not in source_root.parents, "Utiliser deux dossiers de recette disjoints")
+    require(work_root.is_dir(), "Le dossier temporaire de transcodage doit exister")
+    require(os.path.samefile(source_root, output_root),
+            "La source et la racine de publication doivent viser le même dossier hôte")
     prefix = f"recette-{uuid.uuid4().hex[:8]}"
     fixtures = FIXTURES | ({"speech.mkv"} if (source_root / "speech.mkv").is_file() else set())
     sources = {path: checksum(source_root / path) for path in fixtures}
-    initial_output = set(output_root.iterdir())
+    initial_output = tree_entries(output_root)
     created = set()
 
     def render(job, indeterminate=False):
         result = api.finish(api.submit(job), indeterminate=indeterminate)
-        require(result.get("output") == job["output"], result)
-        output = output_root / job["output"]
+        name = expected_output(job["output"], job["container"])
+        require(result.get("output") == name, result)
+        output = output_root / Path(job["path"]).parent / name
         created.add(output)
         return output, inspect_media(output)
 
@@ -316,10 +340,10 @@ def run(api, source_root, output_root, test_write_failure, gate):
         (dict(make_job("multitrack.mkv", f"{prefix}.mkv"), container="mp4"), 400),
     ):
         api.submit(job, status)
-    require(set(output_root.iterdir()) == initial_output, "Un refus avant traitement a écrit une sortie")
+    require(tree_entries(output_root) == initial_output, "Un refus avant traitement a écrit une sortie")
     print("Inventaire, sondes, index globaux, chemins et refus avant traitement vérifiés.")
 
-    existing = output_root / f"{prefix}-existant.mkv"
+    existing = output_root / expected_output(f"{prefix}-existant.mkv", "mkv")
     with existing.open("xb") as file:
         file.write(b"Sortie preexistante de recette\n")
     created.add(existing)
@@ -371,7 +395,7 @@ def run(api, source_root, output_root, test_write_failure, gate):
     ), multichannel)
     incompatible = make_job("multicanal.mkv", f"{prefix}-ac3-71.mkv", [(2, "ac3")])
     api.submit(incompatible, 422)
-    require(not (output_root / incompatible["output"]).exists(), incompatible)
+    require(not (output_root / expected_output(incompatible["output"], incompatible["container"])).exists(), incompatible)
     _, opus_surround = render(make_job("multicanal.mkv", f"{prefix}-opus-51.mkv", [(1, "opus")]))
     surround_audio = [stream for stream in opus_surround["streams"] if stream["codec_type"] == "audio"]
     require(len(surround_audio) == 1 and surround_audio[0]["codec_name"] == "opus"
@@ -404,9 +428,12 @@ def run(api, source_root, output_root, test_write_failure, gate):
     if gate is not None:
         created.update(check_concurrent_collision(api, output_root, prefix, gate))
         print("Progression indéterminée en cours, occupation, collision à la publication et reprise vérifiées.")
-    require(set(output_root.iterdir()) == initial_output | created, "Fichiers de sortie inattendus")
+    require(tree_entries(output_root) == initial_output | created, "Fichiers de sortie inattendus")
     require({path: checksum(source_root / path) for path in fixtures} == sources,
             "Une source a été modifiée")
+    require(list(work_root.iterdir()) == [], "Fichiers temporaires de travail résiduels")
+    require(not [path for path in output_root.rglob("*") if path.name.startswith(".pisteurr-")],
+            "Fichier caché de publication résiduel")
     print("Collisions, empreintes des fichiers protégés et absence de temporaires résiduels vérifiées.")
 
 
@@ -415,6 +442,7 @@ def main():
     parser.add_argument("--url", required=True, help="URL de base du service")
     parser.add_argument("--source", required=True, type=Path, help="Dossier source des fixtures côté hôte")
     parser.add_argument("--output", required=True, type=Path, help="Dossier de sortie temporaire côté hôte")
+    parser.add_argument("--work", required=True, type=Path, help="Dossier temporaire de transcodage côté hôte")
     parser.add_argument("--test-write-failure", action="store_true",
                         help="Retirer temporairement les droits d’écriture du dossier de sortie isolé")
     parser.add_argument("--test-language-detector", action="store_true",
@@ -422,12 +450,12 @@ def main():
     parser.add_argument("--gate", type=Path, help="Dossier de pause pour l’enveloppe FFmpeg de recette")
     args = parser.parse_args()
     api = API(args.url)
-    run(api, args.source.resolve(), args.output.resolve(), args.test_write_failure, args.gate)
+    run(api, args.source.resolve(), args.output.resolve(), args.work.resolve(), args.test_write_failure, args.gate)
     if args.test_language_detector:
         require((args.source / "speech.mkv").is_file(),
                 "Télécharger la fixture de parole de CI sous speech.mkv avant ce contrôle")
         response = api.request(
-            "/api/audio-language?" + urlencode({"path": "speech.mkv", "index": 1}),
+            "/api/audio-language?" + urlencode({"path": "movies/publishable/movies/speech.mkv", "index": 1}),
             200, timeout=120,
         )
         require(response.get("needsConfirmation") is True

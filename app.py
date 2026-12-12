@@ -6,14 +6,15 @@ import os
 import re
 import threading
 import uuid
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlsplit
 
 from media import (
     DIR_FLAGS, OUTPUT_FORMATS, MediaError, audio_excerpt, detect_audio_language,
-    list_directory, open_source, probe, remux, source_parts,
+    directory_parts, list_directory, open_publish_directory, open_source, probe, publish_result,
+    remux, source_parts, temporary_output,
 )
 
 WEB_ROOT = Path(__file__).resolve().parent / "web"
@@ -47,6 +48,7 @@ def validate_request(payload):
         or PurePosixPath(output).suffix.lower() != f".{container}"
     ):
         raise MediaError(400, "invalid_output", f"Indiquez un nom de fichier simple avec l’extension .{container}.")
+    output = normalize_output_name(output, container)
     try:
         if len(output.encode("utf-8")) > 255:
             raise ValueError
@@ -80,6 +82,31 @@ def validate_request(payload):
             raise MediaError(400, "invalid_selection", f"La piste n° {index} est sélectionnée plusieurs fois.")
         selections.append((index, "subtitle", "copy", None))
     return path, container, output, selections
+
+
+def normalize_output_name(name, container):
+    """Return a simple filename with exactly one canonical ACCRA suffix."""
+    stem = PurePosixPath(name).stem
+    stem = re.sub(r"(?:-ACCRA)+$", "", stem, flags=re.IGNORECASE)
+    return f"{stem}-ACCRA.{container}"
+
+
+def publish_target(path, prefixes):
+    parts = source_parts(path)
+    if len(parts) < 2:
+        raise MediaError(422, "publish_unavailable", "La source ne se trouve pas dans une bibliothèque publiable.")
+    library = parts[0]
+    prefix = prefixes.get(library)
+    if prefix is None:
+        raise MediaError(422, "publish_unavailable", "Cette bibliothèque n’est pas configurée pour recevoir des copies.")
+    prefix_parts = [] if prefix == "." else prefix.split("/")
+    if any(part in {"", ".", ".."} for part in prefix_parts):
+        raise MediaError(500, "invalid_publish_prefix", "La racine de publication est mal configurée.")
+    relative = parts[1:]
+    if relative[:len(prefix_parts)] != prefix_parts:
+        raise MediaError(422, "publish_unavailable", "Cette source se trouve hors des dossiers configurés pour publication.")
+    parent = relative[len(prefix_parts):-1]
+    return library, "/".join(parent)
 
 
 def validate_streams(media, container, selections):
@@ -145,32 +172,37 @@ def output_error(error):
     return MediaError(422, "output_unavailable", message)
 
 
-@contextmanager
-def temporary_output(output_fd):
-    directory_name = f".pisteurr-{uuid.uuid4().hex}"
-    os.mkdir(directory_name, 0o700, dir_fd=output_fd)
-    try:
-        directory_fd = os.open(directory_name, DIR_FLAGS, dir_fd=output_fd)
-        try:
-            fd = os.open(
-                "result", os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600,
-                dir_fd=directory_fd,
-            )
-            try:
-                yield directory_fd, fd
-            finally:
-                os.close(fd)
-                os.unlink("result", dir_fd=directory_fd)
-        finally:
-            os.close(directory_fd)
-    finally:
-        os.rmdir(directory_name, dir_fd=output_fd)
-
-
 class Application:
-    def __init__(self, source_root, output_root):
+    def __init__(self, source_root, publish_root, temp_root, publish_prefixes):
         self.source_root = source_root
-        self.output_root = output_root
+        self.publish_root = publish_root
+        self.temp_root = temp_root
+        self.publish_prefixes = publish_prefixes
+        temp_real = os.path.realpath(temp_root)
+        for source_library in ("movies", "tv", "animes", "documentaires", "realitytv", "shorts", "standups", "theatre"):
+            source_real = os.path.realpath(os.path.join(source_root, source_library))
+            if os.path.commonpath((source_real, temp_real)) in {source_real, temp_real}:
+                raise RuntimeError("The transcoding work directory must be outside all media libraries.")
+        for library, prefix in publish_prefixes.items():
+            if prefix == ".":
+                raise RuntimeError(f"Publication root for {library} must be narrower than its whole library.")
+            prefix_parts = directory_parts(prefix)
+            source_publish_root = os.path.join(source_root, library, *prefix_parts)
+            mounted_publish_root = os.path.join(publish_root, library)
+            try:
+                source_library = os.path.realpath(os.path.join(source_root, library))
+                publication_real = os.path.realpath(source_publish_root)
+                if publication_real == source_library or os.path.commonpath((source_library, publication_real)) != source_library:
+                    raise RuntimeError(f"Publication root for {library} must be a strict source subdirectory.")
+                matches = os.path.samefile(source_publish_root, mounted_publish_root)
+            except OSError as error:
+                raise RuntimeError(f"Publication mount for {library} does not match its source-relative path.") from error
+            if not matches:
+                raise RuntimeError(f"Publication mount for {library} does not match its source-relative path.")
+            if os.path.commonpath((temp_real, publication_real)) in {temp_real, publication_real}:
+                raise RuntimeError(f"The transcoding work directory must be separate from publication roots.")
+        with temporary_output(temp_root):
+            pass
         self._lock = threading.Lock()
         self._jobs = {}
         self._active = False
@@ -180,7 +212,27 @@ class Application:
 
     def inspect(self, path):
         with open_source(self.source_root, path) as fd:
-            return probe(path, fd)
+            result = probe(path, fd)
+        result["publication_directory"] = path.rpartition("/")[0]
+        try:
+            library, parent = publish_target(path, self.publish_prefixes)
+            destination_fd = open_publish_directory(os.path.join(self.publish_root, library), parent)
+            try:
+                result["publication_available"] = os.access(
+                    ".", os.W_OK, dir_fd=destination_fd, effective_ids=True
+                )
+            finally:
+                os.close(destination_fd)
+            result["publication_error"] = None if result["publication_available"] else (
+                "Le dossier de destination n’est pas accessible en écriture."
+            )
+        except MediaError as error:
+            result["publication_available"] = False
+            result["publication_error"] = error.message
+        except OSError as error:
+            result["publication_available"] = False
+            result["publication_error"] = output_error(error).message
+        return result
 
     def inspect_audio(self, path, index, detect=False):
         with self._lock:
@@ -204,6 +256,7 @@ class Application:
 
     def start_job(self, payload):
         path, container, name, selections = validate_request(payload)
+        library, relative_parent = publish_target(path, self.publish_prefixes)
         with self._lock:
             if self._active:
                 raise MediaError(409, "job_busy", "Un traitement est déjà en cours. Attendez sa fin puis relancez.")
@@ -216,7 +269,7 @@ class Application:
             media = probe(path, source_fd)
             streams = validate_streams(media, container, selections)
             try:
-                output_fd = os.open(self.output_root, DIR_FLAGS)
+                output_fd = open_publish_directory(os.path.join(self.publish_root, library), relative_parent)
                 resources.callback(os.close, output_fd)
                 try:
                     os.stat(name, dir_fd=output_fd, follow_symlinks=False)
@@ -269,13 +322,12 @@ class Application:
         with self._lock:
             job["state"] = "running"
         try:
-            with resources, temporary_output(output_fd) as (directory_fd, fd):
+            with resources, temporary_output(self.temp_root) as (work_fd, fd):
                 remux(path, source_fd, fd, container, streams, duration, progress)
-                # The staging directory remains private while the output gains group read access.
                 os.fchmod(fd, 0o640)
                 os.fsync(fd)
                 try:
-                    os.link("result", name, src_dir_fd=directory_fd, dst_dir_fd=output_fd, follow_symlinks=False)
+                    publish_result(work_fd, fd, output_fd, name)
                 except FileExistsError:
                     raise collision(name) from None
                 published = True
@@ -325,7 +377,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'",
+                "default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'",
             )
             self.end_headers()
             self.wfile.write(content)
@@ -447,11 +499,17 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     source = os.environ.get("PISTE_SOURCE", "/media/source")
-    output = os.environ.get("PISTE_OUTPUT", "/media/output")
+    publish = os.environ.get("PISTE_PUBLISH", "/media/publish")
+    temp = os.environ.get("PISTE_TEMP", "/work")
+    publish_prefixes = {}
+    for library in ("movies", "tv", "animes", "documentaires", "realitytv", "shorts", "standups", "theatre"):
+        value = os.environ.get(f"PISTE_PUBLISH_{library.upper()}_REL")
+        if value not in (None, ""):
+            publish_prefixes[library] = value
     address = os.environ.get("PISTE_BIND", "127.0.0.1")
     port = int(os.environ.get("PISTE_PORT", "8080"))
     with ThreadingHTTPServer((address, port), Handler) as server:
-        server.application = Application(source, output)
+        server.application = Application(source, publish, temp, publish_prefixes)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

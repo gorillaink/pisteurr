@@ -32,12 +32,13 @@ RUN apt-get update \
 COPY --from=whisper-build /out/pisteurr-whisper-language-probe /usr/local/bin/pisteurr-whisper-language-probe
 COPY --from=whisper-build /out/models/ggml-base.bin /opt/whisper/ggml-base.bin
 WORKDIR /app
-RUN mkdir -p /media/source /media/output
+RUN mkdir -p /media/source /media/publish /work \
+    && chown -R 10001:10001 /media/publish /work
 COPY app.py media.py ./
 COPY web/ ./web/
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     PISTE_BIND=0.0.0.0 PISTE_PORT=8080 \
-    PISTE_SOURCE=/media/source PISTE_OUTPUT=/media/output \
+    PISTE_SOURCE=/media/source PISTE_PUBLISH=/media/publish PISTE_TEMP=/work \
     PISTEUR_WHISPER_BIN=/usr/local/bin/pisteurr-whisper-language-probe \
     PISTEUR_WHISPER_MODEL=/opt/whisper/ggml-base.bin
 USER 10001:10001

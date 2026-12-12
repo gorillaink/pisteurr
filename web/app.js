@@ -14,6 +14,7 @@ const jobPanel = byId("job");
 const renameOutput = byId("rename-output");
 const jobProgress = byId("job-progress");
 const jobPercent = byId("job-percent");
+const outputSuffix = "-ACCRA";
 
 const modeNames = { copy: "Copie", aac: "AAC", ac3: "AC-3", opus: "Opus" };
 const trackGroups = [
@@ -202,6 +203,7 @@ async function selectFile(path) {
     return;
   }
   probeRequest?.abort();
+  disposeTrackPreviews();
   const controller = new AbortController();
   probeRequest = controller;
   chosenPath = path;
@@ -216,6 +218,8 @@ async function selectFile(path) {
   tracksPanel.replaceChildren();
   outputControls.disabled = true;
   outputName.value = "";
+  byId("output-directory").hidden = true;
+  byId("publication-issue").hidden = true;
   validate();
   sourceTitle.focus();
 
@@ -225,7 +229,16 @@ async function selectFile(path) {
     inspected = result;
     container = "mkv";
     outputForm.elements.format.value = container;
-    outputName.value = basename(path).replace(/\.[^.]+$/, "") + ".mkv";
+    outputName.value = basename(path).replace(/\.[^.]+$/, "") + outputSuffix + ".mkv";
+    const publicationDirectory = inspected.publication_directory;
+    showText(byId("output-directory"), publicationDirectory
+      ? PisteurrI18n.t("Destination, à côté de la source :") + " " + publicationDirectory
+      : PisteurrI18n.t("Dossier de la source"));
+    byId("output-directory").hidden = false;
+    showText(byId("publication-issue"), inspected.publication_available
+      ? ""
+      : PisteurrI18n.t(inspected.publication_error || "Cette source se trouve hors des dossiers configurés pour publication."));
+    byId("publication-issue").hidden = Boolean(inspected.publication_available);
     PisteurrI18n.setText(sourceMeta, path + " · " + durationLabel(inspected.duration));
     renderTracks();
     renderSummary();
@@ -292,11 +305,63 @@ function createTrack(stream) {
       const assist = element("div", null, "audio-assist");
       assist.append(element("p", "La langue de cette piste n’est pas déclarée. Écoutez un extrait et demandez une suggestion locale. Elle ne modifie pas votre choix avant confirmation.", "help"));
       assist.append(element("p", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.", "help"));
+      const preparePreview = element("button", "Préparer l’extrait de 20 secondes");
+      preparePreview.type = "button";
       const player = element("audio");
       player.controls = true;
-      player.preload = "none";
+      player.preload = "metadata";
+      player.hidden = true;
       player.setAttribute("aria-label", PisteurrI18n.t("Écouter un extrait de 20 secondes") + " · " + description);
-      player.src = "/api/audio-preview?" + new URLSearchParams({ path: inspected.path, index: String(index) });
+      const previewStatus = element("p", null, "status");
+      previewStatus.hidden = true;
+      previewStatus.setAttribute("role", "status");
+      track.previewPlayer = player;
+      track.previewStatus = previewStatus;
+      const previewFailed = () => {
+        PisteurrI18n.setText(previewStatus, "Le navigateur n’a pas pu lire cet extrait audio. Réessayez.");
+        previewStatus.hidden = false;
+        player.hidden = true;
+        preparePreview.hidden = false;
+        preparePreview.disabled = false;
+        if (track.previewUrl) URL.revokeObjectURL(track.previewUrl);
+        track.previewUrl = null;
+        player.removeAttribute("src");
+        player.load();
+      };
+      player.addEventListener("error", previewFailed);
+      player.addEventListener("loadedmetadata", () => {
+        if (!Number.isFinite(player.duration) || player.duration <= 0) previewFailed();
+      });
+      preparePreview.addEventListener("click", async () => {
+        preparePreview.disabled = true;
+        PisteurrI18n.setText(previewStatus, "Préparation de l’extrait…");
+        previewStatus.hidden = false;
+        try {
+          const query = new URLSearchParams({ path: inspected.path, index: String(index) });
+          const response = await fetch("/api/audio-preview?" + query, { cache: "no-store" });
+          if (!response.ok) {
+            const body = await response.json().catch(() => null);
+            throw new Error(body?.message || "Impossible de préparer cet extrait audio.");
+          }
+          if (!response.headers.get("Content-Type")?.startsWith("audio/mpeg")) throw new Error("Le serveur n’a pas renvoyé un extrait audio lisible.");
+          const blob = await response.blob();
+          if (!blob.size || blob.size > 2 * 1024 * 1024) throw new Error("L’extrait audio est vide ou trop volumineux.");
+          track.previewUrl = URL.createObjectURL(blob);
+          if (!tracks.includes(track)) {
+            URL.revokeObjectURL(track.previewUrl);
+            track.previewUrl = null;
+            return;
+          }
+          player.src = track.previewUrl;
+          player.hidden = false;
+          player.load();
+          PisteurrI18n.setText(previewStatus, "Extrait prêt. Appuyez sur lecture pour l’écouter.");
+          preparePreview.hidden = true;
+        } catch (error) {
+          PisteurrI18n.setText(previewStatus, error.message || "Impossible de préparer cet extrait audio.");
+          preparePreview.disabled = false;
+        }
+      });
       const actions = element("div", null, "actions");
       const detect = element("button", "Détecter la langue sur le serveur");
       detect.type = "button";
@@ -340,7 +405,7 @@ function createTrack(stream) {
       });
       uncertain.addEventListener("click", () => showText(result, "La piste reste sélectionnée comme langue inconnue."));
       actions.append(detect, uncertain);
-      assist.append(player, actions, result);
+      assist.append(preparePreview, previewStatus, player, actions, result);
       row.append(assist);
     }
   }
@@ -369,6 +434,17 @@ function renderTracks() {
     return section;
   });
   tracksPanel.replaceChildren(...sections);
+}
+
+function disposeTrackPreviews() {
+  for (const track of tracks) {
+    if (!track.previewUrl) continue;
+    track.previewPlayer?.pause();
+    track.previewPlayer?.removeAttribute("src");
+    track.previewPlayer?.load();
+    URL.revokeObjectURL(track.previewUrl);
+    track.previewUrl = null;
+  }
 }
 
 function renderSummary() {
@@ -451,8 +527,11 @@ function validate() {
 
   let nameIssue = "";
   if (inspected) {
-    if (name.length <= suffix.length || /[\/\\\u0000-\u001f]/u.test(name) || !name.toLowerCase().endsWith(suffix)) {
-      nameIssue = "Saisissez un nom simple terminé par " + suffix + ".";
+    const requiredSuffix = outputSuffix + suffix;
+    const suffixCount = (name.match(/-ACCRA/gi) || []).length;
+    if (name.length <= requiredSuffix.length || /[\/\\\u0000-\u001f]/u.test(name)
+      || !name.toLowerCase().endsWith(requiredSuffix.toLowerCase()) || suffixCount !== 1) {
+      nameIssue = "Saisissez un nom simple avec le suffixe " + requiredSuffix + ".";
     } else if (new TextEncoder().encode(name).length > 255) {
       nameIssue = "Saisissez un nom de sortie plus court.";
     }
@@ -461,7 +540,8 @@ function validate() {
   if (nameIssue) outputName.setAttribute("aria-invalid", "true");
   else outputName.removeAttribute("aria-invalid");
 
-  const ready = Boolean(inspected && !compatibility && !nameIssue && !submitting && !activeJob);
+  const ready = Boolean(inspected && inspected.publication_available && !compatibility
+    && !nameIssue && !submitting && !activeJob);
   if (inspected) updateAudioSummary();
   start.disabled = !ready;
   return ready;

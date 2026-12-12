@@ -20,6 +20,10 @@ Dans le panneau de sortie, réutiliser le bloc de statut et son titre explicite 
 
 Dans la [maquette active](mockups/index.html), saisir `existant.mkv` puis lancer pour rejouer la collision simulée ; « Simuler une erreur d’écriture » permet de vérifier l’état générique. Les pistes et modes choisis restent inchangés pendant la reprise.
 
+## Destination ACCRA
+
+Le panneau de sortie affiche deux informations dans cet ordre : le dossier de destination, en chemin relatif lisible et repliable, puis le nom de fichier éditable. Le nom prérempli présente `-ACCRA` avant l’extension. Une courte aide indique que le fichier sera créé à côté de la source. Si la destination ne figure pas dans une racine autorisée, afficher un avertissement textuel et désactiver l’action primaire. Le suffixe et l’extension restent visibles sur mobile; le chemin long peut revenir à la ligne et utiliser une police monospace déjà employée pour les chemins.
+
 ## Bibliothèque du serveur
 
 Le titre de bibliothèque nomme la source comme étant sur le serveur. Le fil d’Ariane utilise des boutons compacts mais tactiles d’au moins 44 px ; le chemin peut revenir à la ligne. Les dossiers utilisent la même ligne de liste que les vidéos, avec une icône distincte et l’action visible « Ouvrir le dossier ». Dossiers avant vidéos ; compteur « éléments » pour éviter de confondre dossiers et vidéos. La recherche indique qu’elle porte sur le dossier affiché. Les états chargement, dossier vide et erreur s’intègrent à la région de statut existante. Sur écran étroit, le fil se replie sans créer de largeur minimale ni défilement horizontal.
@@ -35,3 +39,5 @@ La marque de l’interface devient **PISTEURR**. L’en-tête ajoute le sélecte
 Une carte audio sépare visuellement l’original copié de chaque version encodée. « Conserver l’original » est une case; les encodeurs possibles sont des cases « Ajouter une version AAC / AC-3 / Opus », avec limites indiquées par option plutôt que de bloquer à tort les autres variantes. La ligne garde la langue/titre communs. La maquette affiche E-AC-3 → original conservé + AC-3 et AAC ajoutés.
 
 Pour les langues inconnues, la maquette montre un lecteur d’extrait, bouton de détection et résultat fictif étiqueté « simulation » à confirmer. Le résultat inclut le score du modèle non calibré et l’avertissement de fiabilité sur accents/dialogues multilingues. Les cas de silence/ambiguïté gardent le choix d’origine et sont rejouables. Les textes de maquette changent de langue via un sélecteur, focus visible, contrastes et responsive 375 px sont prévus.
+
+Le lecteur ne s’affiche qu’après activation de « Préparer l’extrait de 20 secondes ». L’état de préparation et les erreurs sont annoncés dans la carte; après chargement, le lecteur natif montre la durée et attend l’action lecture. La maquette simule la préparation et précise qu’aucun son réel n’y est chargé.
