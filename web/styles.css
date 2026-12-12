@@ -220,6 +220,25 @@ ul.notice { padding-left: 20px; }
 .primary span { margin-left: 4px; }
 .secondary { background: transparent; color: var(--text); border: 1px solid var(--line); margin-top: 8px; }
 
+.replacement-dialog {
+  width: min(28rem, calc(100% - 28px));
+  padding: 20px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.replacement-dialog::backdrop { background: var(--bg); opacity: .82; }
+.replacement-dialog h2 { margin: 0; font-size: 19px; }
+.replacement-dialog .path { color: var(--muted); font-size: 13px; }
+.replacement-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.replacement-actions button { min-height: 44px; margin-top: 0; }
+.replacement-actions button[value="replace"] { background: var(--danger); color: var(--bg); }
+@media (max-width: 480px) {
+  .replacement-actions { grid-template-columns: 1fr; }
+}
+
 .warning, .status[data-error="true"] {
   background: #47302b;
   border: 1px solid #936953;

@@ -1,9 +1,11 @@
 """Local HTTP application and single-worker job lifecycle."""
 
 import errno
+import hmac
 import json
 import os
 import re
+import stat
 import threading
 import uuid
 from contextlib import ExitStack
@@ -14,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 from media import (
     DIR_FLAGS, OUTPUT_FORMATS, MediaError, audio_excerpt, detect_audio_language,
     directory_parts, list_directory, open_publish_directory, open_source, probe, publish_result,
-    remux, source_parts, temporary_output,
+    output_fingerprint, remux, source_parts, temporary_output,
 )
 
 WEB_ROOT = Path(__file__).resolve().parent / "web"
@@ -153,8 +155,9 @@ def validate_streams(media, container, selections):
     return mapped
 
 
-def collision(name):
-    return MediaError(409, "output_exists", f"« {name} » existe déjà. Choisissez un autre nom.")
+def collision(name, token=None):
+    details = {"output": name, "replacement_token": token} if token else {}
+    return MediaError(409, "output_exists", f"« {name} » existe déjà.", **details)
 
 
 def output_error(error):
@@ -203,6 +206,7 @@ class Application:
                 raise RuntimeError(f"The transcoding work directory must be separate from publication roots.")
         with temporary_output(temp_root):
             pass
+        self._replacement_key = os.urandom(32)
         self._lock = threading.Lock()
         self._jobs = {}
         self._active = False
@@ -254,8 +258,37 @@ class Application:
             with self._lock:
                 self._active = False
 
+    def check_replacement(self, request, source_fd, output_fd, token):
+        path, _, name, _ = request
+        if name == PurePosixPath(path).name:
+            raise MediaError(409, "output_protected", "Ce nom désigne la vidéo source. Choisissez un autre nom.")
+        fingerprint = output_fingerprint(output_fd, name)
+        if fingerprint is None:
+            if token is not None:
+                raise MediaError(409, "output_changed", "Le fichier de destination a changé. Relancez la demande.")
+            return None
+
+        device, inode, mode, *_ = fingerprint
+        source = os.fstat(source_fd)
+        if not stat.S_ISREG(mode) or (device, inode) == (source.st_dev, source.st_ino):
+            raise MediaError(409, "output_protected", "Cette destination est protégée. Choisissez un autre nom.")
+        directory = os.fstat(output_fd)
+        confirmation = json.dumps([
+            request, (source.st_dev, source.st_ino, source.st_size, source.st_mtime_ns, source.st_ctime_ns),
+            (directory.st_dev, directory.st_ino), fingerprint,
+        ], separators=(",", ":")).encode("utf-8")
+        expected = hmac.digest(self._replacement_key, confirmation, "sha256").hex()
+        if token is None or not hmac.compare_digest(token, expected):
+            raise collision(name, expected)
+        return fingerprint
+
     def start_job(self, payload):
         path, container, name, selections = validate_request(payload)
+        token = payload.get("replacement_token")
+        if "replacement_token" in payload and (
+            not isinstance(token, str) or not re.fullmatch(r"[a-f0-9]{64}", token)
+        ):
+            raise MediaError(400, "invalid_replacement", "La confirmation de remplacement est invalide.")
         library, relative_parent = publish_target(path, self.publish_prefixes)
         with self._lock:
             if self._active:
@@ -271,12 +304,7 @@ class Application:
             try:
                 output_fd = open_publish_directory(os.path.join(self.publish_root, library), relative_parent)
                 resources.callback(os.close, output_fd)
-                try:
-                    os.stat(name, dir_fd=output_fd, follow_symlinks=False)
-                except FileNotFoundError:
-                    pass
-                else:
-                    raise collision(name)
+                replacement = self.check_replacement((path, container, name, selections), source_fd, output_fd, token)
             except OSError as error:
                 raise output_error(error) from None
 
@@ -292,7 +320,7 @@ class Application:
                 self._jobs[job_id] = job
             worker = threading.Thread(
                 target=self._run_job,
-                args=(job, resources, path, source_fd, output_fd, container, name, streams, media["duration"]),
+                args=(job, resources, path, source_fd, output_fd, container, name, streams, media["duration"], replacement),
                 daemon=True,
             )
             worker.start()
@@ -312,7 +340,7 @@ class Application:
                 raise MediaError(404, "job_not_found", "Traitement introuvable. Il a pu être perdu après un redémarrage.")
             return self._jobs[job_id].copy()
 
-    def _run_job(self, job, resources, path, source_fd, output_fd, container, name, streams, duration):
+    def _run_job(self, job, resources, path, source_fd, output_fd, container, name, streams, duration, replacement=None):
         def progress(value):
             with self._lock:
                 job["progress"] = max(job["progress"], value)
@@ -327,7 +355,7 @@ class Application:
                 os.fchmod(fd, 0o640)
                 os.fsync(fd)
                 try:
-                    publish_result(work_fd, fd, output_fd, name)
+                    publish_result(work_fd, fd, output_fd, name, replacement=replacement)
                 except FileExistsError:
                     raise collision(name) from None
                 published = True

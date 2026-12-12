@@ -207,6 +207,7 @@ def check_chapters(media):
 def check_write_failure(api, output_root, prefix):
     target = make_job("multitrack.mkv", f"{prefix}-echec.mkv")
     expected_name = expected_output(target["output"], target["container"])
+    existing = output_root / expected_name
     initial_contents = set(output_root.iterdir())
     old_mode = stat.S_IMODE(output_root.stat().st_mode)
     try:
@@ -217,18 +218,37 @@ def check_write_failure(api, output_root, prefix):
         require(set(output_root.iterdir()) == initial_contents, "Fichier partiel après l’échec d’écriture")
     finally:
         output_root.chmod(old_mode)
+
+    with existing.open("xb") as file:
+        file.write(b"Sortie intacte apres echec de remplacement\n")
+    protected_hash = checksum(existing)
+    target["replacement_token"] = http_error(api.submit(target, 409))["replacement_token"]
+    try:
+        output_root.chmod(old_mode & ~0o222)
+        failed = api.finish(api.submit(target), expected="failed")
+        require(failed["error"]["code"] == "output_unavailable", failed)
+        require(checksum(existing) == protected_hash, "Le remplacement échoué a modifié la sortie")
+        require(set(output_root.iterdir()) == initial_contents | {existing}, "Résidu après l’échec d’écriture")
+    finally:
+        output_root.chmod(old_mode)
+
     succeeded = api.finish(api.submit(target))
     require(succeeded.get("output") == expected_name, succeeded)
-    return output_root / expected_name
+    require(checksum(existing) != protected_hash, "La sortie a été conservée après la relance réussie")
+    return existing
 
 
-def check_concurrent_collision(api, output_root, prefix, gate):
+def check_concurrent_collision(api, output_root, prefix, gate, replacement=False):
     job = make_job("duree-indeterminee.mkv", f"{prefix}-concurrent.mkv")
     other_job = make_job("multitrack.mkv", f"{prefix}-autre.mkv")
     target = output_root / expected_output(job["output"], job["container"])
     require(gate.is_dir(), f"Dossier de synchronisation absent: {gate}")
     for marker in ("armed", "paused", "release"):
         require(not (gate / marker).exists(), f"Marqueur de recette préexistant: {gate / marker}")
+    if replacement:
+        with target.open("xb") as file:
+            file.write(b"Sortie initiale de recette\n")
+        job["replacement_token"] = http_error(api.submit(job, 409))["replacement_token"]
     (gate / "armed").touch(exist_ok=False)
     try:
         started = api.submit(job)
@@ -241,14 +261,14 @@ def check_concurrent_collision(api, output_root, prefix, gate):
         for competing in (job, other_job):
             conflict = api.submit(competing, 409)
             require(http_error(conflict)["code"] == "job_busy", conflict)
-        with target.open("xb") as file:
+        with target.open("wb" if replacement else "xb") as file:
             file.write(b"Sortie concurrente de recette\n")
         protected_hash = checksum(target)
     finally:
         (gate / "release").touch()
     try:
         failed = api.finish(started, expected="failed")
-        require(failed["error"]["code"] == "output_exists", failed)
+        require(failed["error"]["code"] == ("output_changed" if replacement else "output_exists"), failed)
         require(checksum(target) == protected_hash, "La sortie concurrente a été modifiée")
         retry = api.finish(api.submit(other_job))
         require(retry.get("output") == expected_output(other_job["output"], other_job["container"]), retry)
@@ -348,8 +368,37 @@ def run(api, source_root, output_root, work_root, test_write_failure, gate):
         file.write(b"Sortie preexistante de recette\n")
     created.add(existing)
     existing_hash = checksum(existing)
-    api.submit(make_job("multitrack.mkv", existing.name), 409)
+    replacement = make_job("multitrack.mkv", existing.name, [(3, "copy")])
+    challenge = http_error(api.submit(replacement, 409))
+    require(challenge["code"] == "output_exists" and challenge["output"] == existing.name, challenge)
+    stale = dict(replacement, replacement_token=challenge["replacement_token"])
+    different_tracks = dict(stale, audio=[])
+    require(http_error(api.submit(different_tracks, 409))["code"] == "output_exists", different_tracks)
     require(checksum(existing) == existing_hash, "La sortie préexistante a été modifiée")
+    existing.write_bytes(b"Nouvelle version de la sortie de recette\n")
+    existing_hash = checksum(existing)
+    refreshed = http_error(api.submit(stale, 409))
+    require(refreshed["code"] == "output_exists"
+            and refreshed["replacement_token"] != stale["replacement_token"], refreshed)
+    require(checksum(existing) == existing_hash, "Le jeton obsolète a modifié la sortie")
+    replaced, replaced_media = render(dict(replacement, replacement_token=refreshed["replacement_token"]))
+    require(replaced == existing and checksum(existing) != existing_hash
+            and track_languages(replaced_media, "audio") == ["eng"], replaced)
+    for protected in (existing, output_root / f"{prefix}-lien-ACCRA.mkv", output_root / f"{prefix}-alias-ACCRA.mkv"):
+        if protected == existing:
+            input_path = existing.name
+        else:
+            input_path = "multitrack.mkv"
+            if protected.name.endswith("-lien-ACCRA.mkv"):
+                protected.symlink_to(input_path)
+            else:
+                os.link(output_root / input_path, protected)
+        try:
+            error = http_error(api.submit(make_job(input_path, protected.name), 409))
+            require(error["code"] == "output_protected" and "replacement_token" not in error, error)
+        finally:
+            if protected != existing:
+                protected.unlink()
 
     select_job = make_job("multitrack.mkv", f"{prefix}-selection.mkv", [(3, "copy")], [4])
     selected, media = render(select_job)
@@ -363,6 +412,8 @@ def run(api, source_root, output_root, work_root, test_write_failure, gate):
     require(input_video[0] != input_video[1], "Les deux flux source doivent être distincts")
     require([video_hashes(selected, i) for i in range(2)] == input_video,
             "Les paquets ou les images décodées des deux flux vidéo diffèrent")
+    require([video_hashes(replaced, i) for i in range(2)] == input_video,
+            "Les flux vidéo après remplacement diffèrent de la source")
     selected_hash = checksum(selected)
     api.submit(select_job, 409)
     require(checksum(selected) == selected_hash, "La sortie précédente a été modifiée")
@@ -424,10 +475,11 @@ def run(api, source_root, output_root, work_root, test_write_failure, gate):
 
     if test_write_failure:
         created.add(check_write_failure(api, output_root, prefix))
-        print("Échec d’écriture sans fichier partiel, puis relance réussie.")
+        print("Échec d’écriture en création et en remplacement, destination préservée et relance réussie.")
     if gate is not None:
         created.update(check_concurrent_collision(api, output_root, prefix, gate))
-        print("Progression indéterminée en cours, occupation, collision à la publication et reprise vérifiées.")
+        created.update(check_concurrent_collision(api, output_root, prefix + "-remplace", gate, replacement=True))
+        print("Occupation, collisions concurrentes en création et remplacement, puis reprise vérifiées.")
     require(tree_entries(output_root) == initial_output | created, "Fichiers de sortie inattendus")
     require({path: checksum(source_root / path) for path in fixtures} == sources,
             "Une source a été modifiée")
