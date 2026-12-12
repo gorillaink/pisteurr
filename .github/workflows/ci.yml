@@ -51,6 +51,7 @@ jobs:
       - name: Generate isolated media fixtures
         run: |
           mkdir -p "$RUNNER_TEMP/pisteurr/output"
+          mkdir -p "$RUNNER_TEMP/pisteurr/source/movies/publishable"
           ./tests/fixtures.sh "$RUNNER_TEMP/pisteurr/source/movies/publishable/movies"
           curl --fail --location --retry 3 \
             https://github.com/ggml-org/whisper.cpp/raw/refs/tags/v1.9.6/samples/jfk.wav \
