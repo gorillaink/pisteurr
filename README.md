@@ -12,23 +12,23 @@ Dépôt privé : [github.com/gorillaink/pisteurr](https://github.com/gorillaink/
 
 ## Déployer sur PluckyPuffin
 
-Pré-requis : Docker Engine, Docker Compose, accès au dossier du dépôt et aux shares montés. Le fichier [`compose.yaml`](compose.yaml) contient les limites du conteneur; `.env` contient les chemins, l’identité et le port locaux.
+Pré-requis : Docker Engine, accès au dossier du dépôt et aux shares montés. `compose.yaml` décrit le conteneur pour les hôtes Compose ; le script `scripts/deploy-unraid.sh` utilise le Docker CLI du NAS. `.env` porte les chemins, l’identité et le port locaux.
 
 ```bash
 git clone https://github.com/gorillaink/pisteurr.git
 cd pisteurr
 cp .env.example .env
 # Adapter .env aux chemins et droits de ce NAS
-docker compose config
-docker compose up -d --build
+./scripts/deploy-unraid.sh --replace-container piste-claire-preview
 ```
 
-Pour installer une mise à jour après validation du nouveau code :
+Le script construit d’abord l’image et vérifie que les dossiers source et sortie existent et sont disjoints. Il attend que PISTEURR soit sain avant de supprimer l’ancien conteneur ; en cas d’échec, il restaure le conteneur précédent. Le nom à remplacer doit être fourni explicitement pour la migration initiale. Les sources sont montées en lecture seule et la sortie reste `/mnt/user/output` par défaut. Pour simuler la commande sans arrêter ni démarrer de conteneur, exécuter `./scripts/deploy-unraid.sh --dry-run --replace-container piste-claire-preview`.
+
+Pour installer une mise à jour ultérieure :
 
 ```bash
 git pull --ff-only
-docker compose config
-docker compose up -d --build --force-recreate
+./scripts/deploy-unraid.sh
 ```
 
 Vérifier ensuite `http://127.0.0.1:8787/healthz`. L’interface écoute sur loopback par défaut; l’accès depuis le poste passe par tunnel SSH :
@@ -41,7 +41,7 @@ Le Dockerfile construit `whisper.cpp` depuis la révision épinglée et téléch
 
 Les huit bibliothèques vidéo sont montées indépendamment en lecture seule; `downloads`, `photos`, `music` et les autres dossiers adjacents ne sont pas exposés. `/mnt/user/output` est le dossier de sortie persistant configuré par défaut. Celui-ci doit être inscriptible par `PUID:PGID` et supporter les liens physiques.
 
-**État du NAS :** le preview `piste-claire-preview` tourne actuellement sur le NAS et n’a pas été remplacé par PISTEURR. Le moteur Docker installé n’expose pas actuellement `docker compose`; il faut installer/rendre disponible Compose avant d’utiliser directement la procédure ci-dessus. L’application modifiée reste à valider avant son déploiement sur ce conteneur.
+**État du NAS :** le preview `piste-claire-preview` tourne actuellement sur le NAS et n’a pas été remplacé par PISTEURR. Le moteur Docker installé n’expose pas `docker compose`; `scripts/deploy-unraid.sh` utilise le Docker CLI déjà présent. Le déploiement nécessite encore l’approbation humaine avant de remplacer le conteneur actif.
 
 ## Développement et recette
 

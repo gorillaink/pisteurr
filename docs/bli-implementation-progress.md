@@ -3,7 +3,7 @@
 | BLI | État | Périmètre et preuves |
 | --- | --- | --- |
 | [BLI-001](backlog/BLI-001.md) | Recette terminée, preview actif | Nettoyage vidéo avec choix d’une source dans la médiathèque serveur par navigation dossier. |
-| [BLI-002](backlog/BLI-002.md) | Configuration prête ; runtime aligné via Docker CLI | Déploiement déclaratif via Compose ; chemins, port et identité configurables dans `.env`. Compose non installé sur PluckyPuffin. |
+| [BLI-002](backlog/BLI-002.md) | Configuration Compose et CLI prête ; déploiement NAS en attente d’approbation humaine | Chemins, port et identité configurables dans `.env`; Compose pour les hôtes standards, script CLI avec healthcheck et rollback sur PluckyPuffin. |
 | [BLI-003](backlog/BLI-003.md) | Implémenté et recette CI passée ; déploiement NAS en attente d’approbation humaine | Marque PISTEURR, sorties audio multiples par piste, préférences et quatre locales, suggestion Whisper locale à confirmer, dépôt privé et CI Docker. |
 
 ## BLI-003 — PISTEURR
@@ -15,13 +15,13 @@
 - L’aperçu d’une piste inconnue a répondu `audio/mpeg` avec 12 892 octets dans le scénario synthétique. Le binaire Whisper n’existe pas sur l’environnement natif : l’API annonce proprement la fonctionnalité indisponible et conserve la sélection. La CI construit puis vérifie cette dépendance dans Docker.
 - La recette `tests/smoke.py` passe sur médias synthétiques : vidéo inchangée, copie et variantes audio multiples, codecs/langues, navigation confinée, collisions et nettoyage des temporaires. Syntaxe Python et JavaScript passée.
 - La machine de développement n’a pas de daemon Docker ni CMake. Le run GitHub Actions `48907202324` passe sur le commit `95b41db` : build de l’image, vérification des dépendances et du hash modèle, recette média complète, détection Whisper fonctionnelle sur une fixture vocale `eng` vérifiée par SHA-256, score brut borné et confirmation requise. L’analyse a révélé puis corrigé le WAV streamé à taille inconnue, et le helper est lié statiquement pour éviter une dépendance runtime manquante. Python, JavaScript et le reste des tests média passent.
-- Le conteneur du NAS n’a pas été modifié. Le dépôt privé `gorillaink/pisteurr` sur `main` contient les changements. Le déploiement Compose sur PluckyPuffin reste à faire après approbation humaine.
+- Le conteneur du NAS n’a pas été modifié. Le dépôt privé `gorillaink/pisteurr` sur `main` contient les changements. Comme Docker Compose manque sur PluckyPuffin, `scripts/deploy-unraid.sh` déploie les mêmes montages et protections via Docker CLI ; sa migration initiale explicite le nom `piste-claire-preview`, attend le healthcheck et conserve un rollback. La simulation `.env.example` passe localement. Le remplacement du preview reste à faire après approbation humaine.
 
 ## Première itération
 
 Le besoin et les critères ont été cadrés par le BA Sol. Le workflow du projet est défini dans `AGENTS.md`. Les profils de rôle et la limite de trois sous-agents sont configurés dans `.codex/`.
 
-Le conteneur cible est PluckyPuffin (x86-64, Docker Engine 29.8.2). Après reboot, le preview `piste-claire-preview` est actif sur `127.0.0.1:8787`, accessible par tunnel SSH depuis Mombasa. Sa source est constituée des huit dossiers vidéo montés séparément en lecture seule ; les autres contenus du share Plex ne sont pas visibles. `/media/output` est le bind persistant `/mnt/user/output`, inscriptible par l’UID/GID `99:100`. Le conteneur utilise `restart=unless-stopped`. L’écriture du dossier de sortie a été vérifiée avec un fichier temporaire aussitôt supprimé ; aucune conversion n’a été relancée. L’application n’est pas publiée via le reverse proxy. L’exploitation utilise actuellement Docker CLI ; Compose est validé localement mais n’est pas installé sur le NAS.
+Le conteneur cible est PluckyPuffin (x86-64, Docker Engine 29.8.2). Le preview `piste-claire-preview` est actif sur `127.0.0.1:8787`, accessible par tunnel SSH depuis Mombasa. Sa source est constituée des huit dossiers vidéo montés séparément en lecture seule ; les autres contenus du share Plex ne sont pas visibles. `/media/output` est le bind persistant `/mnt/user/output`, inscriptible par l’UID/GID `99:100`. Le conteneur utilise `restart=unless-stopped`. L’écriture du dossier de sortie a été vérifiée avec un fichier temporaire aussitôt supprimé ; aucune conversion n’a été relancée. L’application n’est pas publiée via le reverse proxy. Le Docker CLI est disponible ; Compose ne l’est pas, d’où le script de migration et de mise à jour.
 
 ## Routage des travaux suivants
 

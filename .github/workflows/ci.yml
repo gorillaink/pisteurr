@@ -19,6 +19,9 @@ jobs:
         run: |
           cp .env.example "$RUNNER_TEMP/pisteurr.env"
           docker compose --env-file "$RUNNER_TEMP/pisteurr.env" config --quiet
+          bash -n scripts/deploy-unraid.sh
+          ./scripts/deploy-unraid.sh --dry-run --env-file "$RUNNER_TEMP/pisteurr.env" \
+            --replace-container piste-claire-preview
       - name: Build container (includes pinned local language detector)
         run: docker build --tag pisteurr:ci .
       - name: Install fixture and verification tools
