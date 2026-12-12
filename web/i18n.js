@@ -120,6 +120,12 @@
   });
   for (const [locale, additions] of Object.entries({
     en: {
+      "Remplacer le fichier existant ?": "Replace the existing file?", "Annuler": "Cancel", "Remplacer le fichier": "Replace file",
+      "Ce fichier existe déjà. La nouvelle copie le remplacera une fois prête.": "This file already exists. The new copy will replace it once ready.",
+      "Ce nom désigne la vidéo source. Choisissez un autre nom.": "This name refers to the source video. Choose a different name.",
+      "Cette destination est protégée. Choisissez un autre nom.": "This destination is protected. Choose a different name.",
+      "Le fichier de destination a changé. Relancez la demande.": "The destination file changed. Submit the request again.",
+      "Modifiez le nom ou relancez pour vérifier la destination.": "Change the name or submit again to check the destination.",
       "Destination, à côté de la source :": "Destination, beside the source:", "Dossier de la source": "Source folder",
       "Cette bibliothèque n’est pas configurée pour recevoir des copies.": "This library is not configured to receive copies.",
       "Cette source se trouve hors des dossiers configurés pour publication.": "This source is outside the configured publishing folders.",
@@ -132,6 +138,12 @@
       "Une erreur inattendue a interrompu le traitement.": "An unexpected error interrupted processing."
     },
     de: {
+      "Remplacer le fichier existant ?": "Vorhandene Datei ersetzen?", "Annuler": "Abbrechen", "Remplacer le fichier": "Datei ersetzen",
+      "Ce fichier existe déjà. La nouvelle copie le remplacera une fois prête.": "Diese Datei ist bereits vorhanden. Sobald die neue Kopie fertig ist, ersetzt sie die vorhandene Datei.",
+      "Ce nom désigne la vidéo source. Choisissez un autre nom.": "Dieser Name bezeichnet das Quellvideo. Wähle einen anderen Namen.",
+      "Cette destination est protégée. Choisissez un autre nom.": "Dieses Ziel ist geschützt. Wähle einen anderen Namen.",
+      "Le fichier de destination a changé. Relancez la demande.": "Die Zieldatei hat sich geändert. Sende die Anfrage erneut.",
+      "Modifiez le nom ou relancez pour vérifier la destination.": "Ändere den Namen oder sende die Anfrage erneut, um das Ziel zu prüfen.",
       "Destination, à côté de la source :": "Ziel, neben der Quelldatei:", "Dossier de la source": "Quellordner",
       "Cette bibliothèque n’est pas configurée pour recevoir des copies.": "Diese Bibliothek ist nicht für Kopien konfiguriert.",
       "Cette source se trouve hors des dossiers configurés pour publication.": "Diese Quelle liegt außerhalb der konfigurierten Veröffentlichungsordner.",
@@ -143,6 +155,12 @@
       "Le traitement a échoué.": "Die Verarbeitung ist fehlgeschlagen.", "Impossible d’écrire dans le dossier de sortie.": "Der Ausgabeordner ist nicht beschreibbar."
     },
     es: {
+      "Remplacer le fichier existant ?": "¿Reemplazar el archivo existente?", "Annuler": "Cancelar", "Remplacer le fichier": "Reemplazar archivo",
+      "Ce fichier existe déjà. La nouvelle copie le remplacera une fois prête.": "Este archivo ya existe. La nueva copia lo reemplazará cuando esté lista.",
+      "Ce nom désigne la vidéo source. Choisissez un autre nom.": "Este nombre corresponde al vídeo de origen. Elige otro nombre.",
+      "Cette destination est protégée. Choisissez un autre nom.": "Este destino está protegido. Elige otro nombre.",
+      "Le fichier de destination a changé. Relancez la demande.": "El archivo de destino ha cambiado. Vuelve a enviar la solicitud.",
+      "Modifiez le nom ou relancez pour vérifier la destination.": "Cambia el nombre o vuelve a enviar la solicitud para comprobar el destino.",
       "Destination, à côté de la source :": "Destino, junto al archivo de origen:", "Dossier de la source": "Carpeta de origen",
       "Cette bibliothèque n’est pas configurée pour recevoir des copies.": "Esta biblioteca no está configurada para recibir copias.",
       "Cette source se trouve hors des dossiers configurés pour publication.": "El origen está fuera de las carpetas configuradas para publicar.",

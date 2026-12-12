@@ -120,5 +120,15 @@
       </section>
     </div>
   </main>
+  <dialog class="replacement-dialog" id="replacement-dialog" role="alertdialog"
+      aria-labelledby="replacement-title" aria-describedby="replacement-description replacement-target">
+    <h2 id="replacement-title" data-i18n>Remplacer le fichier existant ?</h2>
+    <p id="replacement-description" data-i18n>Ce fichier existe déjà. La nouvelle copie le remplacera une fois prête.</p>
+    <p id="replacement-target" class="path"></p>
+    <form method="dialog" class="replacement-actions">
+      <button value="cancel" class="secondary" autofocus data-i18n>Annuler</button>
+      <button value="replace" class="primary" data-i18n>Remplacer le fichier</button>
+    </form>
+  </dialog>
 </body>
 </html>

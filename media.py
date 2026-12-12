@@ -2,6 +2,7 @@
 
 import errno
 import json
+import logging
 import math
 import os
 import selectors
@@ -69,14 +70,15 @@ WHISPER_TO_ISO639_2 = {
 
 
 class MediaError(Exception):
-    def __init__(self, status, code, message):
+    def __init__(self, status, code, message, **details):
         super().__init__(message)
         self.status = status
         self.code = code
         self.message = message
+        self.details = details
 
     def as_dict(self):
-        return {"code": self.code, "message": self.message}
+        return {"code": self.code, "message": self.message, **self.details}
 
 
 def source_parts(path):
@@ -165,8 +167,16 @@ def temporary_output(temp_root):
         os.close(root_fd)
 
 
-def publish_result(work_fd, result_fd, destination_fd, name):
-    """Stage a complete copy in the destination filesystem, then link without replacement."""
+def output_fingerprint(directory_fd, name):
+    try:
+        info = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def publish_result(work_fd, result_fd, destination_fd, name, *, replacement=None):
+    """Stage a complete copy before linking it or replacing the confirmed file."""
     del work_fd  # The result descriptor is sufficient; it may be on another filesystem.
     staging_name = f".pisteurr-staging-{os.urandom(16).hex()}"
     staging_fd = os.open(
@@ -195,13 +205,23 @@ def publish_result(work_fd, result_fd, destination_fd, name):
                 view = view[written:]
         os.fchmod(staging_fd, 0o640)
         os.fsync(staging_fd)
-        os.link(
-            staging_name, name,
-            src_dir_fd=destination_fd,
-            dst_dir_fd=destination_fd,
-            follow_symlinks=False,
-        )
-        os.fsync(destination_fd)
+        if replacement is None:
+            os.link(
+                staging_name, name,
+                src_dir_fd=destination_fd,
+                dst_dir_fd=destination_fd,
+                follow_symlinks=False,
+            )
+        else:
+            os.fsync(destination_fd)
+            if output_fingerprint(destination_fd, name) != replacement:
+                raise MediaError(409, "output_changed", "Le fichier de destination a changé. Relancez la demande.")
+            os.replace(staging_name, name, src_dir_fd=destination_fd, dst_dir_fd=destination_fd)
+        try:
+            os.fsync(destination_fd)
+        except OSError:
+            # The complete copy is already visible under the final name.
+            logging.getLogger(__name__).exception("Could not sync the published directory")
     finally:
         os.close(staging_fd)
         try:

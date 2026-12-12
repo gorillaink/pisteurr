@@ -14,6 +14,7 @@ const jobPanel = byId("job");
 const renameOutput = byId("rename-output");
 const jobProgress = byId("job-progress");
 const jobPercent = byId("job-percent");
+const replacementDialog = byId("replacement-dialog");
 const outputSuffix = "-ACCRA";
 
 const modeNames = { copy: "Copie", aac: "AAC", ac3: "AC-3", opus: "Opus" };
@@ -42,6 +43,7 @@ let tracks = [];
 let container = "mkv";
 let submitting = false;
 let activeJob = null;
+let pendingReplacement = null;
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -57,6 +59,8 @@ async function request(path, options) {
     const error = new Error(PisteurrI18n.t(result?.message || "Le serveur n’a pas pu répondre à la demande."));
     error.status = response.status;
     error.code = result?.code;
+    error.output = result?.output;
+    error.replacementToken = result?.replacement_token;
     throw error;
   }
   return result;
@@ -229,7 +233,8 @@ async function selectFile(path) {
     inspected = result;
     container = "mkv";
     outputForm.elements.format.value = container;
-    outputName.value = basename(path).replace(/\.[^.]+$/, "") + outputSuffix + ".mkv";
+    const stem = basename(path).replace(/\.[^.]+$/, "").replace(/(?:-ACCRA)+$/i, "");
+    outputName.value = stem + outputSuffix + ".mkv";
     const publicationDirectory = inspected.publication_directory;
     showText(byId("output-directory"), publicationDirectory
       ? PisteurrI18n.t("Destination, à côté de la source :") + " " + publicationDirectory
@@ -528,9 +533,9 @@ function validate() {
   let nameIssue = "";
   if (inspected) {
     const requiredSuffix = outputSuffix + suffix;
-    const suffixCount = (name.match(/-ACCRA/gi) || []).length;
-    if (name.length <= requiredSuffix.length || /[\/\\\u0000-\u001f]/u.test(name)
-      || !name.toLowerCase().endsWith(requiredSuffix.toLowerCase()) || suffixCount !== 1) {
+    const repeatedSuffix = name.slice(0, -suffix.length).toLowerCase().endsWith(outputSuffix.toLowerCase().repeat(2));
+    if (/[\/\\\u0000-\u001f]/u.test(name)
+      || !name.toLowerCase().endsWith(requiredSuffix.toLowerCase()) || repeatedSuffix) {
       nameIssue = "Saisissez un nom simple avec le suffixe " + requiredSuffix + ".";
     } else if (new TextEncoder().encode(name).length > 255) {
       nameIssue = "Saisissez un nom de sortie plus court.";
@@ -575,12 +580,12 @@ function showJob(title, message, { error = false, focus = false, progress = null
 }
 
 function showJobError(error, accepted) {
-  const collision = /exists|collision/i.test(error.code || "");
+  const collision = error.code === "output_exists";
   const busy = /busy|active|occupied/i.test(error.code || "");
   const title = collision ? "Nom de sortie déjà utilisé" : busy ? "Un traitement est déjà en cours" : accepted ? "Le traitement a échoué" : "Impossible de lancer le traitement";
-  const action = collision ? "Un fichier porte déjà ce nom. Modifiez-le pour réessayer sans perdre vos réglages." : busy ? "Attendez la fin du traitement avant de réessayer." : "Corrigez le problème, puis relancez le traitement.";
-  showJob(title, [error.message, action].filter(Boolean).join(" "), { error: true, focus: true });
-  renameOutput.hidden = !collision;
+  const action = collision ? "Modifiez le nom ou relancez pour vérifier la destination." : busy ? "Attendez la fin du traitement avant de réessayer." : "";
+  showJob(title, [PisteurrI18n.t(error.message || ""), action && PisteurrI18n.t(action)].filter(Boolean).join(" "), { error: true, focus: true });
+  renameOutput.hidden = !collision && error.code !== "output_protected" && error.code !== "output_changed";
 }
 
 function updateJob(job, focus = false) {
@@ -621,9 +626,8 @@ async function pollJob(id) {
   if (activeJob === id) setTimeout(() => pollJob(id), delay);
 }
 
-async function startJob(event) {
-  event.preventDefault();
-  if (!validate()) return;
+function currentJobPayload() {
+  if (!inspected) return null;
   const payload = {
     path: inspected.path,
     container,
@@ -643,6 +647,10 @@ async function startJob(event) {
     else payload.subtitles.push(track.stream.index);
   }
 
+  return payload;
+}
+
+async function submitJob(payload, replacementToken) {
   submitting = true;
   validate();
   showJob("Envoi de la demande", "", { focus: true });
@@ -650,14 +658,24 @@ async function startJob(event) {
     const job = await request("/api/jobs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(replacementToken ? { ...payload, replacement_token: replacementToken } : payload),
     });
     activeJob = job.id;
     rememberJob(job.id);
     updateJob(job);
     if (activeJob) setTimeout(() => pollJob(job.id), 1000);
   } catch (error) {
-    showJobError(error, false);
+    if (error.code === "output_exists" && error.replacementToken && error.output) {
+      jobPanel.hidden = true;
+      if (JSON.stringify(currentJobPayload()) === JSON.stringify(payload)) {
+        pendingReplacement = { payload, token: error.replacementToken };
+        byId("replacement-target").textContent = inspected.publication_directory + " / " + error.output;
+        replacementDialog.returnValue = "";
+        replacementDialog.showModal();
+      }
+    } else {
+      showJobError(error, false);
+    }
   } finally {
     submitting = false;
     validate();
@@ -719,6 +737,19 @@ renameOutput.addEventListener("click", () => {
   outputName.focus();
   outputName.select();
 });
-outputForm.addEventListener("submit", startJob);
+outputForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (validate()) submitJob(currentJobPayload());
+});
+replacementDialog.addEventListener("close", () => {
+  const confirmation = pendingReplacement;
+  pendingReplacement = null;
+  if (replacementDialog.returnValue === "replace" && confirmation) {
+    submitJob(confirmation.payload, confirmation.token);
+  } else {
+    outputName.focus();
+    outputName.select();
+  }
+});
 loadFiles();
 resumeJob();

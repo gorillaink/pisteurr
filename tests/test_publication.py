@@ -107,7 +107,7 @@ class PublicationTests(unittest.TestCase):
             finally:
                 os.close(dest_fd)
 
-    def test_copy_failure_leaves_no_final_or_staging_file(self):
+    def test_copy_failure_preserves_existing_destination_and_cleans_staging(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             work = root / "work"
@@ -116,12 +116,30 @@ class PublicationTests(unittest.TestCase):
             dest.mkdir()
             dest_fd = os.open(dest, media.DIR_FLAGS)
             try:
-                with media.temporary_output(work) as (work_fd, result_fd):
-                    os.write(result_fd, b"payload")
-                    with patch("media.os.write", side_effect=OSError(errno.ENOSPC, "full")):
-                        with self.assertRaises(OSError):
-                            media.publish_result(work_fd, result_fd, dest_fd, "Film-ACCRA.mkv")
-                self.assertEqual(list(dest.iterdir()), [])
+                name = "Film-ACCRA.mkv"
+                target = dest / name
+                for existing in (False, True):
+                    with self.subTest(existing=existing):
+                        if existing:
+                            target.write_bytes(b"keep me")
+                        replacement = media.output_fingerprint(dest_fd, name)
+                        with media.temporary_output(work) as (work_fd, result_fd):
+                            os.write(result_fd, b"payload")
+                            write = os.write
+
+                            def write_until_full(fd, data):
+                                if len(data) == 7:
+                                    return write(fd, data[:3])
+                                raise OSError(errno.ENOSPC, "full")
+
+                            with patch("media.os.write", side_effect=write_until_full):
+                                with self.assertRaises(OSError) as error:
+                                    media.publish_result(work_fd, result_fd, dest_fd, name, replacement=replacement)
+                            self.assertEqual(error.exception.errno, errno.ENOSPC)
+                        self.assertEqual(list(dest.iterdir()), [target] if existing else [])
+                        self.assertEqual(list(work.iterdir()), [])
+                        if existing:
+                            self.assertEqual(target.read_bytes(), b"keep me")
             finally:
                 os.close(dest_fd)
 
