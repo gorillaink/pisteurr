@@ -20,6 +20,10 @@ Dans le panneau de sortie, réutiliser le bloc de statut et son titre explicite 
 
 Dans la [maquette active](mockups/index.html), saisir `existant.mkv` puis lancer pour rejouer la collision simulée ; « Simuler une erreur d’écriture » permet de vérifier l’état générique. Les pistes et modes choisis restent inchangés pendant la reprise.
 
+## Destination ACCRA
+
+Le panneau de sortie affiche deux informations dans cet ordre : le dossier de destination, en chemin relatif lisible et repliable, puis le nom de fichier éditable. Le nom prérempli présente `-ACCRA` avant l’extension. Une courte aide indique que le fichier sera créé à côté de la source. Si la destination ne figure pas dans une racine autorisée, afficher un avertissement textuel et désactiver l’action primaire. Le suffixe et l’extension restent visibles sur mobile; le chemin long peut revenir à la ligne et utiliser une police monospace déjà employée pour les chemins.
+
 ## Bibliothèque du serveur
 
 Le titre de bibliothèque nomme la source comme étant sur le serveur. Le fil d’Ariane utilise des boutons compacts mais tactiles d’au moins 44 px ; le chemin peut revenir à la ligne. Les dossiers utilisent la même ligne de liste que les vidéos, avec une icône distincte et l’action visible « Ouvrir le dossier ». Dossiers avant vidéos ; compteur « éléments » pour éviter de confondre dossiers et vidéos. La recherche indique qu’elle porte sur le dossier affiché. Les états chargement, dossier vide et erreur s’intègrent à la région de statut existante. Sur écran étroit, le fil se replie sans créer de largeur minimale ni défilement horizontal.

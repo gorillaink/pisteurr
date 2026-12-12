@@ -6,7 +6,7 @@ Entrée : BLI-001 et ARCHITECTURE.md. Une personne gérant sa médiathèque trai
 
 1. Choisir un fichier dans la bibliothèque (chemin relatif lisible). L’inspection affiche son nom, sa durée et les pistes ; revenir à la liste reste possible. Si le fichier disparaît ou ne peut être lu, nommer la source et proposer le retour.
 2. Toutes les pistes audio commencent cochées en copie ; les sous-titres commencent décochés. Chaque audio retenu a son propre mode. Toutes les vraies vidéos sont conservées par copie. Une langue absente ou indéterminée est « Langue inconnue ».
-3. Choisir MKV ou MP4 et un nom simple dans la sortie séparée. Montrer chapitres, exclusions et sous-titres incrustés. Les incompatibilités sont rattachées au flux et indiquent les solutions ; le bouton reste désactivé jusqu’à correction.
+3. Choisir MKV ou MP4. Préremplir le nom avec `-ACCRA` une seule fois avant l’extension et montrer le dossier source complet comme destination. Le nom reste modifiable. Montrer chapitres, exclusions et sous-titres incrustés. Les incompatibilités sont rattachées au flux et indiquent les solutions ; le bouton reste désactivé jusqu’à correction ou si la source ne relève d’aucune racine de publication autorisée.
 4. Lancer et suivre l’état ; afficher un pourcentage seulement s’il est mesurable. Au succès, afficher le nom produit. À l’échec, expliquer la cause disponible et permettre de corriger puis relancer. Une collision invite à changer le nom ; une occupation invite à attendre. Aucun temporaire n’est présenté comme résultat.
 
 ## Wireframe structurel

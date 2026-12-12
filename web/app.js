@@ -14,6 +14,7 @@ const jobPanel = byId("job");
 const renameOutput = byId("rename-output");
 const jobProgress = byId("job-progress");
 const jobPercent = byId("job-percent");
+const outputSuffix = "-ACCRA";
 
 const modeNames = { copy: "Copie", aac: "AAC", ac3: "AC-3", opus: "Opus" };
 const trackGroups = [
@@ -217,6 +218,8 @@ async function selectFile(path) {
   tracksPanel.replaceChildren();
   outputControls.disabled = true;
   outputName.value = "";
+  byId("output-directory").hidden = true;
+  byId("publication-issue").hidden = true;
   validate();
   sourceTitle.focus();
 
@@ -226,7 +229,16 @@ async function selectFile(path) {
     inspected = result;
     container = "mkv";
     outputForm.elements.format.value = container;
-    outputName.value = basename(path).replace(/\.[^.]+$/, "") + ".mkv";
+    outputName.value = basename(path).replace(/\.[^.]+$/, "") + outputSuffix + ".mkv";
+    const publicationDirectory = inspected.publication_directory;
+    showText(byId("output-directory"), publicationDirectory
+      ? PisteurrI18n.t("Destination, à côté de la source :") + " " + publicationDirectory
+      : PisteurrI18n.t("Dossier de la source"));
+    byId("output-directory").hidden = false;
+    showText(byId("publication-issue"), inspected.publication_available
+      ? ""
+      : PisteurrI18n.t(inspected.publication_error || "Cette source se trouve hors des dossiers configurés pour publication."));
+    byId("publication-issue").hidden = Boolean(inspected.publication_available);
     PisteurrI18n.setText(sourceMeta, path + " · " + durationLabel(inspected.duration));
     renderTracks();
     renderSummary();
@@ -515,8 +527,11 @@ function validate() {
 
   let nameIssue = "";
   if (inspected) {
-    if (name.length <= suffix.length || /[\/\\\u0000-\u001f]/u.test(name) || !name.toLowerCase().endsWith(suffix)) {
-      nameIssue = "Saisissez un nom simple terminé par " + suffix + ".";
+    const requiredSuffix = outputSuffix + suffix;
+    const suffixCount = (name.match(/-ACCRA/gi) || []).length;
+    if (name.length <= requiredSuffix.length || /[\/\\\u0000-\u001f]/u.test(name)
+      || !name.toLowerCase().endsWith(requiredSuffix.toLowerCase()) || suffixCount !== 1) {
+      nameIssue = "Saisissez un nom simple avec le suffixe " + requiredSuffix + ".";
     } else if (new TextEncoder().encode(name).length > 255) {
       nameIssue = "Saisissez un nom de sortie plus court.";
     }
@@ -525,7 +540,8 @@ function validate() {
   if (nameIssue) outputName.setAttribute("aria-invalid", "true");
   else outputName.removeAttribute("aria-invalid");
 
-  const ready = Boolean(inspected && !compatibility && !nameIssue && !submitting && !activeJob);
+  const ready = Boolean(inspected && inspected.publication_available && !compatibility
+    && !nameIssue && !submitting && !activeJob);
   if (inspected) updateAudioSummary();
   start.disabled = !ready;
   return ready;

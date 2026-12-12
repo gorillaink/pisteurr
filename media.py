@@ -109,6 +109,107 @@ def directory_parts(path):
     return parts
 
 
+def open_publish_directory(publish_root, relative_parent):
+    """Open a configured publication directory without following symlinks."""
+    parts = directory_parts(relative_parent)
+    root_fd = os.open(publish_root, DIR_FLAGS)
+    current_fd = root_fd
+    try:
+        for part in parts:
+            next_fd = os.open(part, DIR_FLAGS, dir_fd=current_fd)
+            if current_fd != root_fd:
+                os.close(current_fd)
+            current_fd = next_fd
+        if current_fd == root_fd:
+            return os.dup(root_fd)
+        result_fd = current_fd
+        current_fd = -1
+        return result_fd
+    finally:
+        if current_fd not in (-1, root_fd):
+            os.close(current_fd)
+        os.close(root_fd)
+
+
+@contextmanager
+def temporary_output(temp_root):
+    """Create and clean an isolated FFmpeg output under the configured work root."""
+    root_fd = os.open(temp_root, DIR_FLAGS)
+    directory_name = f".pisteurr-{os.urandom(16).hex()}"
+    directory_fd = None
+    result_fd = None
+    created = False
+    try:
+        os.mkdir(directory_name, 0o700, dir_fd=root_fd)
+        created = True
+        directory_fd = os.open(directory_name, DIR_FLAGS, dir_fd=root_fd)
+        result_fd = os.open(
+            "result", os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            0o600, dir_fd=directory_fd,
+        )
+        yield directory_fd, result_fd
+    finally:
+        if result_fd is not None:
+            os.close(result_fd)
+            try:
+                os.unlink("result", dir_fd=directory_fd)
+            except FileNotFoundError:
+                pass
+        if directory_fd is not None:
+            os.close(directory_fd)
+        if created:
+            try:
+                os.rmdir(directory_name, dir_fd=root_fd)
+            except FileNotFoundError:
+                pass
+        os.close(root_fd)
+
+
+def publish_result(work_fd, result_fd, destination_fd, name):
+    """Stage a complete copy in the destination filesystem, then link without replacement."""
+    del work_fd  # The result descriptor is sufficient; it may be on another filesystem.
+    staging_name = f".pisteurr-staging-{os.urandom(16).hex()}"
+    staging_fd = os.open(
+        staging_name,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+        0o600,
+        dir_fd=destination_fd,
+    )
+    try:
+        os.lseek(result_fd, 0, os.SEEK_SET)
+        while True:
+            try:
+                chunk = os.read(result_fd, 1024 * 1024)
+            except InterruptedError:
+                continue
+            if not chunk:
+                break
+            view = memoryview(chunk)
+            while view:
+                try:
+                    written = os.write(staging_fd, view)
+                except InterruptedError:
+                    continue
+                if written <= 0:
+                    raise OSError(errno.EIO, "short write while publishing output")
+                view = view[written:]
+        os.fchmod(staging_fd, 0o640)
+        os.fsync(staging_fd)
+        os.link(
+            staging_name, name,
+            src_dir_fd=destination_fd,
+            dst_dir_fd=destination_fd,
+            follow_symlinks=False,
+        )
+        os.fsync(destination_fd)
+    finally:
+        os.close(staging_fd)
+        try:
+            os.unlink(staging_name, dir_fd=destination_fd)
+        except FileNotFoundError:
+            pass
+
+
 def list_directory(root, path=""):
     parts = directory_parts(path)
     root_fd = None

@@ -11,7 +11,7 @@
       "Chargement de la bibliothèque…": "Loading the media library…", "Réessayer": "Try again", "Source serveur en lecture seule": "Read-only server source",
       "Les fichiers originaux restent à leur place.": "Original files stay in place.", "Fichier sélectionné": "Selected file", "Choisissez une source": "Choose a source",
       "Sélectionnez un fichier dans la bibliothèque pour afficher ses pistes.": "Select a file in the library to view its tracks.", "Revenir à la bibliothèque": "Back to library",
-      "Préparer la sortie": "Prepare output", "Format du fichier": "File format", "Nom du fichier": "File name", "Enregistré dans le dossier de sortie séparé.": "Saved in the separate output folder.",
+      "Préparer la sortie": "Prepare output", "Format du fichier": "File format", "Nom du fichier": "File name", "Enregistré dans le même dossier que la source.": "Saved in the same folder as the source.",
       "Chapitres": "Chapters", "Éléments écartés": "Items omitted", "Les sous-titres incrustés dans l’image restent visibles.": "Subtitles burned into the image remain visible.",
       "Créer le fichier": "Create file", "Modifier le nom": "Change name", "Langue inconnue": "Unknown language", "Durée inconnue": "Unknown duration",
       "Vidéo": "Video", "Toujours conservée": "Always kept", "Audio": "Audio", "Choisissez les pistes": "Choose tracks", "Sous-titres": "Subtitles",
@@ -57,7 +57,7 @@
       "Chargement de la bibliothèque…": "Medienbibliothek wird geladen…", "Réessayer": "Erneut versuchen", "Source serveur en lecture seule": "Serverquelle schreibgeschützt",
       "Les fichiers originaux restent à leur place.": "Originaldateien bleiben unverändert am Speicherort.", "Fichier sélectionné": "Ausgewählte Datei", "Choisissez une source": "Quelle auswählen",
       "Sélectionnez un fichier dans la bibliothèque pour afficher ses pistes.": "Wähle eine Datei aus der Bibliothek, um ihre Spuren anzuzeigen.", "Revenir à la bibliothèque": "Zurück zur Bibliothek",
-      "Préparer la sortie": "Ausgabe vorbereiten", "Format du fichier": "Dateiformat", "Nom du fichier": "Dateiname", "Enregistré dans le dossier de sortie séparé.": "Wird im separaten Ausgabeordner gespeichert.",
+      "Préparer la sortie": "Ausgabe vorbereiten", "Format du fichier": "Dateiformat", "Nom du fichier": "Dateiname", "Enregistré dans le même dossier que la source.": "Wird im selben Ordner wie die Quelle gespeichert.",
       "Chapitres": "Kapitel", "Éléments écartés": "Ausgelassene Elemente", "Les sous-titres incrustés dans l’image restent visibles.": "Fest ins Bild eingebrannte Untertitel bleiben sichtbar.",
       "Créer le fichier": "Datei erstellen", "Modifier le nom": "Namen ändern", "Langue inconnue": "Unbekannte Sprache", "Durée inconnue": "Unbekannte Dauer",
       "Vidéo": "Video", "Toujours conservée": "Immer beibehalten", "Audio": "Audio", "Choisissez les pistes": "Spuren auswählen", "Sous-titres": "Untertitel",
@@ -92,7 +92,7 @@
       "Rechercher dans ce dossier": "Buscar en esta carpeta", "Rechercher dans le dossier affiché": "Buscar en la carpeta abierta", "Chargement de la bibliothèque…": "Cargando la biblioteca…", "Réessayer": "Reintentar",
       "Source serveur en lecture seule": "Origen del servidor de solo lectura", "Les fichiers originaux restent à leur place.": "Los archivos originales permanecen en su sitio.", "Fichier sélectionné": "Archivo seleccionado",
       "Choisissez une source": "Elige un archivo de origen", "Sélectionnez un fichier dans la bibliothèque pour afficher ses pistes.": "Selecciona un archivo de la biblioteca para ver sus pistas.", "Revenir à la bibliothèque": "Volver a la biblioteca",
-      "Préparer la sortie": "Preparar el resultado", "Format du fichier": "Formato del archivo", "Nom du fichier": "Nombre del archivo", "Enregistré dans le dossier de sortie séparé.": "Se guarda en la carpeta de salida separada.", "Chapitres": "Capítulos",
+      "Préparer la sortie": "Preparar el resultado", "Format du fichier": "Formato del archivo", "Nom du fichier": "Nombre del archivo", "Enregistré dans le même dossier que la source.": "Se guarda en la misma carpeta que el origen.", "Chapitres": "Capítulos",
       "Éléments écartés": "Elementos excluidos", "Les sous-titres incrustés dans l’image restent visibles.": "Los subtítulos incrustados en la imagen seguirán visibles.", "Créer le fichier": "Crear archivo", "Modifier le nom": "Cambiar nombre", "Langue inconnue": "Idioma desconocido", "Durée inconnue": "Duración desconocida",
       "Vidéo": "Vídeo", "Toujours conservée": "Siempre se conserva", "Audio": "Audio", "Choisissez les pistes": "Elige las pistas", "Sous-titres": "Subtítulos", "Facultatifs": "Opcionales", "Copie": "Copia", "Piste vidéo": "Pista de vídeo", "Copie originale": "Copia original", "Garder la piste": "Conservar la pista",
       "Aucune piste.": "No hay pistas.", "Aucun": "Ninguno", "conservé": "conservado", "conservés": "conservados", "image de couverture": "imagen de portada", "images de couverture": "imágenes de portada", "pièce jointe": "archivo adjunto", "pièces jointes": "archivos adjuntos", "piste de données": "pista de datos", "pistes de données": "pistas de datos", "flux auxiliaire": "flujo auxiliar", "flux auxiliaires": "flujos auxiliares",
@@ -120,6 +120,10 @@
   });
   for (const [locale, additions] of Object.entries({
     en: {
+      "Destination, à côté de la source :": "Destination, beside the source:", "Dossier de la source": "Source folder",
+      "Cette bibliothèque n’est pas configurée pour recevoir des copies.": "This library is not configured to receive copies.",
+      "Cette source se trouve hors des dossiers configurés pour publication.": "This source is outside the configured publishing folders.",
+      "Le dossier de destination n’est pas accessible en écriture.": "The destination folder is not writable.",
       "La détection locale de langue n’est pas installée.": "Local language detection is not installed.",
       "Impossible de préparer cet extrait audio.": "Could not prepare this audio excerpt.", "Cet extrait audio ne peut pas être lu.": "This audio excerpt cannot be played.",
       "L’extrait audio dépasse la limite autorisée.": "The audio excerpt exceeds the allowed size.", "L’extrait n’a pas pu être analysé.": "The excerpt could not be analyzed.",
@@ -128,6 +132,10 @@
       "Une erreur inattendue a interrompu le traitement.": "An unexpected error interrupted processing."
     },
     de: {
+      "Destination, à côté de la source :": "Ziel, neben der Quelldatei:", "Dossier de la source": "Quellordner",
+      "Cette bibliothèque n’est pas configurée pour recevoir des copies.": "Diese Bibliothek ist nicht für Kopien konfiguriert.",
+      "Cette source se trouve hors des dossiers configurés pour publication.": "Diese Quelle liegt außerhalb der konfigurierten Veröffentlichungsordner.",
+      "Le dossier de destination n’est pas accessible en écriture.": "Der Zielordner ist nicht beschreibbar.",
       "La détection locale de langue n’est pas installée.": "Die lokale Spracherkennung ist nicht installiert.",
       "Impossible de préparer cet extrait audio.": "Der Audioausschnitt konnte nicht vorbereitet werden.", "Cet extrait audio ne peut pas être lu.": "Dieser Audioausschnitt kann nicht abgespielt werden.",
       "L’extrait audio dépasse la limite autorisée.": "Der Audioausschnitt überschreitet die zulässige Größe.", "L’extrait n’a pas pu être analysé.": "Der Ausschnitt konnte nicht analysiert werden.",
@@ -135,6 +143,10 @@
       "Le traitement a échoué.": "Die Verarbeitung ist fehlgeschlagen.", "Impossible d’écrire dans le dossier de sortie.": "Der Ausgabeordner ist nicht beschreibbar."
     },
     es: {
+      "Destination, à côté de la source :": "Destino, junto al archivo de origen:", "Dossier de la source": "Carpeta de origen",
+      "Cette bibliothèque n’est pas configurée pour recevoir des copies.": "Esta biblioteca no está configurada para recibir copias.",
+      "Cette source se trouve hors des dossiers configurés pour publication.": "El origen está fuera de las carpetas configuradas para publicar.",
+      "Le dossier de destination n’est pas accessible en écriture.": "No se puede escribir en la carpeta de destino.",
       "La détection locale de langue n’est pas installée.": "La detección local de idioma no está instalada.",
       "Impossible de préparer cet extrait audio.": "No se pudo preparar este fragmento de audio.", "Cet extrait audio ne peut pas être lu.": "No se puede reproducir este fragmento de audio.",
       "L’extrait audio dépasse la limite autorisée.": "El fragmento de audio supera el tamaño permitido.", "L’extrait n’a pas pu être analysé.": "No se pudo analizar el fragmento.",

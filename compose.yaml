@@ -20,7 +20,16 @@ services:
       PISTE_BIND: 0.0.0.0
       PISTE_PORT: "8080"
       PISTE_SOURCE: /media/source
-      PISTE_OUTPUT: /media/output
+      PISTE_TEMP: /work
+      PISTE_PUBLISH: /media/publish
+      PISTE_PUBLISH_MOVIES_REL: ${PUBLISH_MOVIES_REL:-}
+      PISTE_PUBLISH_TV_REL: ${PUBLISH_TV_REL:-}
+      PISTE_PUBLISH_ANIMES_REL: ${PUBLISH_ANIMES_REL:-}
+      PISTE_PUBLISH_DOCUMENTAIRES_REL: ${PUBLISH_DOCUMENTAIRES_REL:-}
+      PISTE_PUBLISH_REALITYTV_REL: ${PUBLISH_REALITYTV_REL:-}
+      PISTE_PUBLISH_SHORTS_REL: ${PUBLISH_SHORTS_REL:-}
+      PISTE_PUBLISH_STANDUPS_REL: ${PUBLISH_STANDUPS_REL:-}
+      PISTE_PUBLISH_THEATRE_REL: ${PUBLISH_THEATRE_REL:-}
     volumes:
       - type: bind
         source: ${SOURCE_MOVIES:?Définir SOURCE_MOVIES dans .env}
@@ -71,7 +80,47 @@ services:
         bind:
           create_host_path: false
       - type: bind
-        source: ${OUTPUT_DIR:?Définir OUTPUT_DIR dans .env}
-        target: /media/output
+        source: ${PUBLISH_MOVIES:?Configurez PUBLISH_MOVIES avec un sous-dossier de SOURCE_MOVIES}
+        target: /media/publish/movies
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PUBLISH_TV:?Configurez PUBLISH_TV avec un sous-dossier de SOURCE_TV}
+        target: /media/publish/tv
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PUBLISH_ANIMES:?Configurez PUBLISH_ANIMES avec un sous-dossier de SOURCE_ANIMES}
+        target: /media/publish/animes
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PUBLISH_DOCUMENTAIRES:?Configurez PUBLISH_DOCUMENTAIRES avec un sous-dossier de SOURCE_DOCUMENTAIRES}
+        target: /media/publish/documentaires
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PUBLISH_REALITYTV:?Configurez PUBLISH_REALITYTV avec un sous-dossier de SOURCE_REALITYTV}
+        target: /media/publish/realitytv
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PUBLISH_SHORTS:?Configurez PUBLISH_SHORTS avec un sous-dossier de SOURCE_SHORTS}
+        target: /media/publish/shorts
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PUBLISH_STANDUPS:?Configurez PUBLISH_STANDUPS avec un sous-dossier de SOURCE_STANDUPS}
+        target: /media/publish/standups
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PUBLISH_THEATRE:?Configurez PUBLISH_THEATRE avec un sous-dossier de SOURCE_THEATRE}
+        target: /media/publish/theatre
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${TEMP_DIR:-/mnt/user/appdata/pisteurr/tmp}
+        target: /work
         bind:
           create_host_path: false

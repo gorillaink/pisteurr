@@ -76,6 +76,7 @@ def run_case(health: str) -> tuple[subprocess.CompletedProcess[str], dict, list[
         docker.chmod(0o755)
 
         sources = {}
+        publishers = {}
         for key in (
             "SOURCE_MOVIES", "SOURCE_TV", "SOURCE_ANIMES", "SOURCE_DOCUMENTAIRES",
             "SOURCE_REALITYTV", "SOURCE_SHORTS", "SOURCE_STANDUPS", "SOURCE_THEATRE",
@@ -83,12 +84,18 @@ def run_case(health: str) -> tuple[subprocess.CompletedProcess[str], dict, list[
             path = root / key.lower()
             path.mkdir()
             sources[key] = path
-        output = root / "output"
-        output.mkdir()
+            if key == "SOURCE_MOVIES":
+                publisher = path / "selected"
+                publisher.mkdir()
+                publishers[key.replace("SOURCE_", "PUBLISH_")] = publisher
+        temporary = root / "temporary"
+        temporary.mkdir()
         env_file = root / ".env"
         env_file.write_text("\n".join([
             "PUID=99", "PGID=100", "WEB_BIND_IP=127.0.0.1", "WEB_PORT=8787",
-            *(f"{key}={value}" for key, value in sources.items()), f"OUTPUT_DIR={output}", "",
+            *(f"{key}={value}" for key, value in sources.items()),
+            *(f"{key}={value}" for key, value in publishers.items()),
+            "PUBLISH_MOVIES_REL=selected", f"TEMP_DIR={temporary}", "",
         ]))
 
         state_path = root / "state.json"
@@ -119,9 +126,13 @@ def main() -> None:
     commands = [args[0] for args in trace]
     assert commands.index("build") < commands.index("stop") < commands.index("rename") < commands.index("run") < commands.index("rm")
     run_args = trace[commands.index("run")]
-    assert run_args.count("--mount") == 9
+    assert run_args.count("--mount") == 10
     assert "--read-only" in run_args and "--cap-drop" in run_args
     assert "127.0.0.1:8787:8080" in run_args
+    assert any(arg.startswith("type=bind,source=") and ",target=/media/publish/movies" in arg
+               for arg in run_args)
+    assert any(arg.startswith("type=bind,source=") and ",target=/work" in arg for arg in run_args)
+    assert "PISTE_PUBLISH_MOVIES_REL=selected" in run_args
 
     failed, state, trace = run_case("unhealthy")
     assert failed.returncode != 0
