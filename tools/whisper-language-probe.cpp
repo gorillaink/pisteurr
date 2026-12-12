@@ -40,8 +40,13 @@ bool read_wav(const char* path, std::vector<float>& pcm) {
     size_t data_offset = 0;
     size_t data_size = 0;
     for (size_t offset = 12; offset + 8 <= bytes.size();) {
-        const uint32_t chunk_size = read_u32(bytes, offset + 4);
+        uint32_t chunk_size = read_u32(bytes, offset + 4);
         const size_t content = offset + 8;
+        const bool data_chunk = std::string(bytes.begin() + offset, bytes.begin() + offset + 4) == "data";
+        // FFmpeg uses an unknown-size sentinel for WAV written to a pipe.
+        if (data_chunk && chunk_size == UINT32_MAX) {
+            chunk_size = static_cast<uint32_t>(bytes.size() - content);
+        }
         if (chunk_size > bytes.size() - content) return false;
         if (std::string(bytes.begin() + offset, bytes.begin() + offset + 4) == "fmt ") {
             if (chunk_size < 16) return false;
@@ -49,7 +54,7 @@ bool read_wav(const char* path, std::vector<float>& pcm) {
             channels = read_u16(bytes, content + 2);
             sample_rate = read_u32(bytes, content + 4);
             bits = read_u16(bytes, content + 14);
-        } else if (std::string(bytes.begin() + offset, bytes.begin() + offset + 4) == "data") {
+        } else if (data_chunk) {
             data_offset = content;
             data_size = chunk_size;
         }
