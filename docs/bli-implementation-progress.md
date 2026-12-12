@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [BLI-001](backlog/BLI-001.md) | Recette terminée, preview actif | Nettoyage vidéo avec choix d’une source dans la médiathèque serveur par navigation dossier. |
 | [BLI-002](backlog/BLI-002.md) | Configuration prête ; runtime aligné via Docker CLI | Déploiement déclaratif via Compose ; chemins, port et identité configurables dans `.env`. Compose non installé sur PluckyPuffin. |
-| [BLI-003](backlog/BLI-003.md) | Implémentation locale, recette native passée ; build Docker/CI en attente | Marque PISTEURR, sorties audio multiples par piste, préférences et quatre locales, suggestion Whisper locale à confirmer, dépôt privé et CI Docker. |
+| [BLI-003](backlog/BLI-003.md) | Implémenté et recette CI passée ; déploiement NAS en attente d’approbation humaine | Marque PISTEURR, sorties audio multiples par piste, préférences et quatre locales, suggestion Whisper locale à confirmer, dépôt privé et CI Docker. |
 
 ## BLI-003 — PISTEURR
 
@@ -14,8 +14,8 @@
 - La maquette active couvre les variantes, préférences et détection simulée. La vérification à 375 px a révélé puis corrigé un débordement d’en-tête. Le navigateur a ensuite révélé le même problème dans l’application réelle, causé par la largeur globale du bouton secondaire; corrigé dans `web/styles.css` et vérifié à 375 et 1440 px, avec une piste de langue inconnue affichée.
 - L’aperçu d’une piste inconnue a répondu `audio/mpeg` avec 12 892 octets dans le scénario synthétique. Le binaire Whisper n’existe pas sur l’environnement natif : l’API annonce proprement la fonctionnalité indisponible et conserve la sélection. La CI construit puis vérifie cette dépendance dans Docker.
 - La recette `tests/smoke.py` passe sur médias synthétiques : vidéo inchangée, copie et variantes audio multiples, codecs/langues, navigation confinée, collisions et nettoyage des temporaires. Syntaxe Python et JavaScript passée.
-- La machine de développement n’a pas de daemon Docker ni CMake; l’image n’a donc pas été construite ici. GitHub a compilé l’image avec Whisper. Les premières recettes CI ont corrigé l’installation de FFmpeg et l’accès au volume sous UID applicatif; elles ont aussi montré qu’un signal sinusoïdal ne validait pas le chemin de suggestion Whisper. Le workflow télécharge maintenant l’échantillon vocal amont v1.9.6, vérifie son SHA-256 et exige une suggestion anglaise confirmable. Le run correspondant est encore requis.
-- Le conteneur du NAS n’a pas été modifié. Le déploiement reste à approuver après preuve CI et revue des changements.
+- La machine de développement n’a pas de daemon Docker ni CMake. Le run GitHub Actions `48907202324` passe sur le commit `95b41db` : build de l’image, vérification des dépendances et du hash modèle, recette média complète, détection Whisper fonctionnelle sur une fixture vocale `eng` vérifiée par SHA-256, score brut borné et confirmation requise. L’analyse a révélé puis corrigé le WAV streamé à taille inconnue, et le helper est lié statiquement pour éviter une dépendance runtime manquante. Python, JavaScript et le reste des tests média passent.
+- Le conteneur du NAS n’a pas été modifié. Le dépôt privé `gorillaink/pisteurr` sur `main` contient les changements. Le déploiement Compose sur PluckyPuffin reste à faire après approbation humaine.
 
 ## Première itération
 
