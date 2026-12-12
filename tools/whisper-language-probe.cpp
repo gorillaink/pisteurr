@@ -90,18 +90,19 @@ std::string escape_json(const char* value) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 3) return 2;
+    if (argc != 3) { std::cerr << "usage error\n"; return 2; }
 
     std::vector<float> pcm;
-    if (!read_wav(argv[2], pcm)) return 3;
+    if (!read_wav(argv[2], pcm)) { std::cerr << "unsupported or invalid WAV\n"; return 3; }
 
     whisper_context_params context_params = whisper_context_default_params();
     context_params.use_gpu = false;
     whisper_context* context = whisper_init_from_file_with_params(argv[1], context_params);
-    if (context == nullptr) return 4;
+    if (context == nullptr) { std::cerr << "could not load Whisper model\n"; return 4; }
 
     whisper_state* state = whisper_init_state(context);
     if (state == nullptr) {
+        std::cerr << "could not initialize Whisper state\n";
         whisper_free(context);
         return 5;
     }
@@ -109,6 +110,7 @@ int main(int argc, char** argv) {
     constexpr int threads = 2;
     if (whisper_pcm_to_mel_with_state(context, state, pcm.data(),
                                       static_cast<int>(pcm.size()), threads) != 0) {
+        std::cerr << "Whisper mel preprocessing failed\n";
         whisper_free_state(state);
         whisper_free(context);
         return 6;
@@ -118,6 +120,7 @@ int main(int argc, char** argv) {
     const int language_id = whisper_lang_auto_detect_with_state(
         context, state, 0, threads, probabilities.data());
     if (language_id < 0 || static_cast<size_t>(language_id) >= probabilities.size()) {
+        std::cerr << "Whisper language detection failed\n";
         whisper_free_state(state);
         whisper_free(context);
         return 7;
@@ -126,6 +129,7 @@ int main(int argc, char** argv) {
     const char* language = whisper_lang_str(language_id);
     const float probability = probabilities[language_id];
     if (language == nullptr || probability < 0.0f || probability > 1.0f) {
+        std::cerr << "Whisper returned an invalid language score\n";
         whisper_free_state(state);
         whisper_free(context);
         return 8;
@@ -142,6 +146,7 @@ int main(int argc, char** argv) {
     transcription.n_threads = threads;
     if (whisper_full_with_state(context, state, transcription, pcm.data(),
                                 static_cast<int>(pcm.size())) != 0) {
+        std::cerr << "Whisper transcription failed\n";
         whisper_free_state(state);
         whisper_free(context);
         return 9;
@@ -155,6 +160,7 @@ int main(int argc, char** argv) {
     }
     const std::string escaped = escape_json(transcript.c_str());
     if (escaped.empty()) {
+        std::cerr << "Whisper returned no usable transcript\n";
         whisper_free_state(state);
         whisper_free(context);
         return 10;

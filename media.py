@@ -7,6 +7,7 @@ import os
 import selectors
 import stat
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -442,9 +443,12 @@ def detect_audio_language(wav_bytes):
             result = subprocess.run(
                 [WHISPER_BINARY, WHISPER_MODEL, wav_path],
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL, timeout=90, check=False,
+                stderr=subprocess.PIPE, timeout=90, check=False,
             )
             if result.returncode != 0:
+                diagnostic = result.stderr.decode("utf-8", errors="replace").strip()[:240]
+                if diagnostic:
+                    print(f"PISTEURR language detector failed: {diagnostic}", file=sys.stderr, flush=True)
                 raise MediaError(422, "language_detection_failed", "L’extrait n’a pas pu être analysé.")
             data = json.loads(result.stdout)
         except (OSError, subprocess.TimeoutExpired, ValueError, UnicodeError):
