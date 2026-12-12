@@ -15,6 +15,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Validate deployment configuration
+        run: |
+          cp .env.example "$RUNNER_TEMP/pisteurr.env"
+          docker compose --env-file "$RUNNER_TEMP/pisteurr.env" config --quiet
       - name: Build container (includes pinned local language detector)
         run: docker build --tag pisteurr:ci .
       - name: Install fixture and verification tools
