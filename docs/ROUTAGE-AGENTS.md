@@ -36,3 +36,8 @@ Le banc a exécuté trois mandats du projet avec les alias attendus.
 - Qwen4 a généré une fonction de sélection des pistes vidéo ordinaires. Ses trois assertions sont passées dans un bac à sable sans réseau. Le contrôle porte sur une proposition et le moteur de nettoyage continue d’utiliser son implémentation existante.
 
 Les mandats et pointeurs de résultats sont dans `artifacts/oriole-*.md` et `artifacts/oriole-*.log`. Les réponses et journaux du banc sont dans `/home/alex/oracular-inference/agentic/results/`. GPT‑OSS est prévu pour les tâches combinant API et SQL, déjà comparées lors de la qualification initiale. Aucun mandat de ce type ne s’appliquait à ce lot.
+
+
+## Pilote du modèle en V
+
+Luna ouvre le run dans le dépôt local `piste-claire-harness` sur Mombassa. Elle prend le commit courant de `origin/main` comme base et gèle le dossier d’acceptation. Gemma propose les critères. Le runner isolé confirme le rouge avant le dispatch de code. Oriole et Beaver peuvent traiter des tâches indépendantes, avec un seul codeur par tâche. Les deux revues Gemma portent sur le même commit après les checks. Un repli vers Sol ou Terra requiert une dérogation humaine enregistrée dans le run. Luna approuve le commit destiné au merge et l’humain approuve l’image issue du commit fusionné.

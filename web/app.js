@@ -1,20 +1,21 @@
 "use strict";
 
+/** @type {(id: string) => HTMLElement | null} */
 const byId = (id) => document.getElementById(id);
-const search = byId("search");
+const search = /** @type {HTMLInputElement | null} */ (byId("search"));
 const filesList = byId("files");
 const sourceTitle = byId("source-title");
 const sourceMeta = byId("source-meta");
 const tracksPanel = byId("tracks");
-const outputForm = byId("output-form");
-const outputControls = byId("output-controls");
-const outputName = byId("output-name");
-const start = byId("start");
+const outputForm = /** @type {HTMLFormElement | null} */ (byId("output-form"));
+const outputControls = /** @type {HTMLFieldSetElement | null} */ (byId("output-controls"));
+const outputName = /** @type {HTMLInputElement | null} */ (byId("output-name"));
+const start = /** @type {HTMLButtonElement | null} */ (byId("start"));
 const jobPanel = byId("job");
 const renameOutput = byId("rename-output");
-const jobProgress = byId("job-progress");
+const jobProgress = /** @type {HTMLProgressElement | null} */ (byId("job-progress"));
 const jobPercent = byId("job-percent");
-const replacementDialog = byId("replacement-dialog");
+const replacementDialog = /** @type {HTMLDialogElement | null} */ (byId("replacement-dialog"));
 const outputSuffix = "-ACCRA";
 
 const modeNames = { copy: "Copie", aac: "AAC", ac3: "AC-3", opus: "Opus" };
@@ -56,12 +57,12 @@ async function request(path, options) {
   const response = await fetch(path, { cache: "no-store", ...options });
   const result = await response.json().catch(() => null);
   if (!response.ok || !result) {
-    const error = new Error(PisteurrI18n.t(result?.message || "Le serveur n’a pas pu répondre à la demande."));
-    error.status = response.status;
-    error.code = result?.code;
-    error.output = result?.output;
-    error.replacementToken = result?.replacement_token;
-    throw error;
+    throw Object.assign(new Error(PisteurrI18n.t(result?.message || "Le serveur n’a pas pu répondre à la demande.")), {
+      status: response.status,
+      code: result?.code,
+      output: result?.output,
+      replacementToken: result?.replacement_token,
+    });
   }
   return result;
 }
@@ -176,7 +177,7 @@ async function loadFiles(path = currentDirectory) {
   files = [];
   search.disabled = true;
   renderBreadcrumbs();
-  if (changed) byId("breadcrumbs").querySelector('[aria-current="page"]')?.focus();
+  if (changed) /** @type {HTMLElement | null} */ (byId("breadcrumbs")?.querySelector('[aria-current="page"]'))?.focus();
   filesList.replaceChildren();
   showText(byId("file-count"), "");
   const retry = byId("refresh");
@@ -232,7 +233,7 @@ async function selectFile(path) {
     if (probeRequest !== controller) return;
     inspected = result;
     container = "mkv";
-    outputForm.elements.format.value = container;
+    /** @type {RadioNodeList} */ (outputForm.elements.namedItem("format")).value = container;
     const stem = basename(path).replace(/\.[^.]+$/, "").replace(/(?:-ACCRA)+$/i, "");
     outputName.value = stem + outputSuffix + ".mkv";
     const publicationDirectory = inspected.publication_directory;
@@ -696,16 +697,21 @@ function resumeJob() {
 }
 
 search.addEventListener("input", renderFiles);
+const closeSettings = () => {
+  byId("settings-panel").hidden = true;
+  byId("settings-toggle").focus();
+};
 byId("settings-toggle").addEventListener("click", () => {
   const panel = byId("settings-panel");
   panel.hidden = !panel.hidden;
   if (!panel.hidden) byId("settings-title").focus();
 });
-byId("settings-close").addEventListener("click", () => {
-  byId("settings-panel").hidden = true;
-  byId("settings-toggle").focus();
+byId("settings-close").addEventListener("click", closeSettings);
+byId("settings-panel").addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !byId("settings-panel").hidden) closeSettings();
 });
-document.addEventListener("pisteurr:locale", ({ detail }) => {
+document.addEventListener("pisteurr:locale", (event) => {
+  const detail = /** @type {CustomEvent<{ locale: string }>} */ (event).detail;
   numbers = new Intl.NumberFormat(detail.locale);
   renderFiles();
   if (inspected) {
@@ -719,13 +725,13 @@ document.addEventListener("pisteurr:locale", ({ detail }) => {
 });
 byId("refresh").addEventListener("click", () => loadFiles(currentDirectory));
 byId("back").addEventListener("click", () => {
-  const current = filesList.querySelector('[aria-current="true"]');
-  (current || search).focus();
+  const current = /** @type {HTMLElement | null} */ (filesList?.querySelector('[aria-current="true"]'));
+  /** @type {HTMLElement | null} */ (current || search)?.focus();
 });
-outputForm.elements.format.forEach((radio) => {
+/** @type {RadioNodeList} */ (outputForm.elements.namedItem("format")).forEach((radio) => {
   radio.addEventListener("change", () => {
     const suffix = "." + container;
-    container = radio.value;
+    container = /** @type {HTMLInputElement} */ (radio).value;
     if (outputName.value.toLowerCase().endsWith(suffix)) {
       outputName.value = outputName.value.slice(0, -suffix.length) + "." + container;
     }

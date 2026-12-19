@@ -75,4 +75,29 @@ document.getElementById('prepare-preview').addEventListener('click', event => {
   });
 })();
 </script>
+<script>
+(() => {
+  const panel = document.getElementById("settings");
+  const title = document.getElementById("settings-title");
+  const toggle = document.getElementById("settings-toggle");
+  const close = document.getElementById("settings-close");
+  title.tabIndex = -1;
+  const hide = () => {
+    panel.classList.add("hidden");
+    toggle.focus();
+  };
+  toggle.onclick = () => {
+    if (panel.classList.contains("hidden")) {
+      panel.classList.remove("hidden");
+      title.focus();
+    } else {
+      hide();
+    }
+  };
+  close.onclick = hide;
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.classList.contains("hidden")) hide();
+  });
+})();
+</script>
 </body></html>

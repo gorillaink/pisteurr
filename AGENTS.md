@@ -4,6 +4,7 @@ Application Web locale de nettoyage des pistes vidéo, destinée à Docker sur P
 
 ## Organisation
 
+- Pour les lots du modèle en V, suivre le [routage du pilote](docs/ROUTAGE-AGENTS.md#pilote-du-modèle-en-v).
 - Suivre PO → architecture → UX → UI → maquettes → implémentation pour les changements de parcours. Tenir le backlog dans docs/backlog et la validation dans docs/bli-implementation-progress.md.
 - Luna coordonne les lots bornés. Commencer les tâches éligibles par le [routage OracularOriole](docs/ROUTAGE-AGENTS.md), puis utiliser un profil GPT pour les rôles qui lui sont attribués. Un échec du modèle local reste visible. Aucun basculement automatique vers GPT.
 - Utiliser jusqu’à trois sous-agents actifs, seulement pour un travail utile. Partager le BLI, ses critères, les fichiers attribués et la preuve attendue. Paralléliser les modifications qui touchent des fichiers distincts.
