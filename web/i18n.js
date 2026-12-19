@@ -1,10 +1,10 @@
 "use strict";
 
-(() => {
+var PisteurrI18n = (() => {
   const messages = {
     en: {
-      "Pistes audio en sortie": "Audio tracks in output", "Conserver l’original (copie)": "Keep original (copy)", "Aucune piste.": "No tracks.",
-      "Piste vidéo": "Video track", "Toujours conservée": "Always kept", "Vous pouvez retirer cette piste.": "You can deselect this track.",
+      "Pistes audio en sortie": "Audio tracks in output",
+      "Vous pouvez retirer cette piste.": "You can deselect this track.",
       "Médiathèque du serveur": "Server media library", "Nettoyer les pistes d’une vidéo": "Clean up a video’s tracks",
       "Choisissez les pistes à garder. Votre vidéo est copiée sans encodage.": "Choose which tracks to keep. Your video is copied without re-encoding.",
       "Dossiers vidéo": "Video folders", "Rechercher dans ce dossier": "Search this folder", "Rechercher dans le dossier affiché": "Search the open folder",
@@ -14,7 +14,7 @@
       "Préparer la sortie": "Prepare output", "Format du fichier": "File format", "Nom du fichier": "File name", "Enregistré dans le même dossier que la source.": "Saved in the same folder as the source.",
       "Chapitres": "Chapters", "Éléments écartés": "Items omitted", "Les sous-titres incrustés dans l’image restent visibles.": "Subtitles burned into the image remain visible.",
       "Créer le fichier": "Create file", "Modifier le nom": "Change name", "Langue inconnue": "Unknown language", "Durée inconnue": "Unknown duration",
-      "Vidéo": "Video", "Toujours conservée": "Always kept", "Audio": "Audio", "Choisissez les pistes": "Choose tracks", "Sous-titres": "Subtitles",
+      "Vidéo": "Video", "Audio": "Audio", "Choisissez les pistes": "Choose tracks", "Sous-titres": "Subtitles",
       "Facultatifs": "Optional", "Copie": "Copy", "Piste vidéo": "Video track", "Copie originale": "Original copy", "Garder la piste": "Keep track",
       "Aucune piste.": "No tracks.", "Aucun": "None", "conservé": "kept", "conservés": "kept", "image de couverture": "cover image",
       "images de couverture": "cover images", "pièce jointe": "attachment", "pièces jointes": "attachments", "piste de données": "data track",
@@ -49,8 +49,8 @@
       "sorties audio prévues": "audio outputs planned", "source en lecture seule": "read-only source"
     },
     de: {
-      "Pistes audio en sortie": "Audiospuren in der Ausgabe", "Conserver l’original (copie)": "Original beibehalten (Kopie)", "Aucune piste.": "Keine Spuren.",
-      "Piste vidéo": "Videospur", "Toujours conservée": "Immer beibehalten", "Vous pouvez retirer cette piste.": "Du kannst diese Spur abwählen.",
+      "Pistes audio en sortie": "Audiospuren in der Ausgabe",
+      "Vous pouvez retirer cette piste.": "Du kannst diese Spur abwählen.",
       "Médiathèque du serveur": "Server-Medienbibliothek", "Nettoyer les pistes d’une vidéo": "Videospuren bereinigen",
       "Choisissez les pistes à garder. Votre vidéo est copiée sans encodage.": "Wähle die zu behaltenden Spuren. Das Video wird ohne Neukodierung kopiert.",
       "Dossiers vidéo": "Videoordner", "Rechercher dans ce dossier": "Diesen Ordner durchsuchen", "Rechercher dans le dossier affiché": "Angezeigten Ordner durchsuchen",
@@ -85,8 +85,8 @@
       "Médiathèque locale": "Lokale Medienbibliothek", "Ouvrir le dossier": "Ordner öffnen", "Piste": "Spur", "Langue": "Sprache", "Format": "Format", "Copie sans encodage": "Ohne Neukodierung kopiert", "Aucune piste compatible": "Keine kompatiblen Spuren", "La source ne sera jamais modifiée.": "Die Quelle wird niemals geändert.", "Créer la copie": "Kopie erstellen"
     },
     es: {
-      "Pistes audio en sortie": "Pistas de audio en el resultado", "Conserver l’original (copie)": "Conservar original (copia)", "Aucune piste.": "No hay pistas.",
-      "Piste vidéo": "Pista de vídeo", "Toujours conservée": "Siempre se conserva", "Vous pouvez retirer cette piste.": "Puedes desmarcar esta pista.",
+      "Pistes audio en sortie": "Pistas de audio en el resultado",
+      "Vous pouvez retirer cette piste.": "Puedes desmarcar esta pista.",
       "Médiathèque du serveur": "Biblioteca multimedia del servidor", "Nettoyer les pistes d’une vidéo": "Limpiar las pistas de un vídeo",
       "Choisissez les pistes à garder. Votre vidéo est copiée sans encodage.": "Elige las pistas que quieres conservar. El vídeo se copia sin recodificar.", "Dossiers vidéo": "Carpetas de vídeo",
       "Rechercher dans ce dossier": "Buscar en esta carpeta", "Rechercher dans le dossier affiché": "Buscar en la carpeta abierta", "Chargement de la bibliothèque…": "Cargando la biblioteca…", "Réessayer": "Reintentar",
@@ -224,7 +224,7 @@
       }
     }
     document.documentElement.lang = locale;
-    const localeControl = document.getElementById("ui-locale");
+    const localeControl = /** @type {HTMLSelectElement | null} */ (document.getElementById("ui-locale"));
     if (localeControl) localeControl.value = locale;
   }
   const canonicalLanguage = (value) => {
@@ -252,16 +252,20 @@
   function init() {
     translate();
     document.getElementById("ui-locale")?.addEventListener("change", (event) => {
-      locale = event.target.value;
+      locale = /** @type {HTMLSelectElement} */ (event.target).value;
       put(keys.locale, locale);
       translate();
       document.dispatchEvent(new CustomEvent("pisteurr:locale", { detail: { locale } }));
     });
     document.getElementById("preferred-languages")?.addEventListener("change", () => {
-      saveAudioLanguages([...document.querySelectorAll("#preferred-languages input:checked")].map((input) => input.value));
+      /** @type {NodeListOf<HTMLInputElement>} */
+      const checked = document.querySelectorAll("#preferred-languages input:checked");
+      saveAudioLanguages([...checked].map((input) => input.value));
     });
     const saved = audioLanguages();
-    for (const input of document.querySelectorAll("#preferred-languages input")) input.checked = saved.includes(canonicalLanguage(input.value));
+    /** @type {NodeListOf<HTMLInputElement>} */
+    const inputs = document.querySelectorAll("#preferred-languages input");
+    for (const input of inputs) input.checked = saved.includes(canonicalLanguage(input.value));
   }
   const previewMessages = {
     en: { "Préparer l’extrait de 20 secondes": "Prepare 20-second excerpt", "Préparation de l’extrait…": "Preparing excerpt…", "Extrait prêt. Appuyez sur lecture pour l’écouter.": "Excerpt ready. Press play to listen.", "Le serveur n’a pas renvoyé un extrait audio lisible.": "The server did not return a playable audio excerpt.", "L’extrait audio est vide ou trop volumineux.": "The audio excerpt is empty or too large." },
@@ -270,7 +274,9 @@
   };
   for (const locale of Object.keys(previewMessages)) Object.assign(messages[locale], previewMessages[locale]);
 
-  window.PisteurrI18n = { t, setText, translate, get locale() { return locale; }, audioLanguages, saveAudioLanguages, matchLanguage, displayLanguages };
+  const api = { t, setText, translate, get locale() { return locale; }, audioLanguages, saveAudioLanguages, matchLanguage, displayLanguages };
+  Object.assign(window, { PisteurrI18n: api });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
+  return api;
 })();

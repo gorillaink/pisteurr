@@ -347,12 +347,14 @@ def read_probe(path, fd):
         ) as process:
             try:
                 with selectors.DefaultSelector() as selector:
-                    selector.register(process.stdout, selectors.EVENT_READ)
+                    stdout = process.stdout
+                    assert stdout is not None
+                    selector.register(stdout, selectors.EVENT_READ)
                     while True:
                         remaining = deadline - time.monotonic()
                         if remaining <= 0 or not selector.select(remaining):
                             raise TimeoutError
-                        chunk = os.read(process.stdout.fileno(), 64 * 1024)
+                        chunk = os.read(stdout.fileno(), 64 * 1024)
                         if not chunk:
                             break
                         content.extend(chunk)
@@ -501,7 +503,9 @@ def remux(path, source_fd, temporary_fd, container, streams, duration, on_progre
         stderr_reader = threading.Thread(target=collect_errors, args=(process.stderr,))
         stderr_reader.start()
         try:
-            for line in process.stdout:
+            stdout = process.stdout
+            assert stdout is not None
+            for line in stdout:
                 if duration and line.startswith(b"out_time_us="):
                     try:
                         seconds = int(line.partition(b"=")[2]) / 1_000_000

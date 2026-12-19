@@ -11,10 +11,11 @@ import uuid
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
+from typing import cast
 from urllib.parse import parse_qs, urlsplit
 
 from media import (
-    DIR_FLAGS, OUTPUT_FORMATS, MediaError, audio_excerpt, detect_audio_language,
+    OUTPUT_FORMATS, MediaError, audio_excerpt, detect_audio_language,
     directory_parts, list_directory, open_publish_directory, open_source, probe, publish_result,
     output_fingerprint, remux, source_parts, temporary_output,
 )
@@ -203,7 +204,7 @@ class Application:
             if not matches:
                 raise RuntimeError(f"Publication mount for {library} does not match its source-relative path.")
             if os.path.commonpath((temp_real, publication_real)) in {temp_real, publication_real}:
-                raise RuntimeError(f"The transcoding work directory must be separate from publication roots.")
+                raise RuntimeError("The transcoding work directory must be separate from publication roots.")
         with temporary_output(temp_root):
             pass
         self._replacement_key = os.urandom(32)
@@ -386,12 +387,16 @@ def local_host(value):
     return (name.lower(), port) if 0 < port <= 65535 else None
 
 
+class ApplicationServer(ThreadingHTTPServer):
+    application: Application
+
+
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
         self.request.settimeout(120)
         super().setup()
 
-    def log_message(self, _format, *_args):
+    def log_message(self, format, *_args):
         # Paths include library file names and do not belong in service logs.
         pass
 
@@ -457,7 +462,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             host, url = self.check_request_url()
-            app = self.server.application
+            app = cast(ApplicationServer, self.server).application
             if url.path == "/healthz":
                 self.send_json(200, {"status": "ok"})
             elif url.path == "/api/files":
@@ -520,7 +525,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path != "/api/jobs" or url.query:
                 raise MediaError(404, "not_found", "Page introuvable.")
             self.check_origin(host)
-            self.send_json(202, self.server.application.start_job(self.json_body()))
+            self.send_json(202, cast(ApplicationServer, self.server).application.start_job(self.json_body()))
         except MediaError as error:
             self.send_json(error.status, error.as_dict())
 
@@ -536,7 +541,7 @@ def main():
             publish_prefixes[library] = value
     address = os.environ.get("PISTE_BIND", "127.0.0.1")
     port = int(os.environ.get("PISTE_PORT", "8080"))
-    with ThreadingHTTPServer((address, port), Handler) as server:
+    with ApplicationServer((address, port), Handler) as server:
         server.application = Application(source, publish, temp, publish_prefixes)
         try:
             server.serve_forever()
