@@ -3,6 +3,13 @@
 var PisteurrI18n = (() => {
   const messages = {
     en: {
+      "Piste {index} ({codec}) · {mode} incompatible avec {format}.": "Track {index} ({codec}) · {mode} is incompatible with {format}.",
+      "{mode} indisponible en {format}.": "{mode} is unavailable in {format}.",
+      "Modes disponibles · {modes}.": "Available modes · {modes}.",
+      "Format compatible · {format}.": "Compatible format · {format}.",
+      "Décochez ce choix.": "Uncheck this option.",
+      "Premier conflit sur la piste {index} ({codec}) · {mode}.": "First conflict on track {index} ({codec}) · {mode}.",
+      "Voir le choix": "Go to option",
       "Pistes audio en sortie": "Audio tracks in output",
       "Vous pouvez retirer cette piste.": "You can deselect this track.",
       "Médiathèque du serveur": "Server media library", "Nettoyer les pistes d’une vidéo": "Clean up a video’s tracks",
@@ -49,6 +56,13 @@ var PisteurrI18n = (() => {
       "sorties audio prévues": "audio outputs planned", "source en lecture seule": "read-only source"
     },
     de: {
+      "Piste {index} ({codec}) · {mode} incompatible avec {format}.": "Spur {index} ({codec}) · {mode} ist mit {format} inkompatibel.",
+      "{mode} indisponible en {format}.": "{mode} ist in {format} nicht verfügbar.",
+      "Modes disponibles · {modes}.": "Verfügbare Modi · {modes}.",
+      "Format compatible · {format}.": "Kompatibles Format · {format}.",
+      "Décochez ce choix.": "Deaktiviere diese Auswahl.",
+      "Premier conflit sur la piste {index} ({codec}) · {mode}.": "Erster Konflikt bei Spur {index} ({codec}) · {mode}.",
+      "Voir le choix": "Zur Auswahl",
       "Pistes audio en sortie": "Audiospuren in der Ausgabe",
       "Vous pouvez retirer cette piste.": "Du kannst diese Spur abwählen.",
       "Médiathèque du serveur": "Server-Medienbibliothek", "Nettoyer les pistes d’une vidéo": "Videospuren bereinigen",
@@ -85,6 +99,13 @@ var PisteurrI18n = (() => {
       "Médiathèque locale": "Lokale Medienbibliothek", "Ouvrir le dossier": "Ordner öffnen", "Piste": "Spur", "Langue": "Sprache", "Format": "Format", "Copie sans encodage": "Ohne Neukodierung kopiert", "Aucune piste compatible": "Keine kompatiblen Spuren", "La source ne sera jamais modifiée.": "Die Quelle wird niemals geändert.", "Créer la copie": "Kopie erstellen"
     },
     es: {
+      "Piste {index} ({codec}) · {mode} incompatible avec {format}.": "Pista {index} ({codec}) · {mode} es incompatible con {format}.",
+      "{mode} indisponible en {format}.": "{mode} no está disponible en {format}.",
+      "Modes disponibles · {modes}.": "Modos disponibles · {modes}.",
+      "Format compatible · {format}.": "Formato compatible · {format}.",
+      "Décochez ce choix.": "Desmarca esta opción.",
+      "Premier conflit sur la piste {index} ({codec}) · {mode}.": "Primer conflicto en la pista {index} ({codec}) · {mode}.",
+      "Voir le choix": "Ir a la opción",
       "Pistes audio en sortie": "Pistas de audio en el resultado",
       "Vous pouvez retirer cette piste.": "Puedes desmarcar esta pista.",
       "Médiathèque du serveur": "Biblioteca multimedia del servidor", "Nettoyer les pistes d’une vidéo": "Limpiar las pistas de un vídeo",
@@ -172,10 +193,24 @@ var PisteurrI18n = (() => {
       "Le traitement a échoué.": "El procesamiento ha fallado.", "Impossible d’écrire dans le dossier de sortie.": "No se puede escribir en la carpeta de salida."
     }
   })) Object.assign(messages[locale], additions);
+  const subtitleLegend = "Langues de sous-titres à conserver par défaut";
+  const subtitleHelp = "Sans préférence, aucun sous-titre n’est coché. Vos préférences s’appliquent au prochain fichier.";
+  Object.assign(messages.en, {
+    [subtitleLegend]: "Subtitle languages to keep by default",
+    [subtitleHelp]: "Without a preference, no subtitles are checked. Your preferences apply to the next file.",
+  });
+  Object.assign(messages.de, {
+    [subtitleLegend]: "Standardmäßig beizubehaltende Untertitelsprachen",
+    [subtitleHelp]: "Ohne Präferenz sind keine Untertitel ausgewählt. Deine Präferenzen gelten für die nächste Datei.",
+  });
+  Object.assign(messages.es, {
+    [subtitleLegend]: "Idiomas de subtítulos que se conservarán por defecto",
+    [subtitleHelp]: "Sin preferencias, no se marca ningún subtítulo. Tus preferencias se aplican al próximo archivo.",
+  });
   const aliases = { fr: "fra", fra: "fra", fre: "fra", en: "eng", eng: "eng", de: "deu", deu: "deu", ger: "deu", es: "spa", spa: "spa", nl: "nld", nld: "nld", dut: "nld", it: "ita", ita: "ita", pt: "por", por: "por", ja: "jpn", jpn: "jpn", zh: "zho", zho: "zho", chi: "zho", ar: "ara", ara: "ara", ru: "rus", rus: "rus", und: "und" };
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
-  const keys = { locale: "pisteurr.ui-locale.v1", audio: "pisteurr.audio-languages.v1" };
+  const keys = { locale: "pisteurr.ui-locale.v1", audio: "pisteurr.audio-languages.v1", subtitles: "pisteurr.subtitle-languages.v1" };
   const legacyKeys = { locale: "pisteurr.ui-locale", audio: "pisteurr.audio-languages" };
   const get = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const put = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Current-page preferences still work. */ } };
@@ -232,15 +267,26 @@ var PisteurrI18n = (() => {
     return aliases[normalized] || normalized;
   };
 
-  function audioLanguages() {
+  function readLanguages(key) {
     try {
-      const values = JSON.parse(get(keys.audio) || "[]");
+      const values = JSON.parse(get(key) || "[]");
       return Array.isArray(values) ? values.map(canonicalLanguage).filter(Boolean) : [];
     } catch { return []; }
   }
-  function saveAudioLanguages(values) {
-    put(keys.audio, JSON.stringify([...new Set(values.map(canonicalLanguage).filter(Boolean))]));
+  function saveLanguages(key, values) {
+    put(key, JSON.stringify([...new Set(values.map(canonicalLanguage).filter(Boolean))]));
   }
+  const audioLanguages = () => readLanguages(keys.audio);
+  const saveAudioLanguages = (values) => saveLanguages(keys.audio, values);
+  const subtitleLanguages = () => readLanguages(keys.subtitles);
+  const saveSubtitleLanguages = (values) => saveLanguages(keys.subtitles, values);
+
+  function matchSubtitleLanguage(code, preferred = subtitleLanguages()) {
+    const language = canonicalLanguage(code);
+    const unknown = !language || /^(und|unk|unknown|zxx|mis)$/.test(language);
+    return preferred.includes(unknown ? "und" : language);
+  }
+
   function matchLanguage(code, preferred = audioLanguages()) {
     const normalized = canonicalLanguage(code);
     if (!preferred.length) return true;
@@ -248,6 +294,19 @@ var PisteurrI18n = (() => {
   }
   function displayLanguages() {
     return new Intl.DisplayNames([locale], { type: "language", fallback: "none" });
+  }
+  function bindLanguageGroup(id, read, save) {
+    document.getElementById(id)?.addEventListener("change", () => {
+      /** @type {NodeListOf<HTMLInputElement>} */
+      const checked = document.querySelectorAll(`#${id} input:checked`);
+      save([...checked].map((input) => input.value));
+    });
+    const saved = read();
+    /** @type {NodeListOf<HTMLInputElement>} */
+    const inputs = document.querySelectorAll(`#${id} input`);
+    for (const input of inputs) {
+      input.checked = saved.includes(canonicalLanguage(input.value));
+    }
   }
   function init() {
     translate();
@@ -257,15 +316,8 @@ var PisteurrI18n = (() => {
       translate();
       document.dispatchEvent(new CustomEvent("pisteurr:locale", { detail: { locale } }));
     });
-    document.getElementById("preferred-languages")?.addEventListener("change", () => {
-      /** @type {NodeListOf<HTMLInputElement>} */
-      const checked = document.querySelectorAll("#preferred-languages input:checked");
-      saveAudioLanguages([...checked].map((input) => input.value));
-    });
-    const saved = audioLanguages();
-    /** @type {NodeListOf<HTMLInputElement>} */
-    const inputs = document.querySelectorAll("#preferred-languages input");
-    for (const input of inputs) input.checked = saved.includes(canonicalLanguage(input.value));
+    bindLanguageGroup("preferred-languages", audioLanguages, saveAudioLanguages);
+    bindLanguageGroup("preferred-subtitle-languages", subtitleLanguages, saveSubtitleLanguages);
   }
   const previewMessages = {
     en: { "Préparer l’extrait de 20 secondes": "Prepare 20-second excerpt", "Préparation de l’extrait…": "Preparing excerpt…", "Extrait prêt. Appuyez sur lecture pour l’écouter.": "Excerpt ready. Press play to listen.", "Le serveur n’a pas renvoyé un extrait audio lisible.": "The server did not return a playable audio excerpt.", "L’extrait audio est vide ou trop volumineux.": "The audio excerpt is empty or too large." },
@@ -274,7 +326,7 @@ var PisteurrI18n = (() => {
   };
   for (const locale of Object.keys(previewMessages)) Object.assign(messages[locale], previewMessages[locale]);
 
-  const api = { t, setText, translate, get locale() { return locale; }, audioLanguages, saveAudioLanguages, matchLanguage, displayLanguages };
+  const api = { t, setText, translate, get locale() { return locale; }, audioLanguages, saveAudioLanguages, matchLanguage, subtitleLanguages, saveSubtitleLanguages, matchSubtitleLanguage, displayLanguages };
   Object.assign(window, { PisteurrI18n: api });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();

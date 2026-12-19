@@ -106,7 +106,7 @@ def publish_target(path, prefixes):
     if any(part in {"", ".", ".."} for part in prefix_parts):
         raise MediaError(500, "invalid_publish_prefix", "La racine de publication est mal configurée.")
     relative = parts[1:]
-    if relative[:len(prefix_parts)] != prefix_parts:
+    if relative[:len(prefix_parts)] != prefix_parts or (prefix == "." and len(relative) == 1):
         raise MediaError(422, "publish_unavailable", "Cette source se trouve hors des dossiers configurés pour publication.")
     parent = relative[len(prefix_parts):-1]
     return library, "/".join(parent)
@@ -140,7 +140,8 @@ def validate_streams(media, container, selections):
                 if choices:
                     alternatives.append("modes disponibles : " + ", ".join(choices))
                 other = "mkv" if container == "mp4" else "mp4"
-                if stream["choices"][other]:
+                compatible_container = other if mode in stream["choices"][other] else None
+                if compatible_container:
                     alternatives.append(f"choisir {other.upper()}")
                 if kind != "video":
                     alternatives.append("désélectionner la piste")
@@ -151,7 +152,11 @@ def validate_streams(media, container, selections):
                 )
                 if alternatives:
                     message += " Options : " + " ou ".join(alternatives) + "."
-                raise MediaError(422, "incompatible_stream", message)
+                raise MediaError(
+                    422, "incompatible_stream", message, index=index, codec=stream["codec"],
+                    mode=mode, container=container, available_modes=choices,
+                    compatible_container=compatible_container, stream_type=kind,
+                )
             mapped.append((stream, mode, language))
     return mapped
 
@@ -188,16 +193,18 @@ class Application:
             if os.path.commonpath((source_real, temp_real)) in {source_real, temp_real}:
                 raise RuntimeError("The transcoding work directory must be outside all media libraries.")
         for library, prefix in publish_prefixes.items():
-            if prefix == ".":
+            if prefix == "." and library != "movies":
                 raise RuntimeError(f"Publication root for {library} must be narrower than its whole library.")
-            prefix_parts = directory_parts(prefix)
+            prefix_parts = [] if prefix == "." else directory_parts(prefix)
             source_publish_root = os.path.join(source_root, library, *prefix_parts)
             mounted_publish_root = os.path.join(publish_root, library)
             try:
                 source_library = os.path.realpath(os.path.join(source_root, library))
                 publication_real = os.path.realpath(source_publish_root)
-                if publication_real == source_library or os.path.commonpath((source_library, publication_real)) != source_library:
+                if prefix != "." and publication_real == source_library:
                     raise RuntimeError(f"Publication root for {library} must be a strict source subdirectory.")
+                if os.path.commonpath((source_library, publication_real)) != source_library:
+                    raise RuntimeError(f"Publication root for {library} must remain inside its source library.")
                 matches = os.path.samefile(source_publish_root, mounted_publish_root)
             except OSError as error:
                 raise RuntimeError(f"Publication mount for {library} does not match its source-relative path.") from error

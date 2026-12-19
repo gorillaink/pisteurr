@@ -114,3 +114,36 @@ test('sans préférence, le panneau reste vide; éditer les préférences ne ré
   assert.deepEqual(currentFileSelections, [true, false]);
   assert.deepEqual(matches(api, 'fre', 'eng', 'und'), [true, false, false]);
 });
+
+const subtitleKey = 'pisteurr.subtitle-languages.v1';
+const audioKey = 'pisteurr.audio-languages.v1';
+
+test('sans préférence de sous-titres utilisable, aucune piste de sous-titres ne correspond', () => {
+  for (const seed of [{}, ...['[]', '{}', 'malformée'].map(value => ({ [subtitleKey]: value }))]) {
+    const { api } = load(seed);
+    assert.deepEqual(['fre', 'eng', 'und', null].map(code => api.matchSubtitleLanguage(code)), [false, false, false, false]);
+    assert.deepEqual(matches(api, 'fre', 'eng', 'und'), [true, true, true]);
+  }
+});
+
+test('la sélection des sous-titres reconnaît les alias et exige und pour une piste inconnue', () => {
+  const { api } = load({ [subtitleKey]: '["fre","en"]' });
+  assert.deepEqual(['fr', 'fra', 'fre', 'eng', 'deu', null].map(code => api.matchSubtitleLanguage(code)), [true, true, true, true, false, false]);
+
+  api.saveSubtitleLanguages(['und']);
+  assert.deepEqual(['und', undefined, 'unk', 'unknown', 'zxx', 'mis', 'fre'].map(code => api.matchSubtitleLanguage(code)), [true, true, true, true, true, true, false]);
+});
+
+test('les préférences de sous-titres et audio persistent indépendamment', () => {
+  const { api, store } = load();
+  api.saveAudioLanguages(['en']);
+  api.saveSubtitleLanguages(['fr', 'fra', 'ger']);
+  assert.equal(store.get(subtitleKey), '["fra","deu"]');
+  assert.equal(store.get(audioKey), '["eng"]');
+
+  const reloaded = load(Object.fromEntries(store)).api;
+  assert.equal(reloaded.matchSubtitleLanguage('eng'), false);
+  assert.equal(reloaded.matchSubtitleLanguage('fre'), true);
+  assert.equal(reloaded.matchSubtitleLanguage('de'), true);
+  assert.deepEqual(matches(reloaded, 'eng', 'fre'), [true, false]);
+});

@@ -153,25 +153,27 @@ for i in "${!source_names[@]}"; do
   rel="${publish_rels[$i]}"
   [[ -n "$pub" ]] || continue
   [[ -n "$rel" && "$rel" != /* ]] || { echo "Set a relative PUBLISH_${lib^^}_REL with PUBLISH_${lib^^}." >&2; exit 2; }
-  IFS='/' read -r -a rel_parts <<< "$rel"
-  for part in "${rel_parts[@]}"; do
-    [[ -n "$part" && "$part" != "." && "$part" != ".." ]] || {
-      echo "Unsafe PUBLISH_${lib^^}_REL: $rel" >&2
-      exit 2
-    }
-  done
+  if [[ "$lib" != movies || "$rel" != . ]]; then
+    IFS='/' read -r -a rel_parts <<< "$rel"
+    for part in "${rel_parts[@]}"; do
+      [[ -n "$part" && "$part" != "." && "$part" != ".." ]] || {
+        echo "Unsafe PUBLISH_${lib^^}_REL: $rel" >&2
+        exit 2
+      }
+    done
+  fi
   if ((!dry_run)); then
     source_real="$(realpath -e -- "${source_paths[$i]}")"
     publish_real="$(realpath -e -- "$pub")"
-    [[ "$publish_real" != "$source_real" ]] || {
-      echo "PUBLISH_${lib^^} must be a strict subdirectory of its source." >&2
-      exit 2
-    }
     case "$publish_real/" in
       "$source_real/"*) ;;
       *) echo "PUBLISH_${lib^^} must resolve below its source root." >&2; exit 2 ;;
     esac
-    expected_rel="${publish_real#"$source_real"/}"
+    if [[ "$publish_real" == "$source_real" ]]; then
+      expected_rel=.
+    else
+      expected_rel="${publish_real#"$source_real"/}"
+    fi
     [[ "$rel" == "$expected_rel" ]] || {
       echo "PUBLISH_${lib^^}_REL must match its host path (expected $expected_rel)." >&2
       exit 2

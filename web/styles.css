@@ -178,7 +178,10 @@ label.track-label { cursor: pointer; }
 .trackinfo strong { display: block; font-size: 14px; }
 .trackinfo span { color: var(--muted); font-size: 12px; }
 .track select { width: 138px; max-width: 100%; }
-.track-error { color: var(--danger); flex-basis: 100%; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.track-note { color: var(--muted); flex-basis: 100%; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.track-error { color: var(--danger); }
+#first-conflict { margin: 0; }
+#focus-first-conflict { margin-top: 6px; min-height: 44px; }
 
 .output { padding: 20px; }
 .output fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
@@ -279,13 +282,14 @@ progress { display: block; width: 100%; height: 8px; margin-top: 12px; accent-co
 .settings-panel { margin: 12px 32px 18px auto; max-width: 760px; }
 .settings-body { padding: 18px; }
 .preferred-languages { border: 0; padding: 0; margin: 0; }
+.preferred-languages + .preferred-languages { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .preferred-languages legend { font-weight: 700; }
 .language-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 14px; margin: 12px 0; }
 .language-options label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .language-options input { width: 18px; height: 18px; accent-color: var(--accent); }
 .audio-original, .audio-variants { width: 100%; }
 .audio-variants { flex: 1 1 100%; width: auto; max-width: calc(100% - 28px); margin: 8px 0 0 28px; border-left: 2px solid var(--line); padding-left: 12px; }
-.audio-variant { display: flex; align-items: center; gap: 9px; min-height: 40px; }
+.audio-variant { display: flex; align-items: center; gap: 9px; min-height: 44px; }
 .audio-variant input { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); }
 .audio-variant span { flex: 1; }
 .audio-variant small, .variant-heading { color: var(--muted); font-size: 12px; }

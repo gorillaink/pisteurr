@@ -95,3 +95,9 @@ Le daemon Docker local n’étant pas accessible et CMake absent, la validation 
 ## Fermeture du panneau Préférences au clavier
 
 Rejouer le scénario `pilot/preferences-escape.cjs` du dépôt local `piste-claire-harness` sur le candidat isolé. Dans la maquette active, les données restent simulées. À 1 280 et 375 px de largeur, atteindre Préférences avec Tab et ouvrir avec Entrée. Le focus rejoint le titre. Échap ferme le panneau et remet le focus sur le bouton Préférences. Le bouton Fermer conserve cette même action, puis le panneau peut être rouvert.
+
+## Compatibilité avec la production Movies et les choix de pistes
+
+Utiliser des médias synthétiques et une copie de la configuration de montage. Tester `PUBLISH_MOVIES_REL=.` avec la source Movies en lecture seule et un second montage de cette même racine pour la publication. Le conteneur doit démarrer. Les sources dans les sous-dossiers peuvent recevoir une sortie ACCRA à côté du fichier, tandis que les fichiers directement sous Movies restent non publiables. Les autres bibliothèques conservent leurs restrictions.
+
+Rejouer les tests des préférences de sous-titres et le parcours de changement de conteneur avec un média synthétique TrueHD et PGS. Vérifier la copie des paquets en MKV, le blocage en MP4 sans perte des sélections et l’accès au premier conflit au clavier. Vérifier aussi la fermeture des préférences avec Échap et le retour du focus au bouton qui les ouvre.
