@@ -21,7 +21,7 @@ OUTPUT_FORMATS = {"mkv": "matroska", "mp4": "mp4"}
 COPY_CODECS = {
     "mkv": {
         "video": {"h264", "hevc", "mpeg4", "mpeg2video", "vp8", "vp9", "av1"},
-        "audio": {"aac", "ac3", "eac3", "mp3", "opus", "flac", "vorbis", "dts"},
+        "audio": {"aac", "ac3", "eac3", "mp3", "opus", "flac", "vorbis", "dts", "truehd"},
         "subtitle": {"subrip", "ass", "ssa", "hdmv_pgs_subtitle", "dvd_subtitle"},
     },
     "mp4": {

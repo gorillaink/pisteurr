@@ -66,7 +66,9 @@ raise SystemExit(2)
 '''
 
 
-def run_case(health: str) -> tuple[subprocess.CompletedProcess[str], dict, list[list[str]]]:
+def run_case(
+    health: str, *, library="MOVIES", prefix="selected", use_source=False
+) -> tuple[subprocess.CompletedProcess[str], dict, list[list[str]]]:
     with tempfile.TemporaryDirectory(prefix="pisteurr-deploy-test-") as temporary:
         root = Path(temporary)
         fake_bin = root / "bin"
@@ -84,10 +86,11 @@ def run_case(health: str) -> tuple[subprocess.CompletedProcess[str], dict, list[
             path = root / key.lower()
             path.mkdir()
             sources[key] = path
-            if key == "SOURCE_MOVIES":
-                publisher = path / "selected"
-                publisher.mkdir()
-                publishers[key.replace("SOURCE_", "PUBLISH_")] = publisher
+            if key == f"SOURCE_{library}":
+                publisher = path if use_source else path / "selected"
+                if not use_source:
+                    publisher.mkdir()
+                publishers[f"PUBLISH_{library}"] = publisher
         temporary = root / "temporary"
         temporary.mkdir()
         env_file = root / ".env"
@@ -95,7 +98,7 @@ def run_case(health: str) -> tuple[subprocess.CompletedProcess[str], dict, list[
             "PUID=99", "PGID=100", "WEB_BIND_IP=127.0.0.1", "WEB_PORT=8787",
             *(f"{key}={value}" for key, value in sources.items()),
             *(f"{key}={value}" for key, value in publishers.items()),
-            "PUBLISH_MOVIES_REL=selected", f"TEMP_DIR={temporary}", "",
+            f"PUBLISH_{library}_REL={prefix}", f"TEMP_DIR={temporary}", "",
         ]))
 
         state_path = root / "state.json"
@@ -113,9 +116,8 @@ def run_case(health: str) -> tuple[subprocess.CompletedProcess[str], dict, list[
             [str(SCRIPT), "--env-file", str(env_file), "--replace-container", "piste-claire-preview"],
             text=True, capture_output=True, env=environment, check=False,
         )
-        return result, json.loads(state_path.read_text()), [
-            json.loads(line) for line in trace_path.read_text().splitlines()
-        ]
+        trace_lines = trace_path.read_text().splitlines() if trace_path.exists() else []
+        return result, json.loads(state_path.read_text()), [json.loads(line) for line in trace_lines]
 
 
 def main() -> None:
@@ -133,6 +135,21 @@ def main() -> None:
                for arg in run_args)
     assert any(arg.startswith("type=bind,source=") and ",target=/work" in arg for arg in run_args)
     assert "PISTE_PUBLISH_MOVIES_REL=selected" in run_args
+
+    root_movies, _, trace = run_case("healthy", prefix=".", use_source=True)
+    assert root_movies.returncode == 0, root_movies.stderr
+    run_args = next(args for args in trace if args[0] == "run")
+    assert "PISTE_PUBLISH_MOVIES_REL=." in run_args
+    read_only_mount = next(arg for arg in run_args if arg.endswith(",target=/media/source/movies,readonly"))
+    assert read_only_mount.replace(",target=/media/source/movies,readonly", ",target=/media/publish/movies") in run_args
+
+    for rejected, _, trace in (
+        run_case("healthy", library="TV", prefix=".", use_source=True),
+        run_case("healthy", prefix="."),
+        run_case("healthy", use_source=True),
+    ):
+        assert rejected.returncode == 2, rejected.stderr
+        assert not trace, trace
 
     failed, state, trace = run_case("unhealthy")
     assert failed.returncode != 0

@@ -50,6 +50,16 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaises(MediaError):
             app.publish_target("../movies/Film.mkv", {"movies": "subdir"})
 
+    def test_movies_root_publication_requires_a_subdirectory(self):
+        prefixes = {"movies": "."}
+        for parent in ("en", "fr/Nested", "future"):
+            with self.subTest(parent=parent):
+                self.assertEqual(app.publish_target(f"movies/{parent}/Film.mkv", prefixes), ("movies", parent))
+        for path in ("movies/Film.mkv", "tv/en/Film.mkv"):
+            with self.subTest(path=path), self.assertRaises(MediaError) as error:
+                app.publish_target(path, prefixes)
+            self.assertEqual(error.exception.code, "publish_unavailable")
+
     def test_destination_walk_refuses_symlinks_and_traversal(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

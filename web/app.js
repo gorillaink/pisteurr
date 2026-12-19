@@ -57,7 +57,10 @@ async function request(path, options) {
   const response = await fetch(path, { cache: "no-store", ...options });
   const result = await response.json().catch(() => null);
   if (!response.ok || !result) {
-    throw Object.assign(new Error(PisteurrI18n.t(result?.message || "Le serveur n’a pas pu répondre à la demande.")), {
+    const message = result?.code === "incompatible_stream" && result.container
+      ? compatibilityMessage(result, true)
+      : PisteurrI18n.t(result?.message || "Le serveur n’a pas pu répondre à la demande.");
+    throw Object.assign(new Error(message), {
       status: response.status,
       code: result?.code,
       output: result?.output,
@@ -258,6 +261,17 @@ async function selectFile(path) {
   }
 }
 
+function trackNote(index, mode) {
+  const note = element("p", null, "track-note");
+  note.id = "track-issue-" + index + "-" + mode;
+  note.hidden = true;
+  return note;
+}
+
+function preventUnavailableSelection(event) {
+  if (event.currentTarget.getAttribute("aria-disabled") === "true") event.preventDefault();
+}
+
 function createTrack(stream) {
   const { type, index, codec, language, title } = stream;
   const isVideo = type === "video";
@@ -266,9 +280,7 @@ function createTrack(stream) {
   const row = element("div", null, "track");
   const info = element("span", null, "trackinfo");
   info.append(element("strong", description), element("span", details));
-  const issue = element("p", null, "track-error");
-  issue.id = "track-issue-" + index;
-  issue.hidden = true;
+  const issue = trackNote(index, "copy");
   const track = { stream, row, issue, description, checkbox: null, variants: [], detection: null, languageConfirmed: false };
 
   if (isVideo) {
@@ -277,16 +289,21 @@ function createTrack(stream) {
     const label = element("div", null, "track-label");
     label.append(icon, info);
     row.append(label);
+    label.tabIndex = -1;
   } else {
     track.checkbox = element("input");
     track.checkbox.type = "checkbox";
-    track.checkbox.checked = type === "audio" ? PisteurrI18n.matchLanguage(language) : false;
+    track.checkbox.checked = type === "audio"
+      ? PisteurrI18n.matchLanguage(language)
+      : type === "subtitle" && PisteurrI18n.matchSubtitleLanguage(language);
     track.checkbox.setAttribute("aria-label", PisteurrI18n.t("Garder la piste") + " " + index + " · " + description + " · " + codec);
     const label = element("label", null, "track-label");
     label.append(track.checkbox, info);
     row.append(label);
+    track.checkbox.addEventListener("click", preventUnavailableSelection);
     track.checkbox.addEventListener("change", validate);
   }
+  row.append(issue);
 
   if (type === "audio") {
     const variants = element("div", null, "audio-variants");
@@ -301,9 +318,11 @@ function createTrack(stream) {
       const name = element("span", modeNames[mode]);
       const note = element("small", "encodage");
       label.append(input, name, note);
+      const issue = trackNote(index, mode);
+      input.addEventListener("click", preventUnavailableSelection);
       input.addEventListener("change", validate);
-      track.variants.push({ mode, input });
-      variants.append(label);
+      track.variants.push({ mode, input, issue });
+      variants.append(label, issue);
     }
     row.append(variants);
 
@@ -396,7 +415,9 @@ function createTrack(stream) {
             track.stream.language = track.suggestedLanguage;
             track.languageConfirmed = true;
             track.description = languageName(track.suggestedLanguage);
-            track.checkbox.checked = PisteurrI18n.matchLanguage(track.suggestedLanguage);
+            if (!track.checkbox.hasAttribute("aria-disabled")) {
+              track.checkbox.checked = PisteurrI18n.matchLanguage(track.suggestedLanguage);
+            }
             const strong = info.querySelector("strong");
             if (strong) PisteurrI18n.setText(strong, track.description);
             track.detection.replaceChildren(element("span", "Langue confirmée. La sélection suit vos préférences audio."));
@@ -416,7 +437,6 @@ function createTrack(stream) {
     }
   }
 
-  row.append(issue);
   return track;
 }
 
@@ -473,63 +493,89 @@ function renderSummary() {
   updateAudioSummary();
 }
 
+function selectedAudioModes(track) {
+  return [
+    ...(track.checkbox.checked ? ["copy"] : []),
+    ...track.variants.filter(({ input }) => input.checked).map(({ mode }) => mode),
+  ];
+}
+
 function updateAudioSummary() {
-  const count = tracks.reduce((total, track) => {
-    if (track.stream.type !== "audio") return total;
-    return total + Number(track.checkbox.checked) + track.variants.filter((variant) => variant.input.checked).length;
-  }, 0);
+  const count = tracks.filter(({ stream }) => stream.type === "audio")
+    .reduce((total, track) => total + selectedAudioModes(track).length, 0);
   PisteurrI18n.setText(byId("audio-outputs"), numbers.format(count));
 }
 
-function updateModeOptions(track, choices) {
-  if (track.stream.type !== "audio") return;
-  const copyAvailable = choices.includes("copy");
-  track.checkbox.disabled = !copyAvailable;
-  for (const variant of track.variants) {
-    variant.input.disabled = !choices.includes(variant.mode);
-    if (variant.input.disabled && variant.input.checked) variant.input.checked = false;
-  }
+function compatibilityText(template, values) {
+  return PisteurrI18n.t(template).replace(/\{(\w+)\}/g, (_, key) => values[key]);
 }
 
-function trackIssue(track, choices) {
-  const { stream, checkbox } = track;
-  const selectedModes = stream.type === "video" ? ["copy"] : stream.type === "audio"
-    ? [...(checkbox.checked ? ["copy"] : []), ...track.variants.filter((variant) => variant.input.checked).map((variant) => variant.mode)]
-    : checkbox?.checked ? ["copy"] : [];
-  const incompatibleMode = selectedModes.find((mode) => !choices.includes(mode));
-  if (!incompatibleMode) return "";
-  const alternative = container === "mkv" ? "mp4" : "mkv";
-  const allowedInAlternative = stream.choices[alternative].length > 0;
-  let recovery = "";
-  if (stream.type === "audio" && choices.length) {
-    recovery = " Modes disponibles · " + choices.map((choice) => modeNames[choice]).join(", ") + ".";
+function modeLabel(mode) {
+  return PisteurrI18n.t(modeNames[mode] || mode);
+}
+
+function compatibilityMessage(details, selected) {
+  const { index, codec, mode, container, available_modes, compatible_container, stream_type } = details;
+  const values = { index, codec, mode: modeLabel(mode), format: container.toUpperCase() };
+  const message = [compatibilityText(selected
+    ? "Piste {index} ({codec}) · {mode} incompatible avec {format}."
+    : "{mode} indisponible en {format}.", values)];
+  if (selected && stream_type === "audio" && available_modes.length) {
+    message.push(compatibilityText("Modes disponibles · {modes}.", { modes: available_modes.map(modeLabel).join(", ") }));
   }
-  if (allowedInAlternative) recovery += " Format compatible · " + alternative.toUpperCase() + ".";
-  if (checkbox) recovery += " Vous pouvez retirer cette piste.";
-  if (!recovery) recovery = " Aucun format de sortie disponible pour cette vidéo.";
-  return "Piste " + stream.index + " (" + stream.codec + ") incompatible avec " + container.toUpperCase() + " en mode " + modeNames[incompatibleMode] + "." + recovery;
+  if (compatible_container) {
+    message.push(compatibilityText("Format compatible · {format}.", { format: compatible_container.toUpperCase() }));
+  }
+  if (selected && stream_type !== "video") message.push(PisteurrI18n.t("Décochez ce choix."));
+  return message.join(" ");
+}
+
+function updateModeOptions(track, option) {
+  const { stream } = track;
+  const { mode, input, issue } = option;
+  const choices = stream.choices[container];
+  const incompatible = !choices.includes(mode);
+  const selected = input ? input.checked : true;
+  const other = container === "mkv" ? "mp4" : "mkv";
+  showText(issue, incompatible ? compatibilityMessage({
+    index: stream.index, codec: stream.codec, mode, container,
+    available_modes: choices, compatible_container: stream.choices[other].includes(mode) ? other : null,
+    stream_type: stream.type,
+  }, selected) : "");
+  issue.classList.toggle("track-error", incompatible && selected);
+
+  const target = input || track.row.querySelector(".track-label");
+  if (incompatible) target.setAttribute("aria-describedby", issue.id);
+  else target.removeAttribute("aria-describedby");
+  if (input) {
+    if (incompatible && !selected) input.setAttribute("aria-disabled", "true");
+    else input.removeAttribute("aria-disabled");
+  }
+  return incompatible && selected ? target : null;
 }
 
 function validate() {
   const suffix = "." + container;
   const name = outputName.value.trim();
-  let incompatible = false;
+  let firstIssue = null;
   for (const track of tracks) {
-    const choices = track.stream.choices[container];
-    updateModeOptions(track, choices);
-    const issue = trackIssue(track, choices);
-    showText(track.issue, issue);
-    for (const control of [track.checkbox, ...track.variants.map((variant) => variant.input)]) {
-      if (!control) continue;
-      if (issue) control.setAttribute("aria-describedby", track.issue.id);
-      else control.removeAttribute("aria-describedby");
+    const options = [{ mode: "copy", input: track.checkbox, issue: track.issue }, ...track.variants];
+    for (const option of options) {
+      const target = updateModeOptions(track, option);
+      if (target && !firstIssue) firstIssue = { target, stream: track.stream, mode: option.mode };
     }
-    incompatible ||= Boolean(issue);
   }
 
   const missingVideo = inspected && !tracks.some((track) => track.stream.type === "video");
-  const compatibility = missingVideo ? "Aucune piste vidéo à copier." : incompatible ? "Corrigez les incompatibilités indiquées dans les pistes." : "";
-  showText(byId("compatibility-status"), compatibility);
+  const compatibility = missingVideo ? "Aucune piste vidéo à copier." : firstIssue ? compatibilityText(
+    "Premier conflit sur la piste {index} ({codec}) · {mode}.",
+    { index: firstIssue.stream.index, codec: firstIssue.stream.codec, mode: modeLabel(firstIssue.mode) },
+  ) : "";
+  showText(byId("first-conflict"), compatibility);
+  byId("compatibility-warning").hidden = !compatibility;
+  const focusFirst = byId("focus-first-conflict");
+  focusFirst.hidden = !firstIssue;
+  focusFirst.onclick = firstIssue ? () => firstIssue.target.focus() : null;
 
   let nameIssue = "";
   if (inspected) {
@@ -637,15 +683,14 @@ function currentJobPayload() {
     subtitles: [],
   };
   for (const track of tracks) {
-    if (!track.checkbox?.checked) continue;
     if (track.stream.type === "audio") {
       const language = track.languageConfirmed ? track.stream.language : null;
-      if (track.checkbox.checked) payload.audio.push({ index: track.stream.index, mode: "copy", language });
-      for (const variant of track.variants) {
-        if (variant.input.checked) payload.audio.push({ index: track.stream.index, mode: variant.mode, language });
+      for (const mode of selectedAudioModes(track)) {
+        payload.audio.push({ index: track.stream.index, mode, language });
       }
+    } else if (track.stream.type === "subtitle" && track.checkbox.checked) {
+      payload.subtitles.push(track.stream.index);
     }
-    else payload.subtitles.push(track.stream.index);
   }
 
   return payload;
@@ -721,6 +766,7 @@ document.addEventListener("pisteurr:locale", (event) => {
       if (strong) PisteurrI18n.setText(strong, track.description);
     }
     renderSummary();
+    validate();
   }
 });
 byId("refresh").addEventListener("click", () => loadFiles(currentDirectory));

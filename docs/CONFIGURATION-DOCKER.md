@@ -4,7 +4,16 @@
 
 **Décision :** décrire le conteneur dans `compose.yaml` et isoler les valeurs propres à PluckyPuffin dans `.env`. Le script `scripts/deploy-unraid.sh` applique ces mêmes paramètres au Docker CLI, disponible sur le NAS sans installer Compose. Cela rend le port, l’identité Linux, les bibliothèques visibles, les racines de publication autorisées et le dossier de travail modifiables sans éditer une longue commande Docker ni le code.
 
-Les sources restent en lecture seule. Chaque variable `PUBLISH_*` désigne un sous-dossier RW de sa bibliothèque, et `PUBLISH_*_REL` donne le même chemin relatif depuis `SOURCE_*`. Les autres fichiers de la bibliothèque sont inspectables mais pas traitables. Ce choix limite le périmètre d’écriture du conteneur; il faut configurer ces racines avant que Compose démarre. Ne renseignez jamais `/mnt/user/data` ni une bibliothèque entière comme racine de publication.
+Les montages source restent en lecture seule. Chaque variable `PUBLISH_*` désigne un sous-dossier de sa bibliothèque monté en écriture, et `PUBLISH_*_REL` donne le même chemin relatif depuis `SOURCE_*`. Le réglage `PUBLISH_MOVIES_REL=.` permet de publier dans tous les sous-dossiers de `movies`. Les vidéos en dehors du périmètre de publication restent inspectables.
+
+Pour couvrir les sous-dossiers actuels et futurs de `movies`, configurez sur PluckyPuffin les deux lignes suivantes dans `/mnt/user/appdata/pisteurr/.env`, puis redéployez le conteneur.
+
+```dotenv
+PUBLISH_MOVIES=/mnt/user/data/movies
+PUBLISH_MOVIES_REL=.
+```
+
+`PUBLISH_MOVIES` doit alors désigner le même répertoire que `SOURCE_MOVIES`. Docker monte `movies` en écriture côté publication. Pisteurr crée les copies `-ACCRA` à côté des sources dans les sous-dossiers. Les fichiers directement à la racine de `movies` sont exclus. Les autres bibliothèques exigent une racine de publication plus étroite que leur montage source.
 
 ## Valeurs configurables
 
@@ -14,8 +23,8 @@ Les sources restent en lecture seule. Chaque variable `PUBLISH_*` désigne un so
 | `WEB_BIND_IP` | `127.0.0.1` | Interface d’écoute hôte ; loopback par défaut, à conserver derrière le tunnel SSH. |
 | `WEB_PORT` | `8787` | Port hôte du navigateur. |
 | `SOURCE_MOVIES`, `SOURCE_TV`, `SOURCE_ANIMES`, `SOURCE_DOCUMENTAIRES`, `SOURCE_REALITYTV`, `SOURCE_SHORTS`, `SOURCE_STANDUPS`, `SOURCE_THEATRE` | sous-dossiers de `/mnt/user/data` | Racines vidéo distinctes, montées en lecture seule et présentées sous le dossier correspondant dans l’application. |
-| `PUBLISH_*` | vide par défaut | Chemin hôte d’un sous-dossier de publication existant sous son `SOURCE_*` correspondant. Choisir la racine la plus étroite possible. |
-| `PUBLISH_*_REL` | vide par défaut | Chemin relatif exact de `PUBLISH_*` depuis le dossier `SOURCE_*`; nécessaire pour Compose. Le script Docker CLI vérifie qu’il correspond au chemin hôte réel. |
+| `PUBLISH_*` | vide par défaut | Chemin hôte du dossier de publication. Avec `PUBLISH_MOVIES_REL=.`, utiliser le même répertoire que `SOURCE_MOVIES`. |
+| `PUBLISH_*_REL` | vide par défaut | Chemin relatif exact de `PUBLISH_*` depuis `SOURCE_*`. Le script Docker CLI vérifie qu’il correspond au chemin hôte réel. |
 | `TEMP_DIR` | `/mnt/user/appdata/pisteurr/tmp` | Espace temporaire du transcodage et du staging. Peut être placé sur un autre volume; la publication crée alors une copie locale atomique dans le dossier destination. |
 
 Compose refuse de créer automatiquement un dossier source, publication ou travail manquant (`create_host_path: false`) afin qu’une faute de chemin ne crée pas silencieusement un emplacement vide. `.env.example` est volontairement non démarrable tant que les racines de publication n’ont pas été explicitement choisies.
@@ -45,7 +54,7 @@ Pour consulter : `docker logs --follow pisteurr`. L’arrêt manuel utilise `doc
 ## Sécurité et exploitation
 
 - Les sources sont huit bind mounts indépendants en lecture seule. `downloads`, `incomplete`, `nextcloud`, `photos`, `music` et `transcode` ne sont pas inclus par défaut.
-- Chaque `PUBLISH_*` est un bind mount RW explicite sous `/media/publish/<bibliothèque>`. Configurez seulement les sous-dossiers contenant les fichiers à traiter. Les sources restent montées séparément en lecture seule. Aucun accès RW global n’est accordé à `/mnt/user/data`.
+- Chaque `PUBLISH_*` est un bind mount RW explicite sous `/media/publish/<bibliothèque>`. Les sources restent montées séparément en lecture seule. Aucun accès RW global n’est accordé à `/mnt/user/data`.
 - `TEMP_DIR` est monté sous `/work` et doit être accessible à PUID/PGID. Il ne doit pas être une source ni une racine de publication. Les traitements peuvent consommer la taille du fichier produit, puis le copier dans le dossier source si les systèmes de fichiers diffèrent.
 - La publication finale utilise un temporaire caché créé exclusivement dans le dossier destination et une opération atomique sans remplacement; le système de fichiers de destination doit prendre en charge les liens physiques.
 - Le conteneur utilise un utilisateur non privilégié, un rootfs en lecture seule, `no-new-privileges`, aucune capability Linux et un tmpfs `/tmp` de 32 Mio.
