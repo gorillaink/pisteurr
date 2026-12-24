@@ -140,7 +140,9 @@ function renderFiles() {
     const icon = element("span", "▰", "fileicon");
     icon.setAttribute("aria-hidden", "true");
     const label = element("span");
-    label.append(element("span", name, "filename"), element("span", "Dossier", "filepath"));
+    const dirName = element("span", name, "filename");
+    dirName.title = name;
+    label.append(dirName, element("span", "Dossier", "filepath"));
     button.append(icon, label);
     button.addEventListener("click", () => loadFiles(path));
     return button;
@@ -154,7 +156,9 @@ function renderFiles() {
     const icon = element("span", "▤", "fileicon");
     icon.setAttribute("aria-hidden", "true");
     const label = element("span", null, "filelabel");
-    label.append(element("span", basename(path), "filename"));
+    const fileName = element("span", basename(path), "filename");
+    fileName.title = basename(path);
+    label.append(fileName);
     if (isVideoFile(name)) {
       const entry = fileMetadata.get(path);
       const meta = element("span", null, "filemeta");
