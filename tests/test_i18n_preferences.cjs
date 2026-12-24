@@ -49,47 +49,45 @@ function loadWithPreferenceUi(seed = {}) {
 
 const matches = (api, ...codes) => codes.map(code => api.matchLanguage(code));
 
-test('sans préférence ou liste vide, toutes les langues sont retenues', () => {
-  for (const seed of [{}, { 'pisteurr.audio-languages.v1': '[]' }]) {
+const trackKey = 'pisteurr.track-languages.v1';
+const audioKey = 'pisteurr.audio-languages.v1';
+const legacyAudioKey = 'pisteurr.audio-languages';
+const subtitleKey = 'pisteurr.subtitle-languages.v1';
+
+test('liste absente ou vide, aucune langue n’est présélectionnée', () => {
+  for (const seed of [{}, { [trackKey]: '[]' }, { [trackKey]: 'invalide' }]) {
     const { api } = load(seed);
-    assert.deepEqual(matches(api, 'fre', 'rus', 'und', ''), [true, true, true, true]);
+    assert.deepEqual(matches(api, 'fre', 'rus', 'und', ''), [false, false, false, false]);
   }
 });
 
-test('les préférences fra et eng reconnaissent leurs alias seulement', () => {
-  const { api } = load({ 'pisteurr.audio-languages.v1': '["fra","eng"]' });
-  assert.deepEqual(matches(api, 'fre', 'fr', 'fra', 'en', 'eng'), [true, true, true, true, true]);
-  assert.deepEqual(matches(api, 'rus', 'und', ''), [false, false, false]);
-});
-
-test('und est retenu uniquement si la préférence und est présente', () => {
-  const { api } = load({ 'pisteurr.audio-languages.v1': '["und"]' });
-  assert.deepEqual(matches(api, 'fre', 'eng', 'rus', 'und', ''), [false, false, false, true, true]);
-});
-
-test('alias allemand ger et deu correspondent', () => {
-  const { api } = load({ 'pisteurr.audio-languages.v1': '["ger"]' });
-  assert.deepEqual(matches(api, 'deu', 'ger', 'de', 'fra'), [true, true, true, false]);
-});
-
-test('les préférences sont canonisées et dédoublonnées à la sauvegarde', () => {
+test('la liste normalise les alias et déduplique les langues', () => {
   const { api, store } = load();
-  api.saveAudioLanguages(['fr', 'fre', 'fra', 'en']);
-  assert.equal(store.get('pisteurr.audio-languages.v1'), '["fra","eng"]');
+  api.savePreferredLanguages(['fr', 'fre', 'en', 'ger', null, '__proto__', 'constructor']);
+  assert.equal(store.get(trackKey), '["fra","eng","deu"]');
+  assert.deepEqual(matches(api, 'fra', 'fre', 'eng', 'de', 'rus'), [true, true, true, true, false]);
 });
 
-test('la préférence audio historique est migrée', () => {
-  const { api, store } = load({ 'pisteurr.audio-languages': '["fra"]' });
-  assert.equal(store.get('pisteurr.audio-languages.v1'), '["fra"]');
-  assert.deepEqual(matches(api, 'fra', 'eng'), [true, false]);
+test('une langue inconnue correspond à und', () => {
+  const { api } = load({ [trackKey]: '["unknown"]' });
+  assert.deepEqual(matches(api, null, '', 'und', 'unk', 'unknown', 'zxx', 'mis', 'fre'),
+    [true, true, true, true, true, true, true, false]);
 });
 
-test('la valeur v1 est prioritaire sur la préférence audio historique', () => {
-  const { api } = load({
-    'pisteurr.audio-languages.v1': '["fra"]',
-    'pisteurr.audio-languages': '["eng"]',
-  });
-  assert.deepEqual(matches(api, 'fra', 'eng'), [true, false]);
+test('la liste existante la plus prioritaire fait foi, même si elle est vide', () => {
+  const legacy = { [audioKey]: '[]', [legacyAudioKey]: '["eng"]', [subtitleKey]: '["fra"]' };
+  const migrated = load(legacy).api;
+  assert.deepEqual(matches(migrated, 'fra', 'eng'), [false, false]);
+  const shared = load({ ...legacy, [trackKey]: '["deu"]' }).api;
+  assert.deepEqual(matches(shared, 'de', 'fra', 'eng'), [true, false, false]);
+});
+
+test('la reprise essaie les préférences audio historiques avant les sous-titres', () => {
+  const legacy = { [audioKey]: 'invalide', [subtitleKey]: '["fre"]' };
+  const audio = load({ ...legacy, [legacyAudioKey]: '["en"]' }).api;
+  assert.deepEqual(matches(audio, 'eng', 'fra'), [true, false]);
+  const subtitles = load({ ...legacy, [legacyAudioKey]: '{}' }).api;
+  assert.deepEqual(matches(subtitles, 'eng', 'fra'), [false, true]);
 });
 
 test('la locale historique migre et la valeur v1 est prioritaire', () => {
@@ -101,49 +99,14 @@ test('la locale historique migre et la valeur v1 est prioritaire', () => {
   assert.equal(preferred.api.locale, 'en');
 });
 
-test('sans préférence, le panneau reste vide; éditer les préférences ne réécrit pas les choix du fichier courant', () => {
-  const { api, store, inputs, handlers } = loadWithPreferenceUi();
-  assert.deepEqual(inputs.map(input => input.checked), [false, false, false]);
-  assert.deepEqual(matches(api, 'fre', 'eng', 'und'), [true, true, true]);
-
-  const currentFileSelections = [true, false];
-  inputs.find(input => input.value === 'fra').checked = true;
+test('les cases reprennent les préférences et la liste commune persiste après rechargement', () => {
+  const { store, inputs, handlers } = loadWithPreferenceUi({ [subtitleKey]: '["eng"]' });
+  assert.deepEqual(inputs.map(input => input.checked), [true, false, false]);
+  inputs[0].checked = false;
+  inputs[1].checked = true;
   handlers.change();
-
-  assert.equal(store.get('pisteurr.audio-languages.v1'), '["fra"]');
-  assert.deepEqual(currentFileSelections, [true, false]);
-  assert.deepEqual(matches(api, 'fre', 'eng', 'und'), [true, false, false]);
-});
-
-const subtitleKey = 'pisteurr.subtitle-languages.v1';
-const audioKey = 'pisteurr.audio-languages.v1';
-
-test('sans préférence de sous-titres utilisable, aucune piste de sous-titres ne correspond', () => {
-  for (const seed of [{}, ...['[]', '{}', 'malformée'].map(value => ({ [subtitleKey]: value }))]) {
-    const { api } = load(seed);
-    assert.deepEqual(['fre', 'eng', 'und', null].map(code => api.matchSubtitleLanguage(code)), [false, false, false, false]);
-    assert.deepEqual(matches(api, 'fre', 'eng', 'und'), [true, true, true]);
-  }
-});
-
-test('la sélection des sous-titres reconnaît les alias et exige und pour une piste inconnue', () => {
-  const { api } = load({ [subtitleKey]: '["fre","en"]' });
-  assert.deepEqual(['fr', 'fra', 'fre', 'eng', 'deu', null].map(code => api.matchSubtitleLanguage(code)), [true, true, true, true, false, false]);
-
-  api.saveSubtitleLanguages(['und']);
-  assert.deepEqual(['und', undefined, 'unk', 'unknown', 'zxx', 'mis', 'fre'].map(code => api.matchSubtitleLanguage(code)), [true, true, true, true, true, true, false]);
-});
-
-test('les préférences de sous-titres et audio persistent indépendamment', () => {
-  const { api, store } = load();
-  api.saveAudioLanguages(['en']);
-  api.saveSubtitleLanguages(['fr', 'fra', 'ger']);
-  assert.equal(store.get(subtitleKey), '["fra","deu"]');
-  assert.equal(store.get(audioKey), '["eng"]');
-
+  assert.equal(store.get(trackKey), '["fra"]');
+  assert.equal(store.get(subtitleKey), '["eng"]');
   const reloaded = load(Object.fromEntries(store)).api;
-  assert.equal(reloaded.matchSubtitleLanguage('eng'), false);
-  assert.equal(reloaded.matchSubtitleLanguage('fre'), true);
-  assert.equal(reloaded.matchSubtitleLanguage('de'), true);
-  assert.deepEqual(matches(reloaded, 'eng', 'fre'), [true, false]);
+  assert.deepEqual(matches(reloaded, 'fra', 'eng'), [true, false]);
 });

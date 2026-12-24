@@ -1,0 +1,38 @@
+[
+  {
+    "id": "BLI-008",
+    "title": "Évaluer les suggestions de langue sur des pistes variées",
+    "queue": "later",
+    "priority": "P2",
+    "status": "ready",
+    "rank": 9,
+    "areas": [
+      "audio",
+      "whisper",
+      "validation-produit"
+    ],
+    "summary": "En tant que responsable produit, je veux savoir quand la suggestion locale aide à décider et quand écouter l’extrait reste nécessaire.",
+    "dependencies": [
+      "BLI-003"
+    ],
+    "path": "items/later/BLI-008.json"
+  },
+  {
+    "id": "BLI-011",
+    "title": "Identifier la piste vidéo et préparer le nom du fichier",
+    "queue": "later",
+    "priority": "P2",
+    "status": "shaping",
+    "rank": 11,
+    "areas": [
+      "vidéo",
+      "métadonnées",
+      "nommage"
+    ],
+    "summary": "Permettre au gestionnaire de médiathèque d’identifier les caractéristiques d’une piste vidéo pour nommer ses fichiers de manière cohérente.",
+    "dependencies": [
+      "BLI-001"
+    ],
+    "path": "items/later/BLI-011.json"
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "id": "BLI-002",
+  "title": "Configurer et déployer Pisteurr sous Docker",
+  "queue": "next",
+  "priority": "P1",
+  "status": "done",
+  "rank": 2,
+  "areas": [
+    "docker",
+    "exploitation"
+  ],
+  "source": "Périmètre historique du déploiement",
+  "sourceRefs": [
+    "docs/backlog/BLI-002.md",
+    "docs/QA.md",
+    "docs/bli-implementation-progress.md"
+  ],
+  "summary": "Configurer les bibliothèques, la sortie dédiée et l’accès local, puis déployer une version avec contrôle de santé et possibilité de retour arrière.",
+  "inScope": [
+    "Compose pour les hôtes qui le proposent. Procédure Docker CLI depuis Mombasa pour PluckyPuffin.",
+    "Configuration de la sortie dédiée de la version historiquement déployée."
+  ],
+  "outOfScope": [
+    "Racines de publication ACCRA par bibliothèque, traitées par BLI-005."
+  ],
+  "dependencies": [],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Montages et lecture locale",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "la configuration historique"
+        },
+        {
+          "keyword": "When",
+          "text": "le conteneur démarre"
+        },
+        {
+          "keyword": "Then",
+          "text": "les huit bibliothèques sont accessibles en lecture seule et la sortie dédiée est accessible au processus non privilégié."
+        }
+      ]
+    },
+    {
+      "scenario": "Retour arrière",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un conteneur précédent sain"
+        },
+        {
+          "keyword": "When",
+          "text": "le nouveau conteneur échoue au contrôle de santé"
+        },
+        {
+          "keyword": "Then",
+          "text": "l’ancien conteneur est restauré."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Configuration et retour arrière vérifiés en CI. Contrôle de santé et montages vérifiés au déploiement historique."
+  ],
+  "evidence": [
+    "CI 48909992467 pour le retour arrière simulé et CI 48952779892 pour la livraison 4f08aee.",
+    "Contrôle de santé et écriture temporaire dans la sortie dédiée consignés dans docs/QA.md."
+  ],
+  "archivedIn": "2026-12"
+}

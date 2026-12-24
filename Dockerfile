@@ -34,7 +34,7 @@ COPY --from=whisper-build /out/models/ggml-base.bin /opt/whisper/ggml-base.bin
 WORKDIR /app
 RUN mkdir -p /media/source /media/publish /work \
     && chown -R 10001:10001 /media/publish /work
-COPY app.py media.py ./
+COPY app.py media.py metadata_cache.py ./
 COPY web/ ./web/
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     PISTE_BIND=0.0.0.0 PISTE_PORT=8080 \

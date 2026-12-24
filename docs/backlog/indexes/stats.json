@@ -1,0 +1,23 @@
+{
+  "asOf": "2026-12-19",
+  "active": 6,
+  "done": 8,
+  "byQueue": {
+    "next": 3,
+    "later": 2,
+    "icebox": 1
+  },
+  "byPriority": {
+    "P1": 3,
+    "P2": 2,
+    "P3": 1
+  },
+  "byStatus": {
+    "in_progress": 1,
+    "ready": 1,
+    "shaping": 1,
+    "blocked": 2,
+    "parked": 1,
+    "done": 8
+  }
+}

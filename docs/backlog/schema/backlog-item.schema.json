@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pisteurr backlog item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "queue",
+    "priority",
+    "status",
+    "rank",
+    "areas",
+    "source",
+    "sourceRefs",
+    "summary",
+    "inScope",
+    "outOfScope",
+    "dependencies",
+    "acceptanceCriteria",
+    "definitionOfDone",
+    "evidence"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^BLI-[0-9]{3}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "queue": {
+      "enum": [
+        "next",
+        "later",
+        "icebox"
+      ]
+    },
+    "priority": {
+      "enum": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    "status": {
+      "enum": [
+        "in_progress",
+        "ready",
+        "shaping",
+        "blocked",
+        "parked",
+        "done"
+      ]
+    },
+    "rank": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "planning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["release", "domain"],
+      "properties": {
+        "release": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "domain": {
+          "enum": ["nettoyage", "audio", "exploitation", "evolutions"]
+        }
+      }
+    },
+    "inScope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "outOfScope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^BLI-[0-9]{3}$"
+      },
+      "uniqueItems": true
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/acceptanceCriterion"
+      }
+    },
+    "definitionOfDone": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "archivedIn": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "done"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "archivedIn"
+    ],
+    "properties": {
+      "evidence": {
+        "minItems": 1
+      }
+    }
+  },
+  "else": {
+    "not": {
+      "required": [
+        "archivedIn"
+      ]
+    }
+  },
+  "$defs": {
+    "acceptanceCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario",
+        "steps"
+      ],
+      "properties": {
+        "scenario": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/step",
+              "properties": {
+                "keyword": {
+                  "const": "Given"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/step",
+              "properties": {
+                "keyword": {
+                  "const": "When"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/step",
+              "properties": {
+                "keyword": {
+                  "const": "Then"
+                }
+              }
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyword",
+        "text"
+      ],
+      "properties": {
+        "keyword": {
+          "enum": [
+            "Given",
+            "When",
+            "Then",
+            "And",
+            "But"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

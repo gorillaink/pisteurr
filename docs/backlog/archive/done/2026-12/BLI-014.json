@@ -1,0 +1,101 @@
+{
+  "id": "BLI-014",
+  "queue": "later",
+  "rank": 14,
+  "source": "Plan BLI-014 approuvé et clarification du 19 décembre 2026",
+  "sourceRefs": [
+    "docs/backlog/BLI-014.md",
+    "docs/bli-implementation-progress.md"
+  ],
+  "outOfScope": [],
+  "dependencies": [],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Connexion",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un appareil sur le LAN sans Tailscale ou un appareil distant autorisé sur Tailscale"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur ouvre https://pisteurr.gorillaink.be, puis valide les deux facteurs Authelia"
+        },
+        {
+          "keyword": "Then",
+          "text": "le navigateur revient à l’URL demandée sans alerte TLS et affiche les pistes d’une vidéo sélectionnée."
+        }
+      ]
+    },
+    {
+      "scenario": "Accès réservé",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un client hors LAN et hors Tailscale, ou une session Authelia absente, expirée ou insuffisante"
+        },
+        {
+          "keyword": "When",
+          "text": "le client tente d’ouvrir l’interface ou d’interroger l’API"
+        },
+        {
+          "keyword": "Then",
+          "text": "il ne reçoit aucune donnée de la médiathèque."
+        },
+        {
+          "keyword": "And",
+          "text": "le port 8787 refuse toute connexion directe depuis un client réseau."
+        }
+      ]
+    },
+    {
+      "scenario": "Identité de l’image",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une session autorisée"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur accède à Pisteurr via le proxy"
+        },
+        {
+          "keyword": "Then",
+          "text": "l’image observée correspond à la version approuvée qui tourne sur PluckyPuffin."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Vérifier le parcours 2FA jusqu’aux pistes sur le LAN avec Tailscale désactivé et sur un autre réseau avec Tailscale.",
+    "Vérifier les refus hors réseau, sans session valide, sur l’API et sur le port applicatif.",
+    "Consigner les résultats et le commit ou l’identifiant d’image observé."
+  ],
+  "evidence": [
+    "19 décembre 2026 · Proxy déployé. TLS valide, redirection avec conservation de l’URL, API 401 sans session et port 8787 fermé sur les deux liaisons.",
+    "Commit de01f0ab654ad458b6aaff8304f07a47a8707319 · image sha256:7aeef7214fcb6bb5991eeba2dbad763ff012ad60003275b4f65314b8f5d934bb.",
+    "Maquette vérifiée indépendamment dans Chromium à 320 et 1 440 px.",
+    "DNS UniFi vérifié vers 192.168.1.10 et redirection HTTPS vers Authelia confirmée par le nom via l’interface LAN de BionicBeaver. API 401 sans session. DNS public vers l’IPv4 Tailscale.",
+    "L’utilisateur confirme qu’il se connecte à Pisteurr depuis le réseau local après correction du DNS UniFi.",
+    "L’utilisateur confirme qu’il accède à Pisteurr depuis l’extérieur via Tailscale.",
+    "L’utilisateur confirme que les pistes d’une vidéo s’affichent après connexion sur le réseau local sans Tailscale et depuis l’extérieur via Tailscale."
+  ],
+  "title": "Accéder à Pisteurr derrière Authelia",
+  "summary": "Ouvrir Pisteurr en HTTPS depuis le réseau local sans Tailscale, ou à distance via Tailscale, puis se connecter avec Authelia pour accéder à la médiathèque sans tunnel SSH.",
+  "status": "done",
+  "priority": "P2",
+  "planning": {
+    "release": "v11",
+    "domain": "exploitation"
+  },
+  "goal": "Ouvrir Pisteurr à la même adresse au domicile et à distance.",
+  "areas": [
+    "exploitation"
+  ],
+  "inScope": [
+    "Protéger l’interface et l’API par la politique Authelia à deux facteurs.",
+    "Rendre le domaine HTTPS joignable sur le LAN domestique et via Tailscale hors du domicile. Garder le port 8787 sur la boucle locale.",
+    "Servir l’image approuvée déjà déployée sur PluckyPuffin et consigner son identité."
+  ],
+  "archivedIn": "2026-12"
+}

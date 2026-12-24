@@ -1,0 +1,190 @@
+{
+  "id": "BLI-004",
+  "title": "Créer la copie -ACCRA à côté de la vidéo source",
+  "queue": "next",
+  "priority": "P1",
+  "status": "done",
+  "rank": 4,
+  "areas": [
+    "publication",
+    "pistes",
+    "interface"
+  ],
+  "source": "Product brief, étape Créer et retrouver la copie",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "docs/ARCHITECTURE.md",
+    "docs/UX.md",
+    "docs/UI.md",
+    "docs/mockups/index.html"
+  ],
+  "summary": "En tant que gestionnaire de médiathèque, je veux retrouver la copie dans le dossier de la vidéo, y compris dans un sous-dossier, pour l’utiliser sans déplacement manuel.",
+  "inScope": [
+    "Afficher la destination et le nom avant lancement. Préremplir un nom avec un seul suffixe -ACCRA avant l’extension MKV ou MP4 et garder le nom modifiable.",
+    "Publier uniquement dans le dossier correspondant sous une racine autorisée. Protéger la source, les sorties existantes et la publication finale en cas d’échec."
+  ],
+  "outOfScope": [
+    "Configuration Docker des racines et mise en service, suivies dans BLI-005 et BLI-009."
+  ],
+  "dependencies": [
+    "BLI-001",
+    "BLI-003"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Publication dans un sous-dossier",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une source synthétique dans un sous-dossier autorisé"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur choisit un format et crée sa copie"
+        },
+        {
+          "keyword": "Then",
+          "text": "le panneau affiche le bon dossier"
+        },
+        {
+          "keyword": "And",
+          "text": "le fichier final apparaît à côté de la source avec un seul suffixe -ACCRA, même si le nom proposé en contient déjà un."
+        }
+      ]
+    },
+    {
+      "scenario": "Dossier en lecture seule",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une source inspectable hors des racines autorisées"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur consulte le panneau de sortie ou demande un traitement"
+        },
+        {
+          "keyword": "Then",
+          "text": "l’interface explique pourquoi le lancement est indisponible"
+        },
+        {
+          "keyword": "And",
+          "text": "le serveur refuse la publication."
+        }
+      ]
+    },
+    {
+      "scenario": "Alerte et confirmation en cas de fichier existant",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un fichier portant le nom final existe déjà dans le dossier de destination"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur appuie sur le bouton de création de la copie"
+        },
+        {
+          "keyword": "Then",
+          "text": "une pop-up de confirmation s'affiche avec un avertissement indiquant que le fichier existe déjà"
+        },
+        {
+          "keyword": "And",
+          "text": "la pop-up propose d'annuler ou de confirmer le remplacement."
+        }
+      ]
+    },
+    {
+      "scenario": "Écrasement (override) après confirmation",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "la pop-up d'avertissement affichée"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur confirme l'écrasement"
+        },
+        {
+          "keyword": "Then",
+          "text": "le traitement se lance"
+        },
+        {
+          "keyword": "And",
+          "text": "le nouveau fichier remplace le fichier existant sous le même nom"
+        },
+        {
+          "keyword": "But",
+          "text": "la vidéo source reste intacte."
+        }
+      ]
+    },
+    {
+      "scenario": "Annulation de l'écrasement",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "la pop-up d'avertissement affichée"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur annule l'action"
+        },
+        {
+          "keyword": "Then",
+          "text": "la pop-up se ferme"
+        },
+        {
+          "keyword": "And",
+          "text": "le fichier existant reste intact"
+        },
+        {
+          "keyword": "And",
+          "text": "l’utilisateur conserve ses choix pour modifier le nom avant de relancer."
+        }
+      ]
+    },
+    {
+      "scenario": "Échec en cours d’écriture",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un espace de travail temporaire isolé et une destination autorisée"
+        },
+        {
+          "keyword": "When",
+          "text": "le traitement échoue, l’écriture est interrompue de façon contrôlée ou l’espace manque"
+        },
+        {
+          "keyword": "Then",
+          "text": "aucun résultat partiel n’est publié sous le nom final"
+        },
+        {
+          "keyword": "And",
+          "text": "les temporaires contrôlables sont nettoyés"
+        },
+        {
+          "keyword": "But",
+          "text": "le fichier existant (en cas d'override) et la source restent intacts."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Preuves API et navigateur sur médias synthétiques, avec sous-dossier autorisé, dossier hors périmètre, collision et erreur d’écriture.",
+    "Empreintes inchangées de la source et des flux vidéo. Recette sur systèmes de fichiers distincts et protections de chemins, puis revue QA distincte consignée dans docs/bli-implementation-progress.md."
+  ],
+  "notes": [
+    "Implémentation vérifiée en recette locale isolée, avec des médias synthétiques."
+  ],
+  "evidence": [
+    "docs/QA.md, section Recette BLI-004. Navigateur réel à 1 440 et 375 px et revue QA distincte.",
+    "tests/smoke.py et tests/test_publication.py. Cibles protégées, empreintes conservées, écriture interrompue et publication ext4 avec travail tmpfs.",
+    "docs/bli-implementation-progress.md, section BLI-004. Routage des mandats et traces de recette."
+  ],
+  "planning": {
+    "release": "v11",
+    "domain": "nettoyage"
+  },
+  "archivedIn": "2026-12"
+}

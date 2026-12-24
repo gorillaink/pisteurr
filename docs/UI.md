@@ -14,11 +14,11 @@ Entrée : UX.md, BLI-001 et ARCHITECTURE.md. Direction « studio de médiathèqu
 
 [Ouvrir la maquette autonome](mockups/index.html). Toutes les données et le traitement y sont simulés ; aucun média n’est lu ou créé. Les exemples permettent de tester sélection, changement de format, incompatibilité, collision, progression, succès et échec. La maquette est une référence de structure et de style ; les règles effectives et les choix disponibles viennent du serveur.
 
-## Collision de nom
+## BLI-004 — Dialogue de remplacement
 
-Dans le panneau de sortie, réutiliser le bloc de statut et son titre explicite « Collision de nom ». Le message reste lisible sans dépendre de la couleur ; « Modifier le nom » utilise le bouton secondaire bordé, pleine largeur et cible d’au moins 44 px, après le message. Son focus visible et celui du champ utilisent le contour clair existant. En mobile, conserver cet ordre dans la colonne unique et éviter tout débordement horizontal. Une erreur générique conserve son statut sans bouton de renommage.
+Utiliser un dialogue natif centré, sur une surface pétrole avec fond d’écran assombri. Le titre et le texte précisent le remplacement. Le nom et le dossier restent lisibles sur plusieurs lignes dans la police des chemins. Les actions suivent la lecture, avec « Annuler » bordé et focalisé à l’ouverture, puis « Remplacer le fichier » dans la couleur d’avertissement du thème. Les boutons conservent une cible de 44 px et le contour de focus existant. En mobile, empiler les actions et garder une marge autour du dialogue.
 
-Dans la [maquette active](mockups/index.html), saisir `existant.mkv` puis lancer pour rejouer la collision simulée ; « Simuler une erreur d’écriture » permet de vérifier l’état générique. Les pistes et modes choisis restent inchangés pendant la reprise.
+Dans la [maquette active](mockups/index.html), « Simuler une collision » prépare un fichier existant fictif. « Créer la copie » ouvre alors le dialogue. Rejouer l’annulation, la confirmation et l’échec en activant « Simuler une erreur d’écriture » avant de confirmer. Le statut de sortie sert à expliquer l’échec. La maquette étiquette ces états comme simulés.
 
 ## Destination ACCRA
 
@@ -36,8 +36,24 @@ Vérification Chrome aux largeurs 1440 et 375 px : navigation au clavier jusqu�
 
 La marque de l’interface devient **PISTEURR**. L’en-tête ajoute le sélecteur de locale fr/en/de/es et un accès Préférences. Le réglage de langue d’interface est distinct des cases de langues audio préférées. La maquette active reprend le thème studio de médiathèque existant.
 
+À l’installation, aucune case de langue préférée n’est cochée : cela signifie « sans filtre », et toutes les pistes audio de la source sont cochées. Avec une ou plusieurs préférences, seules les langues correspondantes sont cochées au prochain fichier. Le texte d’aide rend cette différence explicite; les réglages du fichier ouvert restent inchangés. La maquette rend ces états rejouables. Les libellés de préférence, y compris « Langue inconnue », gardent une cible de 44 px et l’aide suit la locale de la maquette.
+
 Une carte audio sépare visuellement l’original copié de chaque version encodée. « Conserver l’original » est une case; les encodeurs possibles sont des cases « Ajouter une version AAC / AC-3 / Opus », avec limites indiquées par option plutôt que de bloquer à tort les autres variantes. La ligne garde la langue/titre communs. La maquette affiche E-AC-3 → original conservé + AC-3 et AAC ajoutés.
 
 Pour les langues inconnues, la maquette montre un lecteur d’extrait, bouton de détection et résultat fictif étiqueté « simulation » à confirmer. Le résultat inclut le score du modèle non calibré et l’avertissement de fiabilité sur accents/dialogues multilingues. Les cas de silence/ambiguïté gardent le choix d’origine et sont rejouables. Les textes de maquette changent de langue via un sélecteur, focus visible, contrastes et responsive 375 px sont prévus.
 
 Le lecteur ne s’affiche qu’après activation de « Préparer l’extrait de 20 secondes ». L’état de préparation et les erreurs sont annoncés dans la carte; après chargement, le lecteur natif montre la durée et attend l’action lecture. La maquette simule la préparation et précise qu’aucun son réel n’y est chargé.
+
+## BLI-012 — Passe UI
+
+Réutiliser le panneau existant avec deux groupes verticaux, chacun défini par un `fieldset` et une légende. Utiliser les cases natives avec l’accent existant, un contour de focus visible et des libellés de 44 px de haut. Séparer les groupes par un espace et un filet discret. Conserver la grille de quatre colonnes sur bureau et de deux sur mobile avec retour à la ligne du texte d’aide. Localiser les légendes et l’aide dans les langues d’interface existantes. La [maquette active](mockups/index.html) permet de retrouver une préférence après rechargement et de simuler le fichier suivant après modification des cases du fichier ouvert.
+
+## BLI-013 — Passe UI
+
+Réutiliser le panneau existant avec un seul groupe de cases à cocher et une légende explicite. L’aide suit le groupe dans l’ordre de lecture. Conserver les labels natifs, le focus visible et la grille responsive. Le groupe et l’aide suivent la langue de l’interface.
+
+## Conflits de format — Passe UI
+
+Utiliser le texte d’avertissement cuivre sous l’option concernée et le texte secondaire pour une option indisponible décochée. Les libellés et les cases restent visibles. Associer chaque note à sa case avec `aria-describedby` et conserver le contour de focus. Dans le panneau de sortie, placer le premier conflit et son accès au-dessus du bouton principal. Les messages se replient sous les options en colonne sur mobile.
+
+Dans la [maquette active](mockups/index.html), ouvrir « Exemple TrueHD + PGS.mkv » et changer le format en MP4. Rejouer le retour à MKV, la suppression d’une sélection incompatible au clavier et la création simulée avec AAC seul.

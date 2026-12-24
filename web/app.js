@@ -17,6 +17,9 @@ const jobProgress = /** @type {HTMLProgressElement | null} */ (byId("job-progres
 const jobPercent = byId("job-percent");
 const replacementDialog = /** @type {HTMLDialogElement | null} */ (byId("replacement-dialog"));
 const outputSuffix = "-ACCRA";
+// The backend accepts at most this many paths per metadata batch (app.MAX_METADATA_PATHS).
+const metadataBatchLimit = 200;
+const videoExtensions = new Set(["mkv", "mp4", "mov"]);
 
 const modeNames = { copy: "Copie", aac: "AAC", ac3: "AC-3", opus: "Opus" };
 const trackGroups = [
@@ -37,6 +40,9 @@ let files = [];
 let directories = [];
 let currentDirectory = "";
 let browseRequest = null;
+let fileMetadata = new Map();
+let metadataRequest = null;
+let metadataPending = false;
 let chosenPath = null;
 let probeRequest = null;
 let inspected = null;
@@ -74,6 +80,28 @@ function basename(path) {
   return path.split("/").at(-1);
 }
 
+function isVideoFile(name) {
+  return videoExtensions.has(name.split(".").pop().toLocaleLowerCase());
+}
+
+function fileEntryPath(name) {
+  return currentDirectory ? currentDirectory + "/" + name : name;
+}
+
+function metadataLine(entry) {
+  if (!entry) return "";
+  const sizeGB = entry.size
+    ? (entry.size / (1024 ** 3)).toFixed(2) + " GB"
+    : null;
+  const parts = [
+    entry.resolution,
+    entry.codec ? String(entry.codec).toUpperCase() : null,
+    entry.dynamic_range,
+    sizeGB,
+  ];
+  return parts.filter(Boolean).join(" · ");
+}
+
 function languageName(value) {
   if (!value || /^(und|unk|unknown|zxx|mis)$/i.test(value)) return "Langue inconnue";
   try {
@@ -105,7 +133,7 @@ function renderFiles() {
   const visibleDirectories = directories.filter((name) => name.toLocaleLowerCase(PisteurrI18n.locale).includes(term));
   const visibleFiles = files.filter((name) => name.toLocaleLowerCase(PisteurrI18n.locale).includes(term));
   const buttons = visibleDirectories.map((name) => {
-    const path = currentDirectory ? currentDirectory + "/" + name : name;
+    const path = fileEntryPath(name);
     const button = element("button", null, "file folder");
     button.type = "button";
     button.setAttribute("aria-label", "Ouvrir le dossier " + name);
@@ -118,15 +146,38 @@ function renderFiles() {
     return button;
   });
   buttons.push(...visibleFiles.map((name) => {
-    const path = currentDirectory ? currentDirectory + "/" + name : name;
+    const path = fileEntryPath(name);
     const button = element("button", null, "file");
     button.type = "button";
+    button.dataset.path = path;
     if (path === chosenPath) button.setAttribute("aria-current", "true");
     const icon = element("span", "▤", "fileicon");
     icon.setAttribute("aria-hidden", "true");
-    const label = element("span");
+    const label = element("span", null, "filelabel");
     label.append(element("span", basename(path), "filename"));
-    if (path.includes("/")) label.append(element("span", path, "filepath"));
+    if (isVideoFile(name)) {
+      const entry = fileMetadata.get(path);
+      const meta = element("span", null, "filemeta");
+      if (entry) {
+        const text = metadataLine(entry);
+        meta.classList.add("resolved");
+        if (text) {
+          meta.textContent = text;
+          meta.title = text;
+        } else {
+          meta.hidden = true;
+        }
+      } else if (metadataPending) {
+        const shimmer = element("span", null, "shimmer");
+        shimmer.setAttribute("aria-hidden", "true");
+        meta.append(shimmer);
+      } else {
+        meta.hidden = true;
+      }
+      label.append(meta);
+    } else if (path.includes("/")) {
+      label.append(element("span", path, "filepath"));
+    }
     button.append(icon, label);
     button.addEventListener("click", () => selectFile(path));
     return button;
@@ -169,10 +220,76 @@ function renderBreadcrumbs() {
   nav.replaceChildren(...items);
 }
 
+function loadFileMetadata() {
+  metadataRequest?.abort();
+  const controller = new AbortController();
+  metadataRequest = controller;
+  const paths = files.filter(isVideoFile).map(fileEntryPath);
+  if (!paths.length) {
+    metadataPending = false;
+    return;
+  }
+  metadataPending = true;
+  fetchFileMetadata(controller, paths);
+}
+
+async function fetchFileMetadata(controller, paths) {
+  const batches = [];
+  for (let index = 0; index < paths.length; index += metadataBatchLimit) {
+    batches.push(paths.slice(index, index + metadataBatchLimit));
+  }
+  const settled = await Promise.allSettled(batches.map((batch) => request("/api/files/metadata", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ paths: batch }),
+    signal: controller.signal,
+  })));
+  if (metadataRequest !== controller) return;
+  metadataPending = false;
+  metadataRequest = null;
+  for (const outcome of settled) {
+    if (outcome.status !== "fulfilled") continue;
+    for (const entry of outcome.value?.metadata || []) {
+      if (entry && typeof entry.path === "string") fileMetadata.set(entry.path, entry);
+    }
+  }
+  applyFileMetadata();
+}
+
+function applyFileMetadata() {
+  for (const button of filesList.querySelectorAll(".file[data-path]")) {
+    const meta = button.querySelector(".filemeta");
+    if (!meta || meta.classList.contains("resolved") || meta.hidden) continue;
+    const entry = fileMetadata.get(button.dataset.path);
+    if (!entry) {
+      // The batch finished without this entry: stop the shimmer instead of
+      // implying that the server is still working.
+      if (!metadataPending) {
+        meta.replaceChildren();
+        meta.hidden = true;
+      }
+      continue;
+    }
+    const text = metadataLine(entry);
+    meta.replaceChildren();
+    meta.classList.add("resolved");
+    if (text) {
+      meta.textContent = text;
+      meta.title = text;
+    } else {
+      meta.hidden = true;
+    }
+  }
+}
+
 async function loadFiles(path = currentDirectory) {
   const changed = path !== currentDirectory;
   if (changed) search.value = "";
   browseRequest?.abort();
+  metadataRequest?.abort();
+  metadataRequest = null;
+  metadataPending = false;
+  fileMetadata = new Map();
   const controller = new AbortController();
   browseRequest = controller;
   currentDirectory = path;
@@ -195,6 +312,7 @@ async function loadFiles(path = currentDirectory) {
     files = result.files;
     search.disabled = false;
     if (result.path !== path) renderBreadcrumbs();
+    loadFileMetadata();
     renderFiles();
   } catch (error) {
     if (browseRequest !== controller || controller.signal.aborted) return;

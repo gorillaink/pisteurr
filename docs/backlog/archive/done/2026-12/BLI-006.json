@@ -1,0 +1,97 @@
+{
+  "id": "BLI-006",
+  "title": "Vérifier la lecture des extraits audio dans le navigateur",
+  "queue": "next",
+  "priority": "P1",
+  "status": "done",
+  "rank": 6,
+  "areas": [
+    "audio",
+    "interface",
+    "recette"
+  ],
+  "source": "Product brief et correctif local c220257",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "docs/UX.md",
+    "docs/QA.md",
+    "web/app.js"
+  ],
+  "summary": "En tant qu’utilisateur, je veux écouter un extrait d’une piste sans langue déclarée pour décider de la garder ou demander une suggestion.",
+  "inScope": [
+    "Qualifier le correctif local sur la version candidate, avec un navigateur sur poste et une vue mobile. Couvrir les erreurs et le changement de fichier."
+  ],
+  "outOfScope": [
+    "Mesure de la précision de la détection, traitée dans BLI-008."
+  ],
+  "dependencies": [
+    "BLI-003"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Extrait lisible",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une piste synthétique sans langue déclarée et comportant de la parole"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur prépare puis lance l’extrait dans le navigateur"
+        },
+        {
+          "keyword": "Then",
+          "text": "il entend l’audio, la durée de l’extrait est de 20 secondes au maximum et ses choix de pistes restent inchangés."
+        }
+      ]
+    },
+    {
+      "scenario": "Extrait indisponible",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un extrait vide ou impossible à décoder"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur demande sa lecture"
+        },
+        {
+          "keyword": "Then",
+          "text": "l’interface explique l’échec, permet de réessayer et préserve le réglage de la piste."
+        }
+      ]
+    },
+    {
+      "scenario": "Changement de fichier",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un extrait prêt ou en cours de lecture"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur sélectionne une autre vidéo"
+        },
+        {
+          "keyword": "Then",
+          "text": "l’extrait précédent disparaît des commandes de la nouvelle source et sa lecture cesse."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Preuve de lecture réelle sur la version candidate et comportement de récupération documenté. Revue QA distincte consignée dans docs/bli-implementation-progress.md."
+  ],
+  "evidence": [
+    "Le commit local c220257 porte le correctif. La documentation du déploiement cite 4f08aee."
+  ],
+  "notes": [
+    "La fiche peut être validée en parallèle du chantier ACCRA sur une instance isolée."
+  ],
+  "planning": {
+    "release": "v11",
+    "domain": "audio"
+  },
+  "archivedIn": "2026-12"
+}

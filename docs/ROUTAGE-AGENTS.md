@@ -1,12 +1,15 @@
 # Routage des modèles
 
-Luna tient le plan et affecte la génération à OracularOriole lorsque la tâche correspond à un rôle testé. Les tâches locales partent via un tunnel SSH vers le banc avec ses garde-fous mémoire. Le banc charge un modèle à la fois. Le plafond de trois sous-agents Codex concerne les tâches déléguées dans la session, tandis que le verrou du banc sérialise les appels locaux.
+Pour un lot du pilote du modèle en V, entrer par le [harness sur Mombassa](/home/alex/projects/piste-claire-harness/README.md). Luna enregistre le contrat, la base Git, le profil et le rouge attendu avant d’affecter le code. Oriole et Beaver Strata peuvent travailler en parallèle sur des tâches indépendantes. Gemma Tester et Gemma UX/BA examinent la même révision dans des sessions distinctes après les checks. Luna approuve le commit destiné au merge et l’humain approuve l’artefact destiné à la production.
+
+Luna tient le plan. **Toute génération ou modification de code passe obligatoirement par Qwen4‑35B A3B Q4_K_M sous HIP sur OracularOriole**. Le lanceur interroge le moteur déjà actif s’il confirme le modèle et son profil HIP, ou utilise le banc d’OracularOriole pour charger Qwen4. Il transmet les mandats métier et UX à Ollama sur le MacBook Pro via SSH. Les API restent sur la boucle locale de leurs hôtes.
 
 | Travail | Modèle | Preuve ou validation attendue |
 | --- | --- | --- |
-| Analyse métier, critères et cas limites | Gemma 4 31B Q4_K_M sur OracularOriole | Sol rend les critères exécutables lors de la validation. Astra tranche les contradictions qui changent le contrat. |
-| Proposition UX écrite et récupération | Gemma 4 31B BF16 sur OracularOriole, pour un essai court | Terra valide le parcours et les états sur la maquette. La marge mémoire du BF16 impose de conserver les garde-fous. |
-| Correctif sur plusieurs fichiers et sélection des tests CI | Qwen4‑35B sous HIP sur OracularOriole | Sol vérifie le changement et les tests. Un QA distinct réalise la recette. |
+| **Tout code :** correctif, fonctionnalité, refactorisation, script, test ou configuration exécutable | **Qwen4‑35B A3B Q4_K_M sous HIP sur OracularOriole** | Mandat transmis au rôle `developpement`; vérifier le modèle servi et le statut `measured`; revue et tests par un agent distinct. |
+| Analyse métier, critères et cas limites (`ba`) | Gemma 4 31B Q4_K_L sur le MacBook Pro, GPT Sol en repli | Sol rend les critères exécutables. Astra tranche les contradictions qui changent le contrat. |
+| Proposition UX écrite et récupération (`ux`) | Gemma 4 31B Q4_K_L sur le MacBook Pro, GPT Terra en repli | Terra vérifie le parcours et les états sur la maquette. |
+| Sélection ou proposition des tests CI | Qwen4‑35B sous HIP sur OracularOriole via le rôle `ci` | Sol vérifie les tests et leur couverture. |
 | Évolution API et schéma SQL | GPT‑OSS‑120B sous Vulkan sur OracularOriole | Sol vérifie le contrat. Astra arbitre les migrations et transactions délicates. Ce profil s’applique si un futur BLI introduit du SQL. |
 | Coordination courante | GPT Luna | Suit le lot, les dépendances, les preuves et les reprises. Escalade les arbitrages. |
 | Architecture, arbitrages et feu vert final | GPT Astra | Relit le diff et les preuves dans une session indépendante de l’implémentation. Coordonne directement lorsque les arbitrages dominent. |
@@ -15,19 +18,21 @@ Luna tient le plan et affecte la génération à OracularOriole lorsque la tâch
 
 ## Utilisation par le coordinateur
 
-Préparer un fichier Markdown avec le BLI, l’extrait strictement nécessaire, les contraintes et la preuve attendue. Pour du code, demander un diff ou du code à relire. Le modèle reçoit ce document, et ses sorties restent des propositions jusqu’à lecture et test par l’équipe.
+Pour chaque tâche de code, préparer un fichier Markdown avec l’objectif, l’extrait strictement nécessaire, les contraintes et la preuve attendue, puis invoquer le rôle `developpement`. Demander un diff ou du code à relire. Vérifier le modèle et le statut de la génération. Les sorties restent des propositions jusqu’à lecture et test par l’équipe.
 
 ```bash
 /home/alex/oracular-inference/agentic/project-generation.sh ba /chemin/vers/mandat.md
 ```
 
-Rôles du lanceur disponibles : `ba`, `ux`, `developpement`, `ci` et `api-sql`. Le lanceur confirme le modèle servi et indique le chemin du fichier `answer.md` et des journaux. En cas d’arrêt du garde-fou, de délai ou de réponse tronquée, consigner le motif et décider explicitement de la suite. Les profils GPT restent disponibles pour leurs rôles et pour un relais décidé par le coordinateur. Le lanceur n’appelle aucun service GPT hébergé.
+Le lanceur accepte `ba`, `ux`, `developpement`, `ci` et `api-sql`. Vérifier le statut `measured`, le modèle dans `models.json`, la machine dans `machine.txt` et la réponse dans `answer.md`. Pour Gemma, les traces indiquent aussi la pression mémoire avant la requête et pendant que le modèle réside en mémoire. En cas d’indisponibilité, de délai dépassé ou de réponse tronquée, signaler le motif avant de décider de la suite.
 
-Le premier BLI a été réalisé avec des agents GPT hébergés. Le routage documenté ici s’applique aux travaux suivants.
+Si le Mac ou Gemma ne peut pas fournir un livrable exploitable, enregistrer l’incident. GPT Sol reprend le métier et GPT Terra reprend l’UX. Dans le pilote, enregistrer la dérogation humaine dans le run avant de solliciter le rôle de repli. Relire le résultat et consigner la preuve dans le suivi du BLI.
+
+Le premier BLI a été réalisé avec des agents GPT hébergés avant l’adoption de cette règle. Le routage Qwen4 obligatoire s’applique à tous les travaux de code suivants.
 
 Références de décision sur Mombasa : `/home/alex/oracular-inference/agentic/RAPPORT-QUALIFICATION.md`, `RAPPORT-GEMMA4-BF16.md` et `RAPPORT-ORCHESTRATION.md` dans le même dossier.
 
-## Vérification sur PISTEURR
+## Historique des essais sur OracularOriole
 
 Le banc a exécuté trois mandats du projet avec les alias attendus.
 

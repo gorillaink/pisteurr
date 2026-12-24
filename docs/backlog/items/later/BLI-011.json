@@ -1,0 +1,89 @@
+{
+  "id": "BLI-011",
+  "title": "Identifier la piste vidéo et préparer le nom du fichier",
+  "queue": "later",
+  "priority": "P2",
+  "status": "shaping",
+  "rank": 11,
+  "areas": [
+    "vidéo",
+    "métadonnées",
+    "nommage"
+  ],
+  "source": "Demande produit du 12 décembre 2026 sur les métadonnées et le nommage vidéo",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "docs/backlog/BLI-001.md",
+    "docs/QA.md"
+  ],
+  "summary": "Permettre au gestionnaire de médiathèque d’identifier les caractéristiques d’une piste vidéo pour nommer ses fichiers de manière cohérente.",
+  "inScope": [
+    "Rendre disponibles la résolution, notamment 1080p et 4K, et la plage dynamique, notamment SDR, HDR et Dolby Vision.",
+    "Rendre disponibles le codec et son profil, la profondeur de couleur, le débit de la piste vidéo et sa cadence.",
+    "Permettre de préparer et de réutiliser un nom enrichi selon une convention de nommage cohérente.",
+    "Distinguer les caractéristiques établies, les données inconnues et les informations de provenance reprises du nom du fichier."
+  ],
+  "outOfScope": [
+    "Renommage sur disque."
+  ],
+  "dependencies": [
+    "BLI-001"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Métadonnées vidéo",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une piste dont les caractéristiques sont renseignées"
+        },
+        {
+          "keyword": "When",
+          "text": "la piste est analysée"
+        },
+        {
+          "keyword": "Then",
+          "text": "la résolution, la plage dynamique, le codec, son profil, la profondeur de couleur, le débit et la cadence sont disponibles."
+        }
+      ]
+    },
+    {
+      "scenario": "Fiabilité",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "des caractéristiques manquantes ou ambiguës"
+        },
+        {
+          "keyword": "When",
+          "text": "les informations de nommage sont préparées"
+        },
+        {
+          "keyword": "Then",
+          "text": "les valeurs confirmées sont distinguées des valeurs inconnues et des informations reprises du nom d’origine."
+        }
+      ]
+    },
+    {
+      "scenario": "Nommage",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une piste dont les caractéristiques sont établies"
+        },
+        {
+          "keyword": "When",
+          "text": "les informations sont utilisées pour préparer un nom"
+        },
+        {
+          "keyword": "Then",
+          "text": "un nom réutilisable reprend les caractéristiques pertinentes selon la convention de nommage retenue."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Valider les exigences avec des médias synthétiques et consigner les preuves de validation."
+  ],
+  "evidence": []
+}

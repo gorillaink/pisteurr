@@ -127,7 +127,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
   display: flex;
   gap: 10px;
   align-items: start;
-  padding: 12px;
+  padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
@@ -141,6 +141,51 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .fileicon { color: var(--accent); font-size: 17px; }
 .filename { display: block; font-weight: 650; overflow-wrap: anywhere; }
 .filepath { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; }
+
+.filelabel { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.filelabel .filename {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+.filelabel .filemeta {
+  display: block;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file[aria-current="true"] .filelabel .filename { color: #ffffff; font-weight: 600; }
+.file[aria-current="true"] .filelabel .filemeta { color: #cbd5e1; }
+
+.filemeta .shimmer {
+  display: block;
+  width: 60%;
+  height: 8px;
+  margin: 4px 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+  animation: filemeta-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes filemeta-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filemeta .shimmer { animation: none; }
+}
 .libraryfoot { border-top: 1px solid var(--line); padding: 16px 20px; color: var(--muted); font-size: 12px; }
 .source { padding: 22px; }
 .source h2 { font-size: 23px; letter-spacing: -.03em; margin: 5px 0; overflow-wrap: anywhere; }

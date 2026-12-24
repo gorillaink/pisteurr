@@ -1,0 +1,19 @@
+[
+  {
+    "id": "BLI-010",
+    "title": "Évaluer l’intérêt du traitement par lot",
+    "queue": "icebox",
+    "priority": "P3",
+    "status": "parked",
+    "rank": 10,
+    "areas": [
+      "découverte",
+      "productivité"
+    ],
+    "summary": "Déterminer si la répétition du parcours sur plusieurs vidéos justifie d’étudier une fonctionnalité de traitement par lot.",
+    "dependencies": [
+      "BLI-007"
+    ],
+    "path": "items/icebox/BLI-010.json"
+  }
+]

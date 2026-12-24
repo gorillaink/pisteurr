@@ -1,0 +1,147 @@
+{
+  "id": "BLI-012",
+  "queue": "later",
+  "rank": 12,
+  "source": "Demande produit dérivée du BLI-003 sur les préférences de langues audio, 12 décembre 2026",
+  "sourceRefs": [
+    "docs/backlog/BLI-003.md",
+    "docs/backlog/BLI-001.md",
+    "docs/PRODUCT-BRIEF.md",
+    "docs/UX.md",
+    "docs/backlog/BLI-012.md"
+  ],
+  "outOfScope": [
+    "OCR, traduction, téléchargement ou extraction de sous-titres incrustés dans l’image.",
+    "Détection automatique de la langue des sous-titres.",
+    "Règles particulières fondées sur les indicateurs forced, SDH ou default.",
+    "Synchronisation des préférences entre navigateurs ou comptes."
+  ],
+  "dependencies": [
+    "BLI-001",
+    "BLI-003"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Préférences de sous-titres absentes ou vides",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "aucune préférence de sous-titres n’est enregistrée ou la liste est vide"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur inspecte une vidéo"
+        },
+        {
+          "keyword": "Then",
+          "text": "aucun sous-titre n’est présélectionné; la sélection audio conserve son comportement actuel."
+        }
+      ]
+    },
+    {
+      "scenario": "Langues de sous-titres préférées",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une ou plusieurs langues de sous-titres sont préférées"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur inspecte le fichier suivant"
+        },
+        {
+          "keyword": "Then",
+          "text": "seules les pistes dont la langue correspond sont cochées; les codes ISO équivalents, dont fr, fra et fre, correspondent; une piste inconnue ne correspond qu’à und."
+        }
+      ]
+    },
+    {
+      "scenario": "Préférences indépendantes et persistantes",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "des préférences audio et de sous-titres sont enregistrées dans le navigateur"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur modifie les préférences de sous-titres puis recharge l’application"
+        },
+        {
+          "keyword": "Then",
+          "text": "les deux listes persistent séparément et la modification des sous-titres ne change pas les préférences audio."
+        }
+      ]
+    },
+    {
+      "scenario": "Sélections du fichier courant",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une vidéo est ouverte et ses pistes de sous-titres ont été sélectionnées manuellement"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur modifie ses préférences de sous-titres"
+        },
+        {
+          "keyword": "Then",
+          "text": "les cases de la vidéo ouverte restent inchangées jusqu’à l’inspection d’un autre fichier."
+        }
+      ]
+    },
+    {
+      "scenario": "Aucune langue correspondante",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une préférence enregistrée ne correspond à aucune piste de sous-titres du fichier suivant"
+        },
+        {
+          "keyword": "When",
+          "text": "le fichier est inspecté"
+        },
+        {
+          "keyword": "Then",
+          "text": "aucune piste de sous-titres n’est cochée automatiquement."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Vérifier les scénarios sans préférence, avec une ou plusieurs langues, avec und, sans correspondance, après rechargement et après modification pendant une source ouverte.",
+    "Vérifier la normalisation des alias ISO 639 et l’indépendance des préférences audio.",
+    "Consigner les preuves automatisées et navigateur dans docs/QA.md et docs/bli-implementation-progress.md."
+  ],
+  "evidence": [
+    "Tests Node 12/12 dans tests/test_i18n_preferences.cjs.",
+    "Parcours de maquette à 1440 et 375 px et recette Chromium indépendante sur quatre MKV synthétiques documentés dans docs/QA.md.",
+    "Routage, revue et preuves de validation dans docs/bli-implementation-progress.md."
+  ],
+  "title": "Appliquer les préférences de langues aux sous-titres",
+  "summary": "En tant que gestionnaire de médiathèque, je veux retrouver mes langues de sous-titres préférées sélectionnées sur les fichiers suivants, afin de ne pas refaire ce choix pour chaque vidéo.",
+  "status": "done",
+  "priority": "P2",
+  "planning": {
+    "release": "v11",
+    "domain": "audio"
+  },
+  "goal": "Mémoriser séparément les langues de sous-titres à présélectionner lors de l’inspection suivante, sans modifier la règle audio ni les choix du fichier ouvert.",
+  "areas": [
+    "sous-titres",
+    "langues",
+    "préférences"
+  ],
+  "inScope": [
+    "Enregistrer dans le navigateur une liste de langues de sous-titres préférées, distincte de la liste des langues audio.",
+    "Sans préférence enregistrée ou avec une liste vide, conserver le comportement actuel : aucun sous-titre n’est présélectionné.",
+    "Avec une ou plusieurs préférences, présélectionner au prochain fichier les seules pistes de sous-titres correspondantes; normaliser les alias ISO 639 et ne retenir une langue inconnue que si und est explicitement préféré.",
+    "Appliquer les préférences uniquement lors de l’inspection suivante; garder les choix manuels du fichier courant et les préférences audio indépendants."
+  ],
+  "openQuestions": [],
+  "notes": [
+    "Hypothèse initiale fondée sur BLI-001 : sans préférence de sous-titres, aucun sous-titre ne doit être sélectionné automatiquement. Une liste vide restaure ce comportement.",
+    "Le filtre de sous-titres est une préférence séparée du filtre audio; les sous-titres retenus restent soumis au comportement de copie existant.",
+    "Les indicateurs forced, SDH et default ne modifient pas la règle de présélection par langue. Ce comportement est couvert par la recette synthétique."
+  ],
+  "archivedIn": "2026-12"
+}

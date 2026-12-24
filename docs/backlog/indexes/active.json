@@ -1,0 +1,109 @@
+[
+  {
+    "id": "BLI-005",
+    "title": "Limiter les droits Docker aux dossiers publiables",
+    "queue": "next",
+    "priority": "P1",
+    "status": "in_progress",
+    "rank": 5,
+    "areas": [
+      "docker",
+      "droits",
+      "exploitation"
+    ],
+    "summary": "En tant qu’exploitant, je veux choisir explicitement où Pisteurr peut créer ses copies pour limiter les droits d’écriture sur la médiathèque.",
+    "dependencies": [
+      "BLI-002"
+    ],
+    "path": "items/next/BLI-005.json"
+  },
+  {
+    "id": "BLI-007",
+    "title": "Vérifier trois parcours jusqu’à la lecture de la copie",
+    "queue": "next",
+    "priority": "P1",
+    "status": "blocked",
+    "rank": 7,
+    "areas": [
+      "validation-produit",
+      "compatibilité"
+    ],
+    "summary": "En tant que responsable produit, je veux connaître le nombre de copies lisibles et le temps nécessaire pour les retrouver, afin de juger si le parcours unitaire convient.",
+    "dependencies": [
+      "BLI-004",
+      "BLI-005",
+      "BLI-006"
+    ],
+    "path": "items/next/BLI-007.json"
+  },
+  {
+    "id": "BLI-009",
+    "title": "Mettre en service la version ACCRA sur PluckyPuffin",
+    "queue": "next",
+    "priority": "P1",
+    "status": "blocked",
+    "rank": 8,
+    "areas": [
+      "livraison",
+      "exploitation"
+    ],
+    "summary": "En tant qu’exploitant, je veux activer la version validée avec les seuls dossiers approuvés et pouvoir revenir à la version précédente.",
+    "dependencies": [
+      "BLI-007"
+    ],
+    "path": "items/next/BLI-009.json"
+  },
+  {
+    "id": "BLI-008",
+    "title": "Évaluer les suggestions de langue sur des pistes variées",
+    "queue": "later",
+    "priority": "P2",
+    "status": "ready",
+    "rank": 9,
+    "areas": [
+      "audio",
+      "whisper",
+      "validation-produit"
+    ],
+    "summary": "En tant que responsable produit, je veux savoir quand la suggestion locale aide à décider et quand écouter l’extrait reste nécessaire.",
+    "dependencies": [
+      "BLI-003"
+    ],
+    "path": "items/later/BLI-008.json"
+  },
+  {
+    "id": "BLI-010",
+    "title": "Évaluer l’intérêt du traitement par lot",
+    "queue": "icebox",
+    "priority": "P3",
+    "status": "parked",
+    "rank": 10,
+    "areas": [
+      "découverte",
+      "productivité"
+    ],
+    "summary": "Déterminer si la répétition du parcours sur plusieurs vidéos justifie d’étudier une fonctionnalité de traitement par lot.",
+    "dependencies": [
+      "BLI-007"
+    ],
+    "path": "items/icebox/BLI-010.json"
+  },
+  {
+    "id": "BLI-011",
+    "title": "Identifier la piste vidéo et préparer le nom du fichier",
+    "queue": "later",
+    "priority": "P2",
+    "status": "shaping",
+    "rank": 11,
+    "areas": [
+      "vidéo",
+      "métadonnées",
+      "nommage"
+    ],
+    "summary": "Permettre au gestionnaire de médiathèque d’identifier les caractéristiques d’une piste vidéo pour nommer ses fichiers de manière cohérente.",
+    "dependencies": [
+      "BLI-001"
+    ],
+    "path": "items/later/BLI-011.json"
+  }
+]

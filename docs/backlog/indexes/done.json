@@ -1,0 +1,140 @@
+[
+  {
+    "id": "BLI-001",
+    "title": "Nettoyer les pistes d’un fichier de la médiathèque",
+    "queue": "next",
+    "priority": "P1",
+    "status": "done",
+    "rank": 1,
+    "areas": [
+      "médiathèque",
+      "pistes",
+      "sortie"
+    ],
+    "summary": "Sélectionner un fichier du NAS, choisir les pistes utiles et produire une copie MKV ou MP4 sans réencoder la vidéo.",
+    "dependencies": [],
+    "path": "archive/done/2026-12/BLI-001.json"
+  },
+  {
+    "id": "BLI-002",
+    "title": "Configurer et déployer Pisteurr sous Docker",
+    "queue": "next",
+    "priority": "P1",
+    "status": "done",
+    "rank": 2,
+    "areas": [
+      "docker",
+      "exploitation"
+    ],
+    "summary": "Configurer les bibliothèques, la sortie dédiée et l’accès local, puis déployer une version avec contrôle de santé et possibilité de retour arrière.",
+    "dependencies": [],
+    "path": "archive/done/2026-12/BLI-002.json"
+  },
+  {
+    "id": "BLI-003",
+    "title": "Ajouter des variantes audio et aider à identifier les langues",
+    "queue": "next",
+    "priority": "P1",
+    "status": "done",
+    "rank": 3,
+    "areas": [
+      "audio",
+      "langues",
+      "préférences"
+    ],
+    "summary": "Conserver l’audio original et ajouter des variantes compatibles, retenir les préférences par navigateur et proposer une langue à confirmer.",
+    "dependencies": [
+      "BLI-001",
+      "BLI-002"
+    ],
+    "path": "archive/done/2026-12/BLI-003.json"
+  },
+  {
+    "id": "BLI-004",
+    "title": "Créer la copie -ACCRA à côté de la vidéo source",
+    "queue": "next",
+    "priority": "P1",
+    "status": "done",
+    "rank": 4,
+    "areas": [
+      "publication",
+      "pistes",
+      "interface"
+    ],
+    "summary": "En tant que gestionnaire de médiathèque, je veux retrouver la copie dans le dossier de la vidéo, y compris dans un sous-dossier, pour l’utiliser sans déplacement manuel.",
+    "dependencies": [
+      "BLI-001",
+      "BLI-003"
+    ],
+    "path": "archive/done/2026-12/BLI-004.json"
+  },
+  {
+    "id": "BLI-006",
+    "title": "Vérifier la lecture des extraits audio dans le navigateur",
+    "queue": "next",
+    "priority": "P1",
+    "status": "done",
+    "rank": 6,
+    "areas": [
+      "audio",
+      "interface",
+      "recette"
+    ],
+    "summary": "En tant qu’utilisateur, je veux écouter un extrait d’une piste sans langue déclarée pour décider de la garder ou demander une suggestion.",
+    "dependencies": [
+      "BLI-003"
+    ],
+    "path": "archive/done/2026-12/BLI-006.json"
+  },
+  {
+    "id": "BLI-012",
+    "title": "Appliquer les préférences de langues aux sous-titres",
+    "queue": "later",
+    "priority": "P2",
+    "status": "done",
+    "rank": 12,
+    "areas": [
+      "sous-titres",
+      "langues",
+      "préférences"
+    ],
+    "summary": "En tant que gestionnaire de médiathèque, je veux retrouver mes langues de sous-titres préférées sélectionnées sur les fichiers suivants, afin de ne pas refaire ce choix pour chaque vidéo.",
+    "dependencies": [
+      "BLI-001",
+      "BLI-003"
+    ],
+    "path": "archive/done/2026-12/BLI-012.json"
+  },
+  {
+    "id": "BLI-013",
+    "title": "Partager les préférences de langue entre audio et sous-titres",
+    "queue": "later",
+    "priority": "P2",
+    "status": "done",
+    "rank": 13,
+    "areas": [
+      "audio",
+      "sous-titres",
+      "préférences"
+    ],
+    "summary": "En tant qu’utilisateur de Pisteurr, je veux choisir une seule fois les langues à présélectionner pour l’audio et les sous-titres, afin de retrouver les mêmes choix à l’ouverture de chaque vidéo.",
+    "dependencies": [
+      "BLI-012"
+    ],
+    "path": "archive/done/2026-12/BLI-013.json"
+  },
+  {
+    "id": "BLI-014",
+    "title": "Accéder à Pisteurr derrière Authelia",
+    "queue": "later",
+    "priority": "P2",
+    "status": "done",
+    "rank": 14,
+    "areas": [
+      "exploitation"
+    ],
+    "summary": "Ouvrir Pisteurr en HTTPS depuis le réseau local sans Tailscale, ou à distance via Tailscale, puis se connecter avec Authelia pour accéder à la médiathèque sans tunnel SSH.",
+    "dependencies": [],
+    "path": "archive/done/2026-12/BLI-014.json"
+  }
+]

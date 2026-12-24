@@ -1,0 +1,72 @@
+{
+  "id": "BLI-001",
+  "title": "Nettoyer les pistes d’un fichier de la médiathèque",
+  "queue": "next",
+  "priority": "P1",
+  "status": "done",
+  "rank": 1,
+  "areas": [
+    "médiathèque",
+    "pistes",
+    "sortie"
+  ],
+  "source": "Périmètre historique du MVP",
+  "sourceRefs": [
+    "docs/backlog/BLI-001.md",
+    "docs/QA.md",
+    "docs/bli-implementation-progress.md"
+  ],
+  "summary": "Sélectionner un fichier du NAS, choisir les pistes utiles et produire une copie MKV ou MP4 sans réencoder la vidéo.",
+  "inScope": [
+    "Navigation par dossier, inspection MKV/MP4/MOV, sélection des pistes, contrôle de compatibilité et gestion des collisions.",
+    "Dans le déploiement historique, publication dans un dossier de sortie distinct."
+  ],
+  "outOfScope": [
+    "Publication dans le dossier source, traitée par BLI-004."
+  ],
+  "dependencies": [],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Copie conforme",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une source synthétique avec plusieurs pistes"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur crée une copie compatible"
+        },
+        {
+          "keyword": "Then",
+          "text": "la copie contient les pistes sélectionnées et les empreintes des flux vidéo sont identiques."
+        }
+      ]
+    },
+    {
+      "scenario": "Collision protégée",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une sortie de même nom existe"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur tente de publier"
+        },
+        {
+          "keyword": "Then",
+          "text": "le fichier existant reste intact et le nom peut être corrigé sans perdre les choix de pistes."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Recettes média et navigateur documentées. Déploiement historique attesté."
+  ],
+  "evidence": [
+    "Recette de navigation, vérification des empreintes vidéo et scénarios de collision consignés dans docs/QA.md.",
+    "Déploiement 4f08aee documenté dans docs/bli-implementation-progress.md."
+  ],
+  "archivedIn": "2026-12"
+}

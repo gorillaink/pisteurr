@@ -1,0 +1,74 @@
+{
+  "id": "BLI-007",
+  "title": "Vérifier trois parcours jusqu’à la lecture de la copie",
+  "queue": "next",
+  "priority": "P1",
+  "status": "blocked",
+  "rank": 7,
+  "areas": [
+    "validation-produit",
+    "compatibilité"
+  ],
+  "source": "Product brief, validation produit proposée",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "docs/backlog/BLI-001.md",
+    "docs/QA.md"
+  ],
+  "summary": "En tant que responsable produit, je veux connaître le nombre de copies lisibles et le temps nécessaire pour les retrouver, afin de juger si le parcours unitaire convient.",
+  "inScope": [
+    "Tester trois médias synthétiques représentatifs et ouvrir les copies sur le lecteur cible. Couvrir une variante audio, des sous-titres ou un cas de compatibilité, l’écoute d’un extrait et le retour au dossier de la copie.",
+    "Relever pour chaque essai le format, la lisibilité des pistes attendues, la durée entre sélection et copie retrouvée et les reprises."
+  ],
+  "outOfScope": [
+    "Traitement de médias réels ou généralisation des résultats à toute la médiathèque."
+  ],
+  "dependencies": [
+    "BLI-004",
+    "BLI-005",
+    "BLI-006"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Essai de bout en bout",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "trois cas synthétiques et un lecteur cible identifié"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur suit le parcours sur la version candidate"
+        },
+        {
+          "keyword": "Then",
+          "text": "un compte rendu indique pour chaque cas le résultat lisible ou bloqué, le motif éventuel, le temps observé et les reprises, et relève le résultat de l’écoute d’extrait."
+        }
+      ]
+    },
+    {
+      "scenario": "Restitution produit",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "les trois observations sont disponibles"
+        },
+        {
+          "keyword": "When",
+          "text": "le responsable produit les synthétise"
+        },
+        {
+          "keyword": "Then",
+          "text": "il indique la proportion de copies lisibles, le temps médian pour les copies retrouvées et les obstacles à corriger avant mise en service."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Compte rendu relié à la version testée avec résultat des trois cas et avis de recette. Les éventuels défauts bloquants sont reliés à des BLI."
+  ],
+  "openQuestions": [
+    "Quel est le lecteur cible pour la recette ?"
+  ],
+  "evidence": []
+}

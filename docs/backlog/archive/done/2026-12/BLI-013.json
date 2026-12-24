@@ -1,0 +1,128 @@
+{
+  "id": "BLI-013",
+  "title": "Partager les préférences de langue entre audio et sous-titres",
+  "queue": "later",
+  "rank": 13,
+  "priority": "P2",
+  "status": "done",
+  "areas": [
+    "audio",
+    "sous-titres",
+    "préférences"
+  ],
+  "source": "User story BLI-013 validée pour implémentation",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "docs/backlog/archive/done/2026-12/BLI-012.json"
+  ],
+  "summary": "En tant qu’utilisateur de Pisteurr, je veux choisir une seule fois les langues à présélectionner pour l’audio et les sous-titres, afin de retrouver les mêmes choix à l’ouverture de chaque vidéo.",
+  "inScope": [
+    "Une liste de langues partagée, mémorisée dans le navigateur et utilisée à l’ouverture d’une vidéo."
+  ],
+  "outOfScope": [
+    "Synchronisation des préférences entre navigateurs et règles de présélection hors langue."
+  ],
+  "dependencies": [
+    "BLI-012"
+  ],
+  "planning": {
+    "release": "non-planifie",
+    "domain": "audio"
+  },
+  "acceptanceCriteria": [
+    {
+      "scenario": "Liste commune",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "des pistes audio et de sous-titres françaises et anglaises"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur choisit Français puis ouvre la vidéo"
+        },
+        {
+          "keyword": "Then",
+          "text": "une seule liste est proposée et seules les pistes françaises des deux types sont cochées"
+        }
+      ]
+    },
+    {
+      "scenario": "Liste vide",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "aucune langue sélectionnée"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur ouvre une vidéo"
+        },
+        {
+          "keyword": "Then",
+          "text": "toutes les pistes audio et de sous-titres sont décochées"
+        }
+      ]
+    },
+    {
+      "scenario": "Alias et langue inconnue",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "des pistes portant des alias ISO et des pistes sans langue renseignée"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur ouvre une vidéo"
+        },
+        {
+          "keyword": "Then",
+          "text": "les alias correspondent à la langue choisie et les pistes inconnues sont cochées uniquement si Langue inconnue est sélectionnée"
+        }
+      ]
+    },
+    {
+      "scenario": "Persistance et choix en cours",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une vidéo déjà ouverte et modifiée manuellement"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur modifie les préférences puis ouvre une autre vidéo, y compris après rechargement"
+        },
+        {
+          "keyword": "Then",
+          "text": "les choix du fichier ouvert subsistent jusqu’à la prochaine ouverture et les préférences enregistrées s’appliquent à la suivante"
+        }
+      ]
+    },
+    {
+      "scenario": "Migration",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "des préférences audio ou de sous-titres existantes"
+        },
+        {
+          "keyword": "When",
+          "text": "la liste commune est utilisée pour la première fois"
+        },
+        {
+          "keyword": "Then",
+          "text": "la liste audio enregistrée est reprise, même vide, et les sous-titres servent de repli si elle est absente"
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Vérifier la migration, les règles communes et le parcours navigateur sur données synthétiques."
+  ],
+  "evidence": [
+    "Node, 7 tests de préférence et de migration réussis. Les dix tests de publication passent.",
+    "Acceptance testing Chromium indépendant sur données simulées, avec sept scénarios réussis et maquette vérifiée à 1 440 et 375 px.",
+    "Comparatif des propositions OracularOriole et BionicBeaver et résultats consignés dans docs/bli-implementation-progress.md."
+  ],
+  "archivedIn": "2026-12"
+}

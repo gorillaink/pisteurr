@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 node_modules/
 artifacts/
+/docs/backlog/.pisteurr-backlog-pending.json
+/docs/backlog/**/.backlog-*.tmp

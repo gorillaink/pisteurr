@@ -1,6 +1,6 @@
 "use strict";
 
-var PisteurrI18n = (() => {
+(() => {
   const messages = {
     en: {
       "Piste {index} ({codec}) · {mode} incompatible avec {format}.": "Track {index} ({codec}) · {mode} is incompatible with {format}.",
@@ -10,8 +10,8 @@ var PisteurrI18n = (() => {
       "Décochez ce choix.": "Uncheck this option.",
       "Premier conflit sur la piste {index} ({codec}) · {mode}.": "First conflict on track {index} ({codec}) · {mode}.",
       "Voir le choix": "Go to option",
-      "Pistes audio en sortie": "Audio tracks in output",
-      "Vous pouvez retirer cette piste.": "You can deselect this track.",
+      "Pistes audio en sortie": "Audio tracks in output", "Conserver l’original (copie)": "Keep original (copy)", "Aucune piste.": "No tracks.",
+      "Piste vidéo": "Video track", "Toujours conservée": "Always kept", "Vous pouvez retirer cette piste.": "You can deselect this track.",
       "Médiathèque du serveur": "Server media library", "Nettoyer les pistes d’une vidéo": "Clean up a video’s tracks",
       "Choisissez les pistes à garder. Votre vidéo est copiée sans encodage.": "Choose which tracks to keep. Your video is copied without re-encoding.",
       "Dossiers vidéo": "Video folders", "Rechercher dans ce dossier": "Search this folder", "Rechercher dans le dossier affiché": "Search the open folder",
@@ -21,7 +21,7 @@ var PisteurrI18n = (() => {
       "Préparer la sortie": "Prepare output", "Format du fichier": "File format", "Nom du fichier": "File name", "Enregistré dans le même dossier que la source.": "Saved in the same folder as the source.",
       "Chapitres": "Chapters", "Éléments écartés": "Items omitted", "Les sous-titres incrustés dans l’image restent visibles.": "Subtitles burned into the image remain visible.",
       "Créer le fichier": "Create file", "Modifier le nom": "Change name", "Langue inconnue": "Unknown language", "Durée inconnue": "Unknown duration",
-      "Vidéo": "Video", "Audio": "Audio", "Choisissez les pistes": "Choose tracks", "Sous-titres": "Subtitles",
+      "Vidéo": "Video", "Toujours conservée": "Always kept", "Audio": "Audio", "Choisissez les pistes": "Choose tracks", "Sous-titres": "Subtitles",
       "Facultatifs": "Optional", "Copie": "Copy", "Piste vidéo": "Video track", "Copie originale": "Original copy", "Garder la piste": "Keep track",
       "Aucune piste.": "No tracks.", "Aucun": "None", "conservé": "kept", "conservés": "kept", "image de couverture": "cover image",
       "images de couverture": "cover images", "pièce jointe": "attachment", "pièces jointes": "attachments", "piste de données": "data track",
@@ -40,7 +40,7 @@ var PisteurrI18n = (() => {
       "Le serveur ne retrouve plus ce traitement.": "The server can no longer find this job.", "Suivi interrompu": "Progress updates interrupted",
       "Nouvelle tentative de connexion en cours.": "Reconnecting…", "Envoi de la demande": "Submitting request", "Reprise du suivi": "Resuming progress updates",
       "Progression du traitement": "Processing progress", "Langue de l’interface": "Interface language", "Préférences": "Preferences",
-      "Langues audio à conserver par défaut": "Audio languages to keep by default", "Sans préférence, toutes les pistes audio sont cochées. Avec des langues préférées, seules les correspondantes le seront au prochain fichier.": "Without a preference, all audio tracks are checked. With preferred languages, only matching ones will be checked for the next file.",
+
       "Les réglages du fichier courant ne changent pas.": "Settings for the current file will not change.", "Ajouter une langue": "Add a language", "Enregistrer": "Save",
       "Conserver l’original (copie)": "Keep original (copy)", "Ajouter une version compatible": "Add a compatible version", "encodage": "encoded version",
       "Écouter un extrait de 20 secondes": "Listen to a 20-second excerpt", "Détecter la langue sur le serveur": "Detect language on the server",
@@ -63,8 +63,8 @@ var PisteurrI18n = (() => {
       "Décochez ce choix.": "Deaktiviere diese Auswahl.",
       "Premier conflit sur la piste {index} ({codec}) · {mode}.": "Erster Konflikt bei Spur {index} ({codec}) · {mode}.",
       "Voir le choix": "Zur Auswahl",
-      "Pistes audio en sortie": "Audiospuren in der Ausgabe",
-      "Vous pouvez retirer cette piste.": "Du kannst diese Spur abwählen.",
+      "Pistes audio en sortie": "Audiospuren in der Ausgabe", "Conserver l’original (copie)": "Original beibehalten (Kopie)", "Aucune piste.": "Keine Spuren.",
+      "Piste vidéo": "Videospur", "Toujours conservée": "Immer beibehalten", "Vous pouvez retirer cette piste.": "Du kannst diese Spur abwählen.",
       "Médiathèque du serveur": "Server-Medienbibliothek", "Nettoyer les pistes d’une vidéo": "Videospuren bereinigen",
       "Choisissez les pistes à garder. Votre vidéo est copiée sans encodage.": "Wähle die zu behaltenden Spuren. Das Video wird ohne Neukodierung kopiert.",
       "Dossiers vidéo": "Videoordner", "Rechercher dans ce dossier": "Diesen Ordner durchsuchen", "Rechercher dans le dossier affiché": "Angezeigten Ordner durchsuchen",
@@ -90,8 +90,8 @@ var PisteurrI18n = (() => {
       "Nom de sortie déjà utilisé": "Ausgabename bereits vergeben", "Fichier prêt": "Datei fertig", "Traitement en cours": "Verarbeitung läuft", "Traitement en attente": "Wartet auf Verarbeitung",
       "Progression indéterminée.": "Fortschritt unbekannt.", "Suivi indisponible": "Fortschritt nicht verfügbar", "Le serveur ne retrouve plus ce traitement.": "Der Server findet diesen Vorgang nicht mehr.",
       "Suivi interrompu": "Fortschrittsanzeige unterbrochen", "Nouvelle tentative de connexion en cours.": "Verbindung wird erneut hergestellt…", "Envoi de la demande": "Anfrage wird gesendet", "Reprise du suivi": "Fortschrittsanzeige wird fortgesetzt",
-      "Progression du traitement": "Verarbeitungsfortschritt", "Langue de l’interface": "Oberflächensprache", "Préférences": "Einstellungen", "Langues audio à conserver par défaut": "Standardmäßig beizubehaltende Audiosprachen",
-      "Sans préférence, toutes les pistes audio sont cochées. Avec des langues préférées, seules les correspondantes le seront au prochain fichier.": "Ohne Präferenz werden alle Audiospuren markiert. Mit bevorzugten Sprachen werden nur die passenden Sprachen bei der nächsten Datei markiert.", "Les réglages du fichier courant ne changent pas.": "Die Einstellungen der aktuellen Datei bleiben unverändert.",
+      "Progression du traitement": "Verarbeitungsfortschritt", "Langue de l’interface": "Oberflächensprache", "Préférences": "Einstellungen",
+ "Les réglages du fichier courant ne changent pas.": "Die Einstellungen der aktuellen Datei bleiben unverändert.",
       "Ajouter une langue": "Sprache hinzufügen", "Enregistrer": "Speichern", "Conserver l’original (copie)": "Original beibehalten (Kopie)", "Ajouter une version compatible": "Kompatible Version hinzufügen", "encodage": "kodierte Version",
       "Écouter un extrait de 20 secondes": "20-Sekunden-Ausschnitt anhören", "Détecter la langue sur le serveur": "Sprache auf dem Server erkennen", "Cette suggestion peut être erronée, notamment sur la musique ou le silence.": "Dieser Vorschlag kann falsch sein, besonders bei Musik oder Stille.", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.": "Akzente oder Dialoge mit mehreren Sprachen können die Zuverlässigkeit verringern.", "Score du modèle (non calibré)": "Modellwert (nicht kalibriert)",
       "Confirmer la langue": "Sprache bestätigen", "Laisser inconnue": "Unbekannt lassen", "Langue détectée à confirmer": "Erkannte Sprache — Bestätigung erforderlich", "Analyse locale en cours…": "Lokale Analyse läuft…",
@@ -106,8 +106,8 @@ var PisteurrI18n = (() => {
       "Décochez ce choix.": "Desmarca esta opción.",
       "Premier conflit sur la piste {index} ({codec}) · {mode}.": "Primer conflicto en la pista {index} ({codec}) · {mode}.",
       "Voir le choix": "Ir a la opción",
-      "Pistes audio en sortie": "Pistas de audio en el resultado",
-      "Vous pouvez retirer cette piste.": "Puedes desmarcar esta pista.",
+      "Pistes audio en sortie": "Pistas de audio en el resultado", "Conserver l’original (copie)": "Conservar original (copia)", "Aucune piste.": "No hay pistas.",
+      "Piste vidéo": "Pista de vídeo", "Toujours conservée": "Siempre se conserva", "Vous pouvez retirer cette piste.": "Puedes desmarcar esta pista.",
       "Médiathèque du serveur": "Biblioteca multimedia del servidor", "Nettoyer les pistes d’une vidéo": "Limpiar las pistas de un vídeo",
       "Choisissez les pistes à garder. Votre vidéo est copiée sans encodage.": "Elige las pistas que quieres conservar. El vídeo se copia sin recodificar.", "Dossiers vidéo": "Carpetas de vídeo",
       "Rechercher dans ce dossier": "Buscar en esta carpeta", "Rechercher dans le dossier affiché": "Buscar en la carpeta abierta", "Chargement de la bibliothèque…": "Cargando la biblioteca…", "Réessayer": "Reintentar",
@@ -121,7 +121,7 @@ var PisteurrI18n = (() => {
       "Chargement de la médiathèque du serveur…": "Cargando la biblioteca del servidor…", "Inspection en cours…": "Inspeccionando…", "Impossible d’inspecter": "No se pudo inspeccionar", "Impossible de lire ce dossier.": "No se pudo leer esta carpeta.", "Aucune piste vidéo à copier.": "No hay ninguna pista de vídeo que copiar.",
       "Corrigez les incompatibilités indiquées dans les pistes.": "Corrige las incompatibilidades indicadas en las pistas.", "Saisissez un nom de sortie plus court.": "Escribe un nombre de salida más corto.", "Un traitement est déjà en cours": "Ya hay un proceso en curso", "Attendez la fin du traitement avant de réessayer.": "Espera a que termine el proceso actual.", "Le traitement a échoué": "El proceso ha fallado", "Impossible de lancer le traitement": "No se pudo iniciar el proceso", "Corrigez le problème, puis relancez le traitement.": "Corrige el problema y vuelve a intentarlo.",
       "Un fichier porte déjà ce nom. Modifiez-le pour réessayer sans perdre vos réglages.": "Ya existe un archivo con ese nombre. Cámbialo para volver a intentarlo sin perder la configuración.", "Nom de sortie déjà utilisé": "El nombre de salida ya existe", "Fichier prêt": "Archivo listo", "Traitement en cours": "Procesando", "Traitement en attente": "En espera de procesamiento", "Progression indéterminée.": "Progreso desconocido.", "Suivi indisponible": "Seguimiento no disponible", "Le serveur ne retrouve plus ce traitement.": "El servidor ya no encuentra este proceso.", "Suivi interrompu": "Seguimiento interrumpido", "Nouvelle tentative de connexion en cours.": "Reconectando…", "Envoi de la demande": "Enviando solicitud", "Reprise du suivi": "Reanudando el seguimiento", "Progression du traitement": "Progreso del proceso",
-      "Langue de l’interface": "Idioma de la interfaz", "Préférences": "Preferencias", "Langues audio à conserver par défaut": "Idiomas de audio que se conservarán por defecto", "Sans préférence, toutes les pistes audio sont cochées. Avec des langues préférées, seules les correspondantes le seront au prochain fichier.": "Sin preferencia, se marcan todas las pistas de audio. Con idiomas preferidos, solo los coincidentes se marcarán en el próximo archivo.", "Les réglages du fichier courant ne changent pas.": "La configuración del archivo actual no cambiará.", "Ajouter une langue": "Añadir idioma", "Enregistrer": "Guardar", "Conserver l’original (copie)": "Conservar original (copia)", "Ajouter une version compatible": "Añadir una versión compatible", "encodage": "versión codificada", "Écouter un extrait de 20 secondes": "Escuchar un fragmento de 20 segundos", "Détecter la langue sur le serveur": "Detectar el idioma en el servidor", "Cette suggestion peut être erronée, notamment sur la musique ou le silence.": "La sugerencia puede ser errónea, especialmente con música o silencio.", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.": "Los acentos o diálogos que mezclan varios idiomas pueden reducir la fiabilidad.", "Score du modèle (non calibré)": "Puntuación del modelo (sin calibrar)", "Confirmer la langue": "Confirmar idioma", "Laisser inconnue": "Dejar como desconocido", "Langue détectée à confirmer": "Idioma detectado: requiere confirmación", "Analyse locale en cours…": "Análisis local en curso…", "Aucune parole suffisamment claire pour proposer une langue. Écoutez l’extrait et choisissez vous-même.": "No se detectó habla suficientemente clara. Escucha el fragmento y elige manualmente.", "Résultat simulé. Aucun média n’a été lu ni créé.": "Resultado simulado. No se leyó ni creó ningún archivo multimedia.", "Maquette · données simulées": "Maqueta · datos simulados", "Médiathèque locale": "Biblioteca multimedia local", "Ouvrir le dossier": "Abrir carpeta", "Piste": "Pista", "Langue": "Idioma", "Format": "Formato", "Copie sans encodage": "Copia sin recodificar", "Aucune piste compatible": "No hay pistas compatibles", "La source ne sera jamais modifiée.": "El archivo de origen nunca se modificará.", "Créer la copie": "Crear copia"
+      "Langue de l’interface": "Idioma de la interfaz", "Préférences": "Preferencias", "Les réglages du fichier courant ne changent pas.": "La configuración del archivo actual no cambiará.", "Ajouter une langue": "Añadir idioma", "Enregistrer": "Guardar", "Conserver l’original (copie)": "Conservar original (copia)", "Ajouter une version compatible": "Añadir una versión compatible", "encodage": "versión codificada", "Écouter un extrait de 20 secondes": "Escuchar un fragmento de 20 segundos", "Détecter la langue sur le serveur": "Detectar el idioma en el servidor", "Cette suggestion peut être erronée, notamment sur la musique ou le silence.": "La sugerencia puede ser errónea, especialmente con música o silencio.", "Les accents ou les dialogues mêlant plusieurs langues peuvent réduire la fiabilité.": "Los acentos o diálogos que mezclan varios idiomas pueden reducir la fiabilidad.", "Score du modèle (non calibré)": "Puntuación del modelo (sin calibrar)", "Confirmer la langue": "Confirmar idioma", "Laisser inconnue": "Dejar como desconocido", "Langue détectée à confirmer": "Idioma detectado: requiere confirmación", "Analyse locale en cours…": "Análisis local en curso…", "Aucune parole suffisamment claire pour proposer une langue. Écoutez l’extrait et choisissez vous-même.": "No se detectó habla suficientemente clara. Escucha el fragmento y elige manualmente.", "Résultat simulé. Aucun média n’a été lu ni créé.": "Resultado simulado. No se leyó ni creó ningún archivo multimedia.", "Maquette · données simulées": "Maqueta · datos simulados", "Médiathèque locale": "Biblioteca multimedia local", "Ouvrir le dossier": "Abrir carpeta", "Piste": "Pista", "Langue": "Idioma", "Format": "Formato", "Copie sans encodage": "Copia sin recodificar", "Aucune piste compatible": "No hay pistas compatibles", "La source ne sera jamais modifiée.": "El archivo de origen nunca se modificará.", "Créer la copie": "Crear copia"
     }
   };
   Object.assign(messages.en, {
@@ -193,30 +193,30 @@ var PisteurrI18n = (() => {
       "Le traitement a échoué.": "El procesamiento ha fallado.", "Impossible d’écrire dans le dossier de sortie.": "No se puede escribir en la carpeta de salida."
     }
   })) Object.assign(messages[locale], additions);
-  const subtitleLegend = "Langues de sous-titres à conserver par défaut";
-  const subtitleHelp = "Sans préférence, aucun sous-titre n’est coché. Vos préférences s’appliquent au prochain fichier.";
+  const trackLegend = "Langues audio et sous-titres à présélectionner";
+  const trackHelp = "Les langues cochées sont présélectionnées à la prochaine ouverture. Une liste vide laisse toutes les pistes audio et de sous-titres décochées.";
   Object.assign(messages.en, {
-    [subtitleLegend]: "Subtitle languages to keep by default",
-    [subtitleHelp]: "Without a preference, no subtitles are checked. Your preferences apply to the next file.",
+    [trackLegend]: "Audio and subtitle languages to preselect",
+    [trackHelp]: "Checked languages are preselected the next time you open a file. An empty list selects no audio or subtitle tracks.",
   });
   Object.assign(messages.de, {
-    [subtitleLegend]: "Standardmäßig beizubehaltende Untertitelsprachen",
-    [subtitleHelp]: "Ohne Präferenz sind keine Untertitel ausgewählt. Deine Präferenzen gelten für die nächste Datei.",
+    [trackLegend]: "Sprachen für Audio und Untertitel vorauswählen",
+    [trackHelp]: "Markierte Sprachen werden beim nächsten Öffnen einer Datei vorausgewählt. Eine leere Liste wählt keine Audio- oder Untertitelspur aus.",
   });
   Object.assign(messages.es, {
-    [subtitleLegend]: "Idiomas de subtítulos que se conservarán por defecto",
-    [subtitleHelp]: "Sin preferencias, no se marca ningún subtítulo. Tus preferencias se aplican al próximo archivo.",
+    [trackLegend]: "Idiomas de audio y subtítulos para preseleccionar",
+    [trackHelp]: "Los idiomas marcados se preseleccionan al abrir el siguiente archivo. Una lista vacía deja sin marcar todas las pistas de audio y subtítulos.",
   });
   const aliases = { fr: "fra", fra: "fra", fre: "fra", en: "eng", eng: "eng", de: "deu", deu: "deu", ger: "deu", es: "spa", spa: "spa", nl: "nld", nld: "nld", dut: "nld", it: "ita", ita: "ita", pt: "por", por: "por", ja: "jpn", jpn: "jpn", zh: "zho", zho: "zho", chi: "zho", ar: "ara", ara: "ara", ru: "rus", rus: "rus", und: "und" };
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
-  const keys = { locale: "pisteurr.ui-locale.v1", audio: "pisteurr.audio-languages.v1", subtitles: "pisteurr.subtitle-languages.v1" };
-  const legacyKeys = { locale: "pisteurr.ui-locale", audio: "pisteurr.audio-languages" };
+  const keys = { locale: "pisteurr.ui-locale.v1", tracks: "pisteurr.track-languages.v1" };
+  const preferenceKeys = [keys.tracks, "pisteurr.audio-languages.v1", "pisteurr.audio-languages", "pisteurr.subtitle-languages.v1"];
+  const legacyKeys = { locale: "pisteurr.ui-locale" };
   const get = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const put = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Current-page preferences still work. */ } };
   const migrate = (key, legacy) => { const value = get(key); if (value === null) { const old = get(legacy); if (old !== null) put(key, old); } };
   migrate(keys.locale, legacyKeys.locale);
-  migrate(keys.audio, legacyKeys.audio);
   let locale = get(keys.locale) || "fr";
   if (!["fr", "en", "de", "es"].includes(locale)) locale = "fr";
 
@@ -259,65 +259,65 @@ var PisteurrI18n = (() => {
       }
     }
     document.documentElement.lang = locale;
-    const localeControl = /** @type {HTMLSelectElement | null} */ (document.getElementById("ui-locale"));
+    const localeControl = document.getElementById("ui-locale");
     if (localeControl) localeControl.value = locale;
   }
-  const canonicalLanguage = (value) => {
-    const normalized = String(value || "").trim().toLowerCase();
-    return aliases[normalized] || normalized;
-  };
-
-  function readLanguages(key) {
-    try {
-      const values = JSON.parse(get(key) || "[]");
-      return Array.isArray(values) ? values.map(canonicalLanguage).filter(Boolean) : [];
-    } catch { return []; }
-  }
-  function saveLanguages(key, values) {
-    put(key, JSON.stringify([...new Set(values.map(canonicalLanguage).filter(Boolean))]));
-  }
-  const audioLanguages = () => readLanguages(keys.audio);
-  const saveAudioLanguages = (values) => saveLanguages(keys.audio, values);
-  const subtitleLanguages = () => readLanguages(keys.subtitles);
-  const saveSubtitleLanguages = (values) => saveLanguages(keys.subtitles, values);
-
-  function matchSubtitleLanguage(code, preferred = subtitleLanguages()) {
-    const language = canonicalLanguage(code);
-    const unknown = !language || /^(und|unk|unknown|zxx|mis)$/.test(language);
-    return preferred.includes(unknown ? "und" : language);
+  function canonicalLanguage(value) {
+    if (typeof value !== "string") return "";
+    const code = value.trim().toLowerCase();
+    if (/^(und|unk|unknown|zxx|mis)$/.test(code)) return "und";
+    if (Object.hasOwn(aliases, code)) return aliases[code];
+    return Object.hasOwn(Object.prototype, code) ? "" : code;
   }
 
-  function matchLanguage(code, preferred = audioLanguages()) {
-    const normalized = canonicalLanguage(code);
-    if (!preferred.length) return true;
-    return preferred.includes(normalized || "und");
+  function normalizeLanguages(values) {
+    return [...new Set(values.map(canonicalLanguage).filter(Boolean))];
+  }
+
+  function readPreferredLanguages() {
+    for (const key of preferenceKeys) {
+      try {
+        const values = JSON.parse(get(key));
+        if (Array.isArray(values)) return normalizeLanguages(values);
+      } catch {
+        // Try the next existing preference list.
+      }
+    }
+    return [];
+  }
+
+  let preferred = readPreferredLanguages();
+  const preferredLanguages = () => preferred;
+
+  function savePreferredLanguages(values) {
+    preferred = normalizeLanguages(values);
+    put(keys.tracks, JSON.stringify(preferred));
+  }
+
+  function matchLanguage(code) {
+    return preferred.includes(canonicalLanguage(code) || "und");
   }
   function displayLanguages() {
     return new Intl.DisplayNames([locale], { type: "language", fallback: "none" });
   }
   function bindLanguageGroup(id, read, save) {
     document.getElementById(id)?.addEventListener("change", () => {
-      /** @type {NodeListOf<HTMLInputElement>} */
-      const checked = document.querySelectorAll(`#${id} input:checked`);
-      save([...checked].map((input) => input.value));
+      save([...document.querySelectorAll(`#${id} input:checked`)].map((input) => input.value));
     });
     const saved = read();
-    /** @type {NodeListOf<HTMLInputElement>} */
-    const inputs = document.querySelectorAll(`#${id} input`);
-    for (const input of inputs) {
+    for (const input of document.querySelectorAll(`#${id} input`)) {
       input.checked = saved.includes(canonicalLanguage(input.value));
     }
   }
   function init() {
     translate();
     document.getElementById("ui-locale")?.addEventListener("change", (event) => {
-      locale = /** @type {HTMLSelectElement} */ (event.target).value;
+      locale = event.target.value;
       put(keys.locale, locale);
       translate();
       document.dispatchEvent(new CustomEvent("pisteurr:locale", { detail: { locale } }));
     });
-    bindLanguageGroup("preferred-languages", audioLanguages, saveAudioLanguages);
-    bindLanguageGroup("preferred-subtitle-languages", subtitleLanguages, saveSubtitleLanguages);
+    bindLanguageGroup("preferred-languages", preferredLanguages, savePreferredLanguages);
   }
   const previewMessages = {
     en: { "Préparer l’extrait de 20 secondes": "Prepare 20-second excerpt", "Préparation de l’extrait…": "Preparing excerpt…", "Extrait prêt. Appuyez sur lecture pour l’écouter.": "Excerpt ready. Press play to listen.", "Le serveur n’a pas renvoyé un extrait audio lisible.": "The server did not return a playable audio excerpt.", "L’extrait audio est vide ou trop volumineux.": "The audio excerpt is empty or too large." },
@@ -326,9 +326,7 @@ var PisteurrI18n = (() => {
   };
   for (const locale of Object.keys(previewMessages)) Object.assign(messages[locale], previewMessages[locale]);
 
-  const api = { t, setText, translate, get locale() { return locale; }, audioLanguages, saveAudioLanguages, matchLanguage, subtitleLanguages, saveSubtitleLanguages, matchSubtitleLanguage, displayLanguages };
-  Object.assign(window, { PisteurrI18n: api });
+  window.PisteurrI18n = { t, setText, translate, get locale() { return locale; }, preferredLanguages, savePreferredLanguages, matchLanguage, displayLanguages };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
-  return api;
 })();

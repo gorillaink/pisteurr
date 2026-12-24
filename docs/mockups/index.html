@@ -4,24 +4,79 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b171b">
 <title>PISTEURR — maquette interactive</title>
 <style>
-:root{color-scheme:dark;--bg:#0b171b;--panel:#14262c;--raised:#1a3037;--line:#344a50;--text:#f2f5ec;--muted:#b5c5c3;--accent:#d9ed70;--danger:#ffc2a8;--info:#b9d9ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,input,select{min-height:44px}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}.top{min-height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:.04em}.mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--accent);border-radius:9px;color:var(--accent);font-size:20px}.topright{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}.control,button{background:#0d1d22;color:var(--text);border:1px solid #52676c;border-radius:8px;padding:0 12px}.intro{padding:24px 28px 18px}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:700}.intro h1{font-size:29px;line-height:1.2;margin:5px 0}.intro p{margin:0;color:var(--muted)}.shell{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(390px,1.5fr) minmax(260px,.85fr);gap:14px;padding:0 28px 30px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.panelhead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panelhead h2{margin:0;font-size:16px}.library{padding:14px}.file{width:100%;margin-top:7px;min-height:52px;text-align:left;background:transparent;border-color:transparent}.file:hover,.file.active{background:#263b37;border-color:#637b50}.hint,.muted{color:var(--muted);font-size:12px}.crumb{display:flex;flex-wrap:wrap;gap:4px;padding:10px 0}.crumb button{border:0;background:none;color:var(--muted);padding:0 6px}.source{padding:18px;border-bottom:1px solid var(--line)}.source h2{font-size:21px;margin:4px 0;overflow-wrap:anywhere}.source p{margin:0;color:var(--muted)}.section{padding:18px;border-bottom:1px solid var(--line)}.section:last-child{border:0}.sectiontitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sectiontitle h3{margin:0;font-size:14px}.tag{border:1px solid var(--line);border-radius:5px;color:var(--muted);padding:3px 7px;font-size:11px}.track{padding:12px;margin:8px 0;background:var(--raised);border:1px solid var(--line);border-radius:9px}.trackhead{display:flex;align-items:start;gap:10px}.trackhead input,.variant input,.prefitem input{accent-color:var(--accent);width:18px;height:18px;min-height:0;margin:3px 0 0}.trackinfo{min-width:0;flex:1}.trackinfo strong{display:block}.trackinfo small{color:var(--muted);display:block;overflow-wrap:anywhere}.variantgroup{margin:10px 0 0 28px;padding-left:12px;border-left:2px solid #52676c}.varianttitle{color:var(--muted);font-size:12px;margin-bottom:5px}.variant{display:flex;gap:9px;align-items:center;min-height:42px}.variant span{flex:1}.variant em{font-size:11px;color:var(--muted);font-style:normal}.unknown{margin:10px 0 0 28px;padding:11px;background:#102126;border:1px solid #485e61;border-radius:8px}.unknown p{margin:3px 0 8px;font-size:12px;color:var(--muted)}audio{width:100%;height:36px;margin:5px 0}.actions{display:flex;flex-wrap:wrap;gap:7px}.actions button,.secondary{min-height:40px}.result{padding:9px;margin-top:8px;background:#203831;border:1px solid #55745d;border-radius:7px;font-size:13px}.warning{background:#47302b;border-color:#936953;color:var(--danger)}.output{padding:17px}.field{display:block;margin:0 0 15px;font-size:13px}.field select,.field input{display:block;width:100%;margin-top:5px}.format{display:flex;gap:14px;margin:10px 0}.primary{width:100%;background:var(--accent);color:#172315;border:0;font-weight:750;margin-top:12px}.settings{margin:0 28px 20px;max-width:680px}.settings-body{padding:16px}.prefs{display:grid;grid-template-columns:1fr 1fr;gap:15px}.prefgroup legend{font-weight:700;font-size:13px}.prefitem{display:flex;gap:9px;align-items:center;min-height:38px}.status{background:#102126;border:1px solid var(--line);padding:14px;border-radius:8px;margin:12px 0}.demo{border:1px solid #607146;background:#263b32;color:#e3efaf;border-radius:20px;padding:4px 9px;font-size:11px}.footer{color:var(--muted);font-size:12px;padding:0 28px 25px}.hidden{display:none!important}@media(max-width:980px){.shell{grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr)}.librarypanel{grid-column:1/-1}.library{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.library .crumb{grid-column:1/-1}.file{margin:0}}@media(max-width:680px){.top{padding:10px 15px;min-height:62px;align-items:stretch;flex-direction:column;gap:8px}.topright{width:100%;justify-content:space-between;gap:8px}.topright .server{display:none}.intro{padding:20px 16px}.intro h1{font-size:25px}.settings{margin:0 14px 14px}.shell{display:block;padding:0 14px 18px}.panel{margin-bottom:11px}.library{display:block}.file{margin-top:6px}.prefs{grid-template-columns:1fr}.track{padding:10px}.variantgroup{margin-left:24px}.actions button{flex:1}.footer{padding:0 16px 20px}}
+:root{color-scheme:dark;--bg:#0b171b;--panel:#14262c;--raised:#1a3037;--line:#344a50;--text:#f2f5ec;--muted:#b5c5c3;--accent:#d9ed70;--danger:#ffc2a8;--info:#b9d9ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,input,select{min-height:44px}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}.top{min-height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:.04em}.mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--accent);border-radius:9px;color:var(--accent);font-size:20px}.topright{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}.control,button{background:#0d1d22;color:var(--text);border:1px solid #52676c;border-radius:8px;padding:0 12px}.intro{padding:24px 28px 18px}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:700}.intro h1{font-size:29px;line-height:1.2;margin:5px 0}.intro p{margin:0;color:var(--muted)}.shell{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(390px,1.5fr) minmax(260px,.85fr);gap:14px;padding:0 28px 30px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.panelhead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panelhead h2{margin:0;font-size:16px}.library{padding:14px}.file{width:100%;margin-top:7px;min-height:52px;text-align:left;background:transparent;border-color:transparent}.file:hover,.file.active{background:#263b37;border-color:#637b50}.hint,.muted{color:var(--muted);font-size:12px}.crumb{display:flex;flex-wrap:wrap;gap:4px;padding:10px 0}.crumb button{border:0;background:none;color:var(--muted);padding:0 6px}.source{padding:18px;border-bottom:1px solid var(--line)}.source h2{font-size:21px;margin:4px 0;overflow-wrap:anywhere}.source p{margin:0;color:var(--muted)}.section{padding:18px;border-bottom:1px solid var(--line)}.section:last-child{border:0}.sectiontitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sectiontitle h3{margin:0;font-size:14px}.tag{border:1px solid var(--line);border-radius:5px;color:var(--muted);padding:3px 7px;font-size:11px}.track{padding:12px;margin:8px 0;background:var(--raised);border:1px solid var(--line);border-radius:9px}.trackhead{display:flex;align-items:start;gap:10px}.trackhead input,.variant input,.prefitem input{accent-color:var(--accent);width:18px;height:18px;min-height:0;margin:3px 0 0}.trackinfo{min-width:0;flex:1}.trackinfo strong{display:block}.trackinfo small{color:var(--muted);display:block;overflow-wrap:anywhere}.variantgroup{margin:10px 0 0 28px;padding-left:12px;border-left:2px solid #52676c}.varianttitle{color:var(--muted);font-size:12px;margin-bottom:5px}.variant{display:flex;gap:9px;align-items:center;min-height:42px}.variant span{flex:1}.variant em{font-size:11px;color:var(--muted);font-style:normal}.unknown{margin:10px 0 0 28px;padding:11px;background:#102126;border:1px solid #485e61;border-radius:8px}.unknown p{margin:3px 0 8px;font-size:12px;color:var(--muted)}audio{width:100%;height:36px;margin:5px 0}.actions{display:flex;flex-wrap:wrap;gap:7px}.actions button,.secondary{min-height:40px}.result{padding:9px;margin-top:8px;background:#203831;border:1px solid #55745d;border-radius:7px;font-size:13px}.warning{background:#47302b;border-color:#936953;color:var(--danger)}.output{padding:17px}.field{display:block;margin:0 0 15px;font-size:13px}.field select,.field input{display:block;width:100%;margin-top:5px}.format{display:flex;gap:14px;margin:10px 0}.primary{width:100%;background:var(--accent);color:#172315;border:0;font-weight:750;margin-top:12px}.settings{margin:0 28px 20px;max-width:680px}.settings-body{padding:16px}.prefs{display:grid;grid-template-columns:1fr;gap:12px}.prefgroup legend{font-weight:700;font-size:13px}.prefitem{display:flex;gap:9px;align-items:center;min-height:44px}.status{background:#102126;border:1px solid var(--line);padding:14px;border-radius:8px;margin:12px 0}.demo{border:1px solid #607146;background:#263b32;color:#e3efaf;border-radius:20px;padding:4px 9px;font-size:11px}.footer{color:var(--muted);font-size:12px;padding:0 28px 25px}.hidden{display:none!important}@media(max-width:980px){.shell{grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr)}.librarypanel{grid-column:1/-1}.library{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.library .crumb{grid-column:1/-1}.file{margin:0}}@media(max-width:680px){.top{padding:10px 15px;min-height:62px;align-items:stretch;flex-direction:column;gap:8px}.topright{width:100%;justify-content:space-between;gap:8px}.topright .server{display:none}.intro{padding:20px 16px}.intro h1{font-size:25px}.settings{margin:0 14px 14px}.shell{display:block;padding:0 14px 18px}.panel{margin-bottom:11px}.library{display:block}.file{margin-top:6px}.prefs{grid-template-columns:1fr}.track{padding:10px}.variantgroup{margin-left:24px}.actions button{flex:1}.footer{padding:0 16px 20px}}
+
+.prefgroup { border:0; margin:0; padding:0; min-width:0 }
+.prefoptions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px 14px; margin-top:12px }
+@media(max-width:640px) { .prefoptions { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+.replacement-dialog{width:min(28rem,calc(100% - 28px));background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px;overflow-wrap:anywhere}
+.replacement-dialog::backdrop{background:var(--bg);opacity:.82}
+.replacement-dialog h2{margin:0;font-size:19px}
+#replacement-target{color:var(--muted);font:13px/1.5 monospace}
+.replacement-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.replacement-actions button[value="replace"]{background:var(--danger);color:var(--bg);border:0;font-weight:750}
+@media(max-width:480px){.replacement-actions{grid-template-columns:1fr}}
+
+.trackhead:has(input), .variant { min-height: 44px; }
+.compatibility-note { color: var(--muted); font-size: 13px; margin: 0 0 8px; overflow-wrap: anywhere; }
+.compatibility-note.is-conflict { color: var(--danger); }
+#focus-first-conflict { margin: 4px 0; }
 </style>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="mark" aria-hidden="true">≋</span>PISTEURR</div><div class="topright"><span class="server">● Bibliothèque du serveur</span><label class="muted" for="locale">Interface</label><select class="control" id="locale" aria-label="Langue de l’interface"><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select><button id="settings-toggle" type="button">Préférences</button></div></header>
-<section class="settings panel hidden" id="settings" aria-labelledby="settings-title"><div class="panelhead"><h2 id="settings-title">Préférences</h2><button id="settings-close" type="button" aria-label="Fermer">×</button></div><div class="settings-body"><div class="prefs"><fieldset class="prefgroup"><legend>Langues audio à conserver par défaut</legend><label class="prefitem"><input type="checkbox" value="en" checked> English</label><label class="prefitem"><input type="checkbox" value="fr" checked> Français</label><label class="prefitem"><input type="checkbox" value="de"> Deutsch</label><label class="prefitem"><input type="checkbox" value="es"> Español</label></fieldset><p class="hint">Les autres langues seront désélectionnées à l’ouverture du prochain fichier. Les réglages du fichier actuel ne changent pas.</p></div></div></section>
+<section class="settings panel hidden" id="settings" aria-labelledby="settings-title"><div class="panelhead"><h2 id="settings-title" tabindex="-1">Préférences</h2><button id="settings-close" type="button" aria-label="Fermer">×</button></div><div class="settings-body"><div class="prefs"><fieldset class="prefgroup"><legend id="preference-legend">Langues audio et sous-titres à présélectionner</legend><div class="prefoptions"><label class="prefitem"><input type="checkbox" value="en"> English</label><label class="prefitem"><input type="checkbox" value="fr"> Français</label><label class="prefitem"><input type="checkbox" value="de"> Deutsch</label><label class="prefitem"><input type="checkbox" value="es"> Español</label><label class="prefitem"><input type="checkbox" value="und"> Langue inconnue</label></div></fieldset><p class="hint" id="preference-help">Seules les langues cochées sont présélectionnées à la prochaine ouverture. Liste vide : aucune piste audio ni de sous-titres cochée.</p>
+<button id="apply-next-file" type="button">Simuler l’ouverture du fichier suivant</button></div></div></section>
 <div class="intro"><div class="eyebrow">Atelier vidéo local · 01</div><h1>Conserver l’essentiel, ajouter la compatibilité.</h1><p>La vidéo est copiée sans encodage. Chaque piste audio peut rester intacte et recevoir des versions supplémentaires.</p></div>
-<main class="shell"><aside class="panel librarypanel"><div class="panelhead"><h2>Bibliothèque vidéo</h2><span class="tag">3 fichiers simulés</span></div><div class="library"><div class="crumb"><button type="button">Médiathèque</button><span>›</span><button type="button">Films</button></div><button class="file" type="button">▤ Le grand voyage.mkv</button><button class="file active" type="button">▤ Exemple de film.mkv</button><button class="file" type="button">▤ Film inconnu.mkv</button></div><div class="panelhead hint">Sources en lecture seule</div></aside>
-<section class="panel" aria-labelledby="tracks-title"><div class="source"><div class="eyebrow">Source sélectionnée</div><h2>Exemple de film.mkv</h2><p>MKV · 1 h 46 min · 3 pistes audio</p></div><section class="section"><div class="sectiontitle"><h3 id="tracks-title">Audio</h3><span class="hint">Choix par piste source</span></div>
-<article class="track"><div class="trackhead"><input type="checkbox" checked aria-label="Conserver le français original"><div class="trackinfo"><strong>Français</strong><small>E-AC-3 · 5.1 · Piste 2 · Original en copie</small></div></div><div class="variantgroup"><div class="varianttitle">Ajouter une version compatible</div><label class="variant"><input type="checkbox" checked><span>AC-3</span><em>encodage · 5.1</em></label><label class="variant"><input type="checkbox" checked><span>AAC</span><em>encodage · stéréo</em></label><label class="variant"><input type="checkbox"><span>Opus</span><em>encodage</em></label></div></article>
-<article class="track"><div class="trackhead"><input type="checkbox" aria-label="Conserver l’anglais original"><div class="trackinfo"><strong>English</strong><small>AAC · stéréo · Piste 3</small></div></div><div class="variantgroup"><div class="varianttitle">Ajouter une version compatible</div><label class="variant"><input type="checkbox"><span>AC-3</span><em>encodage</em></label><label class="variant"><input type="checkbox"><span>AAC</span><em>encodage</em></label><label class="variant"><input type="checkbox"><span>Opus</span><em>encodage</em></label></div></article>
-<article class="track"><div class="trackhead"><input type="checkbox" checked id="unknown-track" aria-label="Conserver la piste de langue inconnue"><div class="trackinfo"><strong>Langue inconnue <span class="tag">à identifier</span></strong><small>AAC · stéréo · Piste 4 · Métadonnée absente</small></div></div><div class="unknown"><p>Écoutez un court extrait ou demandez une suggestion locale. Elle ne modifie pas votre sélection sans confirmation.</p><button type="button" id="prepare-preview">Préparer l’extrait de 20 secondes</button><p id="preview-status" class="result hidden" role="status" aria-live="polite"></p><audio id="preview-player" controls hidden aria-label="Lecteur simulé : aucun extrait réel n’est chargé"></audio><div class="actions"><button type="button" id="detect">Détecter la langue sur le serveur</button><button type="button" id="keep-unknown">Laisser inconnue</button></div><div id="detection" class="result hidden" role="status" aria-live="polite"></div></div></article>
-</section><section class="section"><div class="sectiontitle"><h3>Sous-titres</h3><span class="hint">Facultatifs</span></div><label class="variant"><input type="checkbox"><span>Français · SubRip</span></label><label class="variant"><input type="checkbox"><span>English · SubRip</span></label></section></section>
-<section class="panel"><div class="panelhead"><h2>Préparer le fichier</h2></div><div class="output"><p class="hint">Destination simulée · à côté de la source</p><p id="destination-path" class="hint">Médiathèque › Films</p><fieldset><legend>Conteneur</legend><div class="format"><label><input type="radio" name="format" value="mkv" checked> MKV</label><label><input type="radio" name="format" value="mp4"> MP4</label></div></fieldset><label class="field">Nom de sortie<input class="control" id="output-name" value="Exemple de film-ACCRA.mkv" aria-describedby="output-name-help"></label><p class="hint" id="output-name-help">Le nom est modifiable. Le suffixe -ACCRA précède l’extension.</p><div class="status"><strong>Sorties audio prévues : 4</strong><p class="hint">1 original conservé · 3 versions encodées</p></div><p class="hint">Les sous-titres incrustés dans l’image ne peuvent pas être retirés.</p><div class="actions"><button type="button" id="simulate-collision">Simuler une collision</button><button type="button" id="simulate-unavailable">Simuler une destination indisponible</button></div><div class="status warning hidden" id="collision-status" role="status" tabindex="-1"><strong>Un fichier porte déjà ce nom.</strong><p class="hint">Modifiez le nom pour relancer la simulation.</p><button type="button" id="rename-output">Modifier le nom</button></div><div class="status warning hidden" id="publish-status" role="alert" tabindex="-1"><strong>Publication indisponible (simulation).</strong><p class="hint">Cette source n’est pas sous une racine configurée pour publication.</p><button type="button" id="reset-publish">Réinitialiser la simulation</button></div><button class="primary" type="button" id="start">Créer la copie →</button><div class="status hidden" id="job" role="status" tabindex="-1"></div></div></section></main>
-<div class="footer"><span class="demo">Maquette · données et détection simulées</span> Aucun média réel n’est lu ni créé.</div>
+<main class="shell"><aside class="panel librarypanel"><div class="panelhead"><h2>Bibliothèque vidéo</h2><span class="tag">3 fichiers simulés</span></div><div class="library"><div class="crumb"><button type="button">Médiathèque</button><span>›</span><button type="button">Films</button></div><button class="file" type="button">▤ Le grand voyage.mkv</button><button class="file active" type="button" id="compatibility-example">▤ Exemple TrueHD + PGS.mkv</button><button class="file" type="button">▤ Film inconnu.mkv</button></div><div class="panelhead hint">Sources en lecture seule</div></aside>
+<section class="panel" aria-labelledby="tracks-title"><div class="source"><div class="eyebrow">Source sélectionnée</div><h2>Exemple TrueHD + PGS.mkv</h2><p>MKV · 1 h 46 min · 3 pistes audio</p></div><section class="section"><div class="sectiontitle"><h3 id="tracks-title">Audio</h3><span class="hint">Choix par piste source</span></div>
+<article class="track"><label class="trackhead"><input type="checkbox" checked id="french-track" data-mkv-only="copy" data-track="2" data-language="fre" aria-label="Conserver le français original"><div class="trackinfo"><strong>Français</strong><small>TrueHD · 5.1 · Piste 2 · Original en copie</small></div></label><div class="variantgroup"><div class="varianttitle">Ajouter une version compatible</div><label class="variant"><input type="checkbox"><span>AC-3</span><em>encodage · 5.1</em></label><label class="variant"><input type="checkbox" id="aac-track"><span>AAC</span><em>encodage · stéréo</em></label><label class="variant"><input type="checkbox" id="opus-track" data-mkv-only="Opus" data-track="2"><span>Opus</span><em>encodage</em></label></div></article>
+<article class="track"><div class="trackhead"><input type="checkbox" checked id="english-track" data-language="eng" aria-label="Conserver l’anglais original"><div class="trackinfo"><strong>English</strong><small>AAC · stéréo · Piste 3</small></div></div><div class="variantgroup"><div class="varianttitle">Ajouter une version compatible</div><label class="variant"><input type="checkbox"><span>AC-3</span><em>encodage</em></label><label class="variant"><input type="checkbox"><span>AAC</span><em>encodage</em></label><label class="variant"><input type="checkbox" id="english-opus" data-mkv-only="Opus" data-track="3"><span>Opus</span><em>encodage</em></label></div></article>
+<article class="track"><div class="trackhead"><input type="checkbox" checked id="unknown-track" data-language="und" aria-label="Conserver la piste de langue inconnue"><div class="trackinfo"><strong>Langue inconnue <span class="tag">à identifier</span></strong><small>AAC · stéréo · Piste 4 · Métadonnée absente</small></div></div><div class="unknown"><p>Écoutez un court extrait ou demandez une suggestion locale. Elle ne modifie pas votre sélection sans confirmation.</p><button type="button" id="prepare-preview">Préparer l’extrait de 20 secondes</button><p id="preview-status" class="result hidden" role="status" aria-live="polite"></p><audio id="preview-player" controls hidden aria-label="Lecteur simulé : aucun extrait réel n’est chargé"></audio><div class="actions"><button type="button" id="detect">Détecter la langue sur le serveur</button><button type="button" id="keep-unknown">Laisser inconnue</button></div><div id="detection" class="result hidden" role="status" aria-live="polite"></div></div></article>
+</section><section class="section"><div class="sectiontitle"><h3>Sous-titres</h3><span class="hint">Facultatifs</span></div><label class="variant"><input type="checkbox" id="pgs-track" data-mkv-only="copy" data-track="5" data-subtitle-language="fra"><span>Français · PGS · Piste 5</span></label>
+<label class="variant"><input type="checkbox" id="subrip-6" data-mkv-only="copy" data-track="6" data-subtitle-language="fr"><span>Français (fr) · SubRip</span></label>
+<label class="variant"><input type="checkbox" id="subrip-7" data-mkv-only="copy" data-track="7" data-subtitle-language="fra"><span>Français (fra) · SubRip</span></label>
+<label class="variant"><input type="checkbox" id="subrip-8" data-mkv-only="copy" data-track="8" data-subtitle-language="fre"><span>Français (fre) · SubRip</span></label>
+<label class="variant"><input type="checkbox" id="subrip-9" data-mkv-only="copy" data-track="9" data-subtitle-language="eng"><span>English · SubRip</span></label>
+<label class="variant"><input type="checkbox" id="subrip-10" data-mkv-only="copy" data-track="10" data-subtitle-language="und"><span>Langue inconnue · SubRip</span></label></section></section>
+<section class="panel"><div class="panelhead"><h2>Préparer le fichier</h2></div><div class="output"><p class="hint">Destination simulée · à côté de la source</p><p id="destination-path" class="hint">Médiathèque › Films</p><fieldset><legend>Conteneur</legend><div class="format"><label><input type="radio" name="format" value="mkv" checked> MKV</label><label><input type="radio" name="format" value="mp4"> MP4</label></div></fieldset><label class="field">Nom de sortie<input class="control" id="output-name" value="Exemple TrueHD + PGS-ACCRA.mkv" aria-describedby="output-name-help"></label><p class="hint" id="output-name-help">Le nom est modifiable. Le suffixe -ACCRA précède l’extension.</p><div class="status"><strong>Sorties audio prévues · <span id="audio-outputs">0</span></strong></div><p class="hint">Les sous-titres incrustés dans l’image ne peuvent pas être retirés.</p><div class="actions"><button type="button" id="simulate-collision">Simuler une collision</button><button type="button" id="simulate-unavailable">Simuler une destination indisponible</button></div><label class="prefitem"><input type="checkbox" id="simulate-write-error"> Simuler une erreur d’écriture</label><div class="status warning hidden" id="publish-status" hidden role="alert" tabindex="-1"><strong>Publication indisponible (simulation).</strong><p class="hint">Cette source n’est pas sous une racine configurée pour publication.</p><button type="button" id="reset-publish">Réinitialiser la simulation</button></div><div id="compatibility-status" class="result warning" hidden><span id="first-conflict" role="status"></span> <button type="button" id="focus-first-conflict">Voir le choix</button></div><button class="primary" type="button" id="start">Créer le fichier →</button><div class="status hidden" id="job" role="status" tabindex="-1"></div></div></section></main>
+<dialog class="replacement-dialog" id="replacement-dialog" role="alertdialog"
+    aria-labelledby="replacement-title" aria-describedby="replacement-description replacement-target">
+  <h2 id="replacement-title">Remplacer le fichier existant ?</h2>
+  <p id="replacement-description">Ce fichier existe déjà. La nouvelle copie le remplacera une fois prête.</p>
+  <p id="replacement-target"></p>
+  <form method="dialog" class="replacement-actions">
+    <button value="cancel" autofocus>Annuler</button>
+    <button value="replace">Remplacer le fichier</button>
+  </form>
+</dialog>
+<div class="footer"><span class="demo">Maquette · données et détection simulées</span> <a href="access.html" style="color:inherit">Simuler l’accès via Authelia</a> Aucun média réel n’est lu ni créé.</div>
 <script>
 const t={fr:{prefs:"Préférences",detect:"Détecter la langue sur le serveur",running:"Analyse locale simulée…",proposal:"Suggestion : Français — score simulé (non calibré) 92 %. Accents/dialogues multilingues : fiabilité réduite. Confirmez avant d’appliquer.",confirm:"Confirmer Français",confirmed:"Langue indiquée comme Français (simulation). La sélection suit vos préférences audio.",unknown:"Piste laissée en langue inconnue (simulation).",close:"Fermer"},en:{prefs:"Preferences",detect:"Detect language on the server",running:"Simulated local analysis…",proposal:"Suggestion: French — simulated model score (not calibrated) 92%. Accents/multilingual dialogue may reduce reliability. Confirm before applying.",confirm:"Confirm French",confirmed:"Language marked as French (simulation). Track selection now follows your audio preferences.",unknown:"Track left as unknown (simulation).",close:"Close"},de:{prefs:"Einstellungen",detect:"Sprache auf dem Server erkennen",running:"Lokale Analyse wird simuliert…",proposal:"Vorschlag: Französisch — simulierter Modellwert (nicht kalibriert) 92 %. Akzente/mehrsprachige Dialoge können die Zuverlässigkeit verringern. Vor dem Anwenden bestätigen.",confirm:"Französisch bestätigen",confirmed:"Sprache als Französisch markiert (Simulation). Die Auswahl folgt jetzt deinen Audioeinstellungen.",unknown:"Spur bleibt unbekannt (Simulation).",close:"Schließen"},es:{prefs:"Preferencias",detect:"Detectar idioma en el servidor",running:"Análisis local simulado…",proposal:"Sugerencia: francés — puntuación simulada del modelo (sin calibrar) 92 %. Los acentos/diálogos multilingües pueden reducir la fiabilidad. Confirma antes de aplicarla.",confirm:"Confirmar francés",confirmed:"Idioma marcado como francés (simulación). La selección de la pista ahora sigue tus preferencias de audio.",unknown:"La pista se mantiene como desconocida (simulación).",close:"Cerrar"}};
-const locale=document.getElementById('locale'),settings=document.getElementById('settings'),detection=document.getElementById('detection');function setLocale(value){document.documentElement.lang=value;localStorage.setItem('pisteurr.mock.locale',value);document.getElementById('settings-title').textContent=t[value].prefs;document.getElementById('settings-toggle').textContent=t[value].prefs;document.getElementById('detect').textContent=t[value].detect;document.getElementById('settings-close').setAttribute('aria-label',t[value].close)}locale.value=localStorage.getItem('pisteurr.mock.locale')||'fr';setLocale(locale.value);locale.addEventListener('change',()=>setLocale(locale.value));document.getElementById('settings-toggle').onclick=()=>settings.classList.toggle('hidden');document.getElementById('settings-close').onclick=()=>settings.classList.add('hidden');document.getElementById('detect').onclick=()=>{detection.className='result';detection.textContent=t[locale.value].running;setTimeout(()=>{detection.innerHTML='';const span=document.createElement('span');span.textContent=t[locale.value].proposal;const confirm=document.createElement('button');confirm.type='button';confirm.textContent=t[locale.value].confirm;confirm.style.marginLeft='8px';confirm.onclick=()=>{const preferred=JSON.parse(localStorage.getItem('pisteurr.mock.audio-languages')||'[\"en\",\"fr\"]');document.getElementById('unknown-track').checked=preferred.includes('fr');detection.textContent=t[locale.value].confirmed};detection.append(span,document.createElement('br'),confirm)},700)};document.getElementById('keep-unknown').onclick=()=>{detection.className='result warning';detection.textContent=t[locale.value].unknown};document.getElementById('start').onclick=()=>{const job=document.getElementById('job');job.classList.remove('hidden');job.textContent='Exemple simulé : résultat prêt. Aucun média n’a été traité.';job.focus()};const savedAudio=JSON.parse(localStorage.getItem('pisteurr.mock.audio-languages')||'null');if(Array.isArray(savedAudio))document.querySelectorAll('.prefgroup input').forEach(x=>x.checked=savedAudio.includes(x.value));document.querySelectorAll('.prefgroup input').forEach(x=>x.addEventListener('change',()=>localStorage.setItem('pisteurr.mock.audio-languages',JSON.stringify([...document.querySelectorAll('.prefgroup input:checked')].map(y=>y.value)))));
+Object.assign(t.fr,{legend:"Langues audio et sous-titres à présélectionner",unknownLanguage:'Langue inconnue',help:"Seules les langues cochées sont présélectionnées à la prochaine ouverture. Liste vide : aucune piste audio ni de sous-titres cochée."});Object.assign(t.en,{legend:"Audio and subtitle languages to preselect",unknownLanguage:'Unknown language',help:"Only checked languages are preselected for the next file. An empty list selects no audio or subtitle tracks."});Object.assign(t.de,{legend:"Sprachen für Audio und Untertitel vorauswählen",unknownLanguage:'Unbekannte Sprache',help:"Nur markierte Sprachen werden für die nächste Datei ausgewählt. Eine leere Liste wählt keine Audio- oder Untertitelspur aus."});Object.assign(t.es,{legend:"Idiomas de audio y subtítulos para preseleccionar",unknownLanguage:'Idioma desconocido',help:"Solo se preseleccionan los idiomas marcados al abrir el siguiente archivo. Una lista vacía no selecciona pistas de audio ni subtítulos."});const locale=document.getElementById('locale'),settings=document.getElementById('settings'),detection=document.getElementById('detection');function setLocale(value){document.documentElement.lang=value;localStorage.setItem('pisteurr.mock.locale',value);document.getElementById('settings-title').textContent=t[value].prefs;document.getElementById('settings-toggle').textContent=t[value].prefs;document.getElementById('detect').textContent=t[value].detect;document.getElementById('settings-close').setAttribute('aria-label',t[value].close);document.getElementById('preference-help').textContent=t[value].help;document.getElementById('preference-legend').textContent=t[value].legend;document.querySelector('.prefgroup input[value="und"]').parentElement.lastChild.textContent=' '+t[value].unknownLanguage}locale.value=localStorage.getItem('pisteurr.mock.locale')||'fr';setLocale(locale.value);locale.addEventListener('change',()=>setLocale(locale.value));document.getElementById('settings-toggle').onclick=()=>settings.classList.toggle('hidden');document.getElementById('settings-close').onclick=()=>settings.classList.add('hidden');document.getElementById('detect').onclick=()=>{detection.className='result';detection.textContent=t[locale.value].running;setTimeout(()=>{detection.innerHTML='';const span=document.createElement('span');span.textContent=t[locale.value].proposal;const confirm=document.createElement('button');confirm.type='button';confirm.textContent=t[locale.value].confirm;confirm.style.marginLeft='8px';confirm.onclick=()=>{let preferred=[];try{const stored=JSON.parse(localStorage.getItem('pisteurr.mock.track-languages')||'[]');if(Array.isArray(stored))preferred=stored}catch{}const track=document.getElementById('unknown-track');track.dataset.language='fre';track.closest('.track').querySelector('.trackinfo strong').textContent='Français';track.checked=preferred.some(value=>['fr','fra','fre'].includes(String(value).toLowerCase()));detection.textContent=t[locale.value].confirmed};detection.append(span,document.createElement('br'),confirm)},700)};document.getElementById('keep-unknown').onclick=()=>{detection.className='result warning';detection.textContent=t[locale.value].unknown};const savedAudio=JSON.parse(localStorage.getItem('pisteurr.mock.track-languages')||'null');if(Array.isArray(savedAudio))document.querySelectorAll('.prefgroup input').forEach(x=>x.checked=savedAudio.includes(x.value));document.querySelectorAll('.prefgroup input').forEach(x=>x.addEventListener('change',()=>localStorage.setItem('pisteurr.mock.track-languages',JSON.stringify([...document.querySelectorAll('.prefgroup input:checked')].map(y=>y.value)))));
+</script>
+<script>
+(() => {
+  const C = {en:'eng',eng:'eng',fr:'fra',fra:'fra',fre:'fra',de:'deu',deu:'deu',ger:'deu',es:'spa',spa:'spa',und:'und'};
+  const canon = value => C[value] || value;
+  const applyPreferences = () => {
+    const saved = JSON.parse(localStorage.getItem('pisteurr.mock.track-languages') || '[]').map(canon);
+    for (const input of document.querySelectorAll('[data-language], [data-subtitle-language]')) {
+      input.checked = saved.includes(canon(input.dataset.language ?? input.dataset.subtitleLanguage));
+    }
+  };
+  const title = document.getElementById('settings-title');
+  const toggle = document.getElementById('settings-toggle');
+  toggle.onclick = () => {
+    if (!settings.classList.toggle('hidden')) title.focus();
+  };
+  document.getElementById('settings-close').onclick = () => {
+    settings.classList.add('hidden');
+    toggle.focus();
+  };
+  document.addEventListener('DOMContentLoaded', applyPreferences);
+  document.getElementById('apply-next-file').addEventListener('click', applyPreferences);
+})();
 </script>
 <script>
 document.getElementById('prepare-preview').addEventListener('click', event => {
@@ -35,43 +90,123 @@ document.getElementById('prepare-preview').addEventListener('click', event => {
 (() => {
   const name = document.getElementById('output-name');
   const start = document.getElementById('start');
-  const collision = document.getElementById('collision-status');
+  const dialog = document.getElementById('replacement-dialog');
+  const target = document.getElementById('replacement-target');
+  let existingName;
   const publication = document.getElementById('publish-status');
   const job = document.getElementById('job');
   const ext = () => document.querySelector('input[name="format"]:checked').value;
+  const boxes = [...document.querySelectorAll('[data-mkv-only]')];
+  const audio = [...document.querySelectorAll('.track input[type="checkbox"]')];
+  const compatibility = document.getElementById('compatibility-status');
+  const firstConflictText = document.getElementById('first-conflict');
+  const focusFirst = document.getElementById('focus-first-conflict');
+  const incompatible = () => ext() !== 'mkv';
+  const firstConflict = () => boxes.find(box => incompatible() && box.checked);
+
+  for (const box of boxes) {
+    const note = document.createElement('p');
+    note.id = box.id + '-note';
+    note.className = 'compatibility-note';
+    box.closest('label').after(note);
+    box.addEventListener('click', event => {
+      if (box.getAttribute('aria-disabled') === 'true') event.preventDefault();
+    });
+  }
+
+  function refreshCompatibility() {
+    const bad = incompatible();
+    for (const box of boxes) {
+      const mode = box.dataset.mkvOnly === 'copy' ? 'Copie' : box.dataset.mkvOnly;
+      const note = document.getElementById(box.id + '-note');
+      if (bad) box.setAttribute('aria-describedby', note.id);
+      else box.removeAttribute('aria-describedby');
+      if (bad && !box.checked) box.setAttribute('aria-disabled', 'true');
+      else box.removeAttribute('aria-disabled');
+      note.hidden = !bad;
+      note.classList.toggle('is-conflict', bad && box.checked);
+      note.textContent = box.checked
+        ? mode + ' incompatible avec MP4. Décochez ce choix ou choisissez MKV.'
+        : mode + ' indisponible en MP4. Format compatible · MKV.';
+      if (box.id === 'french-track' && box.checked) {
+        note.textContent += ' Versions disponibles · AAC, AC-3.';
+      }
+    }
+    const first = firstConflict();
+    compatibility.hidden = !first;
+    firstConflictText.textContent = first
+      ? 'Premier conflit sur la piste ' + first.dataset.track + ' · ' +
+        (first.dataset.mkvOnly === 'copy' ? 'Copie' : first.dataset.mkvOnly) + '.'
+      : '';
+    start.disabled = !publication.hidden || Boolean(first);
+    document.getElementById('audio-outputs').textContent = audio.filter(box => box.checked).length;
+  }
+
+  focusFirst.addEventListener('click', () => firstConflict()?.focus());
+  document.querySelector('.shell').addEventListener('change', refreshCompatibility);
+  document.addEventListener('DOMContentLoaded', refreshCompatibility);
+  document.getElementById('apply-next-file').addEventListener('click', refreshCompatibility);
+  document.getElementById('compatibility-example').addEventListener('click', () => {
+    document.querySelector('input[name="format"][value="mkv"]').checked = true;
+    name.value = 'Exemple TrueHD + PGS-ACCRA.mkv';
+    for (const box of [...audio, ...document.querySelectorAll('[data-subtitle-language]')]) {
+      box.checked = box.id === 'french-track' || box.id === 'pgs-track';
+    }
+    refreshCompatibility();
+  });
+
   document.querySelectorAll('input[name="format"]').forEach(radio => radio.addEventListener('change', () => {
     const oldExtension = /\.[^.]+$/.exec(name.value)?.[0] || '';
     const stem = oldExtension ? name.value.slice(0, -oldExtension.length) : name.value;
     name.value = stem + '.' + ext();
   }));
   document.getElementById('simulate-collision').addEventListener('click', () => {
-    collision.hidden = false;
-    collision.classList.remove('hidden');
-    collision.focus();
+    existingName = name.value;
+    showJob('Simulation : « ' + existingName + ' » existe dans ce dossier. Lancez la création pour afficher la confirmation.');
   });
-  document.getElementById('rename-output').addEventListener('click', () => {
-    collision.hidden = true;
-    collision.classList.add('hidden');
-    name.focus();
-    name.select();
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'replace') {
+      simulateJob(true);
+    } else {
+      name.focus();
+      name.select();
+    }
   });
   document.getElementById('simulate-unavailable').addEventListener('click', () => {
     publication.hidden = false;
     publication.classList.remove('hidden');
-    start.disabled = true;
+    refreshCompatibility();
     publication.focus();
   });
   document.getElementById('reset-publish').addEventListener('click', () => {
     publication.hidden = true;
     publication.classList.add('hidden');
-    start.disabled = false;
-    start.focus();
+    refreshCompatibility();
+    (start.disabled ? focusFirst : start).focus();
   });
-  start.addEventListener('click', () => {
-    job.hidden = false;
+  function showJob(message, error = false) {
     job.classList.remove('hidden');
-    job.textContent = 'Simulation : la copie « ' + name.value + ' » sera enregistrée dans Médiathèque › Films. Aucun fichier réel n’est créé.';
+    job.classList.toggle('warning', error);
+    job.textContent = message;
     job.focus();
+  }
+  function simulateJob(replace) {
+    if (document.getElementById('simulate-write-error').checked) {
+      showJob('Simulation : le volume de sortie est plein. Aucun fichier partiel n’a été publié.' +
+        (replace ? ' Le fichier existant est intact.' : ''), true);
+    } else {
+      showJob('Simulation : « ' + name.value + ' » ' + (replace ? 'a été remplacé.' : 'a été créé.'));
+    }
+  }
+  start.addEventListener('click', () => {
+    if (existingName === name.value) {
+      job.classList.add('hidden');
+      dialog.returnValue = '';
+      target.textContent = document.getElementById('destination-path').textContent + ' / ' + existingName;
+      dialog.showModal();
+    } else {
+      simulateJob(false);
+    }
   });
 })();
 </script>

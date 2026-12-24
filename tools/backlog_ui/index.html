@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Planifier les releases et gérer les stories du backlog de Pisteurr.">
+  <title>Backlog Pisteurr</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/client.js" defer></script>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-inner">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand">Pisteurr</span>
+      <span class="app-location">Backlog du dépôt</span>
+      <span id="save-status" class="save-status" role="status">Connexion…</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <h1>Backlog Pisteurr</h1>
+        <p>Déplace les stories entre les releases ou ouvre une fiche pour la modifier.</p>
+      </div>
+      <div class="page-actions">
+        <button id="open-export" class="button" type="button" disabled>Exporter</button>
+        <button id="new-story" class="button primary" type="button" disabled><span aria-hidden="true">+</span> Nouvelle story</button>
+      </div>
+    </div>
+
+    <div class="board-shell">
+      <div class="toolbar">
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Rechercher une story</span>
+          <input id="search" type="search" placeholder="Rechercher une story…" autocomplete="off">
+        </label>
+        <label class="status-filter">
+          <span class="visually-hidden">Filtrer par état</span>
+          <select id="status-filter"><option value="">Tous les états</option></select>
+        </label>
+        <span id="board-count" class="board-count" aria-live="polite"></span>
+        <button id="refresh-board" class="button link-button" type="button" disabled>Actualiser</button>
+        <button id="new-release" class="button link-button" type="button" disabled><span aria-hidden="true">+</span> Release</button>
+      </div>
+      <div id="board-error" class="board-error" hidden>
+        <p id="board-error-text"></p>
+        <button id="retry" class="button" type="button">Actualiser</button>
+      </div>
+      <div class="board-scroll" aria-label="Carte du backlog">
+        <div id="board" class="board" aria-busy="true">
+          <p class="loading">Chargement du backlog…</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="story-dialog" class="drawer" aria-labelledby="story-heading">
+    <form id="story-form" class="story-form">
+      <header class="dialog-header">
+        <div>
+          <p id="story-id" class="story-id"></p>
+          <h2 id="story-heading">Nouvelle story</h2>
+        </div>
+        <button class="button close-button" type="button" data-close aria-label="Fermer la fiche">×</button>
+      </header>
+      <div id="story-fields" class="dialog-body">
+        <section id="story-merge" class="merge-notice" aria-labelledby="story-merge-title" hidden>
+          <h3 id="story-merge-title">Champs à vérifier</h3>
+          <p>La fiche affiche les valeurs du dépôt pour ces champs. Choisis les modifications que tu veux reprendre.</p>
+          <div id="story-merge-fields"></div>
+        </section>
+        <label>Titre<input id="story-title" name="title" type="text" required maxlength="180" placeholder="Ex. Identifier le profil vidéo"></label>
+        <div class="form-grid">
+          <label>Release<select id="story-release" name="release"></select></label>
+          <label>Domaine<select id="story-domain" name="domain"></select></label>
+          <label>État<select id="story-status" name="status"></select></label>
+          <label>Priorité<select name="priority" required>
+            <option>P1</option><option selected>P2</option><option>P3</option>
+          </select></label>
+        </div>
+        <label>User story<textarea name="description" rows="3" required maxlength="12000" placeholder="En tant que…, je veux…"></textarea></label>
+        <label>Objectif<textarea name="goal" rows="2" maxlength="12000" placeholder="Quel résultat la story doit-elle produire ?"></textarea></label>
+        <fieldset class="criteria-editor" aria-describedby="criteria-help">
+          <legend>Critères d’acceptation</legend>
+          <p id="criteria-help" class="field-help">Un scénario par boîte. Écris un titre, puis les lignes Given, When et Then.</p>
+          <div id="story-criteria-list" class="criteria-list"></div>
+          <div class="criteria-actions">
+            <button id="add-story-criterion" class="button" type="button">Ajouter un critère</button>
+            <button id="clear-story-criteria" class="button link-button" type="button" hidden>Tout retirer</button>
+          </div>
+        </fieldset>
+        <div class="form-field">
+          <label for="story-evidence">Preuves de validation</label>
+          <textarea id="story-evidence" name="evidence" rows="3" maxlength="12000" aria-describedby="evidence-help"></textarea>
+          <small id="evidence-help" class="field-help">Une preuve par ligne. Requises pour l’état Terminé.</small>
+        </div>
+        <details id="story-context" class="context" hidden>
+          <summary>Contexte du BLI</summary>
+          <div id="story-context-content"></div>
+        </details>
+      </div>
+      <footer class="dialog-footer">
+        <p id="story-error" class="form-error" role="alert" hidden></p>
+        <div class="footer-actions">
+          <button id="refresh-story" type="button" class="button" hidden>Charger la dernière version</button>
+          <button id="copy-story" type="button" class="button" hidden>Copier pour Codex</button>
+          <button id="save-story" type="submit" class="button primary">Enregistrer</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="release-dialog" class="modal" aria-labelledby="release-heading">
+    <form id="release-form">
+      <header class="dialog-header">
+        <h2 id="release-heading">Nouvelle release</h2>
+        <button class="button close-button" type="button" data-close aria-label="Fermer">×</button>
+      </header>
+      <div class="dialog-body">
+        <label>Nom de la release<input name="name" type="text" required maxlength="40" placeholder="Ex. 1.4" autocomplete="off"></label>
+        <p id="release-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-footer">
+        <button type="submit" class="button primary">Créer la release</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="export-dialog" class="modal export-modal" aria-labelledby="export-heading">
+    <header class="dialog-header">
+      <h2 id="export-heading">Exporter pour Codex</h2>
+      <button class="button close-button" type="button" data-close aria-label="Fermer">×</button>
+    </header>
+    <div class="dialog-body">
+      <label id="export-scope">Périmètre<select id="export-release"></select></label>
+      <label>Markdown<textarea id="export-text" rows="12" readonly spellcheck="false"></textarea></label>
+      <p id="export-feedback" role="status" hidden></p>
+    </div>
+    <footer class="dialog-footer">
+      <div class="footer-actions">
+        <button id="download" type="button" class="button">Télécharger .md</button>
+        <button id="copy-export" type="button" class="button primary">Copier le Markdown</button>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
