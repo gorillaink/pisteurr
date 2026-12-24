@@ -48,6 +48,8 @@ DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 PROBE_TIMEOUT = 30
 PROBE_MAX_BYTES = 16 * 1024 * 1024
 AUDIO_EXCERPT_SECONDS = 20
+LIGHT_PROBE_TIMEOUT = 15
+LIGHT_PROBE_MAX_BYTES = 8 * 1024 * 1024
 WHISPER_BINARY = os.environ.get("PISTEUR_WHISPER_BIN", "/usr/local/bin/pisteurr-whisper-language-probe")
 WHISPER_MODEL = os.environ.get("PISTEUR_WHISPER_MODEL", "/opt/whisper/ggml-base.bin")
 WHISPER_TO_ISO639_2 = {
@@ -455,6 +457,112 @@ def probe(path, fd):
         "streams": streams,
         "chapters": chapters,
         "warnings": warnings,
+    }
+
+
+def resolution_label(width, height):
+    """Classify a video track the way a media library displays it."""
+    if width is None and height is None:
+        return None
+    if height is not None:
+        if height >= 2160:
+            return "4K"
+        return f"{height}p"
+    if width >= 3840:
+        return "4K"
+    return f"{width}p"
+
+
+def dynamic_range_label(stream, frames=()):
+    """Detect Dolby Vision, HDR10+, HDR10, HLG or SDR from the first video track."""
+    side_data_types = {
+        entry["side_data_type"].casefold()
+        for item in (stream, *frames)
+        for entry in item.get("side_data_list", [])
+        if isinstance(entry.get("side_data_type"), str)
+    }
+    if stream.get("codec_name") == "dvhe" or side_data_types & {
+        "dovi configuration record", "dolby vision metadata", "dolby vision rpu data",
+    }:
+        return "Dolby Vision"
+    if "hdr dynamic metadata smpte2094-40 (hdr10+)" in side_data_types:
+        return "HDR10+"
+    if stream.get("color_transfer") == "arib-std-b67":
+        return "HLG"
+    if (
+        stream.get("color_transfer") == "smpte2084"
+        or stream.get("color_primaries") == "bt2020"
+        or "mastering display metadata" in side_data_types
+    ):
+        return "HDR10"
+    if stream.get("color_transfer") or stream.get("color_primaries"):
+        # Color metadata is present but not one of the recognized HDR signatures.
+        return "SDR"
+    return None
+
+
+def light_probe(path, fd):
+    """Extract display metadata from the first video track with a bounded ffprobe call.
+
+    Returns {"resolution", "codec", "dynamic_range"}; values stay None when the
+    first video track does not state them, except dynamic_range which defaults to
+    "SDR" for any video track without an HDR signature. Never raises: a failure
+    is reported as unknown metadata so the caller can retry later.
+    """
+    command = [
+        "ffprobe", "-v", "error", "-threads", "1", *input_options(path, fd),
+        # HDR10+ is typically carried on frames. Sample the opening packets.
+        "-select_streams", "v:0", "-read_intervals", "%+#32",
+        "-show_entries", "stream=codec_name,width,height,color_transfer,color_primaries:"
+        "stream_side_data_list:frame_side_data_list",
+        "-of", "json",
+    ]
+    content = bytearray()
+    deadline = time.monotonic() + LIGHT_PROBE_TIMEOUT
+    try:
+        with subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, pass_fds=(fd,),
+        ) as process:
+            try:
+                with selectors.DefaultSelector() as selector:
+                    selector.register(process.stdout, selectors.EVENT_READ)
+                    while True:
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0 or not selector.select(remaining):
+                            raise TimeoutError
+                        chunk = os.read(process.stdout.fileno(), 16 * 1024)
+                        if not chunk:
+                            break
+                        content.extend(chunk)
+                        if len(content) > LIGHT_PROBE_MAX_BYTES:
+                            raise ValueError
+                if process.wait(timeout=max(0, deadline - time.monotonic())) != 0:
+                    raise ValueError
+            finally:
+                if process.poll() is None:
+                    process.kill()
+        data = json.loads(content)
+        streams = data.get("streams") or []
+    except (OSError, TimeoutError, ValueError, UnicodeError):
+        # A failed or truncated probe simply means the metadata is unknown.
+        return {"resolution": None, "codec": None, "dynamic_range": None}
+    if not streams or not isinstance(streams[0], dict):
+        return {"resolution": None, "codec": None, "dynamic_range": None}
+    stream = streams[0]
+
+    def dimension(key):
+        value = stream.get(key)
+        return value if isinstance(value, int) and value > 0 else None
+
+    codec = stream.get("codec_name")
+    if not isinstance(codec, str) or not codec or codec == "unknown":
+        codec = None
+    return {
+        "resolution": resolution_label(dimension("width"), dimension("height")),
+        "codec": codec,
+        # A video track without HDR signatures is standard dynamic range by default.
+        "dynamic_range": dynamic_range_label(stream, data.get("frames") or []) or "SDR",
     }
 
 

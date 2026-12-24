@@ -1,0 +1,126 @@
+{
+  "id": "BLI-003",
+  "title": "Ajouter des variantes audio et aider à identifier les langues",
+  "queue": "next",
+  "priority": "P1",
+  "status": "done",
+  "rank": 3,
+  "areas": [
+    "audio",
+    "langues",
+    "préférences"
+  ],
+  "source": "Périmètre historique des variantes audio et de la détection locale",
+  "sourceRefs": [
+    "docs/backlog/BLI-003.md",
+    "docs/QA.md",
+    "docs/bli-implementation-progress.md"
+  ],
+  "summary": "Conserver l’audio original et ajouter des variantes compatibles, retenir les préférences par navigateur et proposer une langue à confirmer.",
+  "inScope": [
+    "Copie audio indépendante des variantes AAC, AC-3 et Opus. Interface fr/en/de/es, préférences audio et assistance locale pour les pistes non renseignées."
+  ],
+  "outOfScope": [
+    "Correctif de lecture des extraits et évaluation comparative de la détection, traités par BLI-006 et BLI-008."
+  ],
+  "dependencies": [
+    "BLI-001",
+    "BLI-002"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Plusieurs sorties audio",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une piste E-AC-3 compatible"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur choisit sa copie et des variantes admissibles"
+        },
+        {
+          "keyword": "Then",
+          "text": "la sortie contient les flux sélectionnés avec leurs titres et leurs langues."
+        }
+      ]
+    },
+    {
+      "scenario": "Suggestion locale",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une piste sans langue renseignée"
+        },
+        {
+          "keyword": "When",
+          "text": "Whisper propose une langue"
+        },
+        {
+          "keyword": "Then",
+          "text": "la sélection reste inchangée jusqu’à confirmation explicite."
+        }
+      ]
+    },
+    {
+      "scenario": "Préférences audio par défaut",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "aucune préférence audio n’est enregistrée ou la liste est vide"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur ouvre une source contenant des pistes audio de langues différentes ou inconnues"
+        },
+        {
+          "keyword": "Then",
+          "text": "toutes les pistes audio commencent cochées et les sous-titres restent décochés"
+        }
+      ]
+    },
+    {
+      "scenario": "Préférences audio explicites",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une ou plusieurs langues préférées sont enregistrées"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur modifie les préférences puis inspecte le fichier suivant"
+        },
+        {
+          "keyword": "Then",
+          "text": "seules les pistes audio de ces langues commencent cochées; les alias ISO 639 comme fr, fra et fre correspondent; une piste inconnue ne correspond qu’à und"
+        }
+      ]
+    },
+    {
+      "scenario": "Préférences sans effet sur la source ouverte",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une source est ouverte et ses pistes sont sélectionnées"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur change ses préférences audio"
+        },
+        {
+          "keyword": "Then",
+          "text": "les sélections actuelles restent inchangées jusqu’à l’inspection d’une autre source"
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Recettes synthétiques et Docker documentées pour le périmètre historique."
+  ],
+  "evidence": [
+    "Variantes, conservation des flux et parcours navigateur consignés dans docs/QA.md.",
+    "Le 12 décembre 2026, tests/test_i18n_preferences.cjs passe 9/9; le parcours de préférences sans filtre, avec français, avec und et sans effet sur la source ouverte a été vérifié dans Chromium avec l’application et les fixtures isolées.",
+    "CI 48907202324 pour la détection Docker sur un échantillon vocal anglais. Cette preuve porte sur le fonctionnement de la chaîne."
+  ],
+  "archivedIn": "2026-12"
+}

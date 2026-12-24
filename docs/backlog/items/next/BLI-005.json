@@ -1,0 +1,92 @@
+{
+  "id": "BLI-005",
+  "title": "Limiter les droits Docker aux dossiers publiables",
+  "queue": "next",
+  "priority": "P1",
+  "status": "in_progress",
+  "rank": 5,
+  "areas": [
+    "docker",
+    "droits",
+    "exploitation"
+  ],
+  "source": "Product brief, garanties produit et racines de publication",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "docs/CONFIGURATION-DOCKER.md",
+    "docs/ARCHITECTURE.md"
+  ],
+  "summary": "En tant qu’exploitant, je veux choisir explicitement où Pisteurr peut créer ses copies pour limiter les droits d’écriture sur la médiathèque.",
+  "inScope": [
+    "Conserver les montages de lecture indépendants. Monter en écriture uniquement les racines de publication configurées et isoler l’espace de travail temporaire.",
+    "Aligner les valeurs d’exemple, Compose, Docker CLI et le guide de migration de la sortie dédiée vers ACCRA."
+  ],
+  "outOfScope": [
+    "Choix et activation des dossiers réels sur le NAS, traités dans BLI-009."
+  ],
+  "dependencies": [
+    "BLI-002"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Configuration par défaut",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une installation avec les paramètres d’exemple et sans racine de publication"
+        },
+        {
+          "keyword": "When",
+          "text": "l’exploitant examine les montages et ouvre la médiathèque"
+        },
+        {
+          "keyword": "Then",
+          "text": "les bibliothèques sont lisibles et aucune racine vidéo n’est montée en écriture."
+        }
+      ]
+    },
+    {
+      "scenario": "Périmètre d’écriture restreint",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une racine de publication de recette sous une bibliothèque et un dossier temporaire distinct"
+        },
+        {
+          "keyword": "When",
+          "text": "l’exploitant prépare Compose et Docker CLI"
+        },
+        {
+          "keyword": "Then",
+          "text": "les deux configurations accordent l’écriture à la racine sélectionnée et à l’espace de travail prévu, et conservent les autres sources en lecture seule."
+        }
+      ]
+    },
+    {
+      "scenario": "Configuration invalide",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un chemin manquant ou une racine de publication hors de la bibliothèque correspondante"
+        },
+        {
+          "keyword": "When",
+          "text": "l’exploitant prépare le lancement"
+        },
+        {
+          "keyword": "Then",
+          "text": "la configuration échoue avec une cause exploitable, sans création automatique du répertoire ni remplacement du service."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Configurations Compose et CLI, dry-run et rollback vérifiés en environnement isolé.",
+    "Documentation des variables et migration cohérentes avec la version candidate. Revue QA distincte consignée dans docs/bli-implementation-progress.md."
+  ],
+  "notes": [
+    "Les variables hôte PUBLISH_* et TEMP_DIR doivent être traduites en montages et en paramètres du conteneur PISTE_PUBLISH, PISTE_TEMP et PISTE_PUBLISH_<BIBLIOTHÈQUE>_REL.",
+    "La configuration ACCRA est en cours de modification dans la copie de travail. La recette doit confirmer le fonctionnement avec zéro racine ou une sélection partielle, et la parité entre Compose et Docker CLI."
+  ],
+  "evidence": []
+}

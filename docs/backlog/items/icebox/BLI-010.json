@@ -1,0 +1,50 @@
+{
+  "id": "BLI-010",
+  "title": "Évaluer l’intérêt du traitement par lot",
+  "queue": "icebox",
+  "priority": "P3",
+  "status": "parked",
+  "rank": 10,
+  "areas": [
+    "découverte",
+    "productivité"
+  ],
+  "source": "Hypothèse d’usage unitaire du brief",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "docs/backlog/BLI-001.md"
+  ],
+  "summary": "Déterminer si la répétition du parcours sur plusieurs vidéos justifie d’étudier une fonctionnalité de traitement par lot.",
+  "inScope": [
+    "Décision produit conditionnée à l’observation d’un usage récurrent sur plusieurs fichiers."
+  ],
+  "outOfScope": [
+    "Développement d’une file de travaux, automatisation ou traitement multiple dans le périmètre actuel."
+  ],
+  "dependencies": [
+    "BLI-007"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Décision étayée",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "des observations du parcours unitaire et un retour sur la fréquence des séries de fichiers"
+        },
+        {
+          "keyword": "When",
+          "text": "le responsable produit réexamine l’idée"
+        },
+        {
+          "keyword": "Then",
+          "text": "il consigne la décision de conserver le parcours unitaire ou de cadrer un BLI distinct, avec l’observation qui la motive."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Décision produit explicite et trace vers les observations."
+  ],
+  "evidence": []
+}

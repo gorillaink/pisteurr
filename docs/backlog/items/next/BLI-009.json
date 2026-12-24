@@ -1,0 +1,73 @@
+{
+  "id": "BLI-009",
+  "title": "Mettre en service la version ACCRA sur PluckyPuffin",
+  "queue": "next",
+  "priority": "P1",
+  "status": "blocked",
+  "rank": 8,
+  "areas": [
+    "livraison",
+    "exploitation"
+  ],
+  "source": "Product brief et mandat de mise en service",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "AGENTS.md",
+    "docs/CONFIGURATION-DOCKER.md",
+    "docs/QA.md"
+  ],
+  "summary": "En tant qu’exploitant, je veux activer la version validée avec les seuls dossiers approuvés et pouvoir revenir à la version précédente.",
+  "inScope": [
+    "Consigner la version candidate, les dossiers autorisés, les résultats de recette, le plan de retour arrière et l’autorisation humaine requise par le mandat.",
+    "Après autorisation, vérifier le service, les montages et la configuration active. Conserver la possibilité de reprendre la version précédente."
+  ],
+  "outOfScope": [
+    "Conversion de médias réels pour la recette de mise en service."
+  ],
+  "dependencies": [
+    "BLI-007"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Décision de mise en service",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "la version candidate, les résultats des trois essais et la configuration proposée"
+        },
+        {
+          "keyword": "When",
+          "text": "l’exploitant examine le passage sur PluckyPuffin"
+        },
+        {
+          "keyword": "Then",
+          "text": "l’autorisation et les dossiers retenus sont consignés avant le basculement."
+        }
+      ]
+    },
+    {
+      "scenario": "Contrôle après basculement",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "l’autorisation et la configuration validées"
+        },
+        {
+          "keyword": "When",
+          "text": "le conteneur est mis à jour"
+        },
+        {
+          "keyword": "Then",
+          "text": "le contrôle de santé passe et les montages observés correspondent aux seuls dossiers autorisés. En cas d’échec, le retour arrière prévu est exécuté."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Commit et résultat de mise en service observés, contrôles et retour arrière consignés dans docs/bli-implementation-progress.md. Aucune clôture sur la seule présence du code."
+  ],
+  "openQuestions": [
+    "Quelles racines de publication seront approuvées pour l’usage réel ?"
+  ],
+  "evidence": []
+}

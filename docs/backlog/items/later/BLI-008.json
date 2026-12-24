@@ -1,0 +1,69 @@
+{
+  "id": "BLI-008",
+  "title": "Évaluer les suggestions de langue sur des pistes variées",
+  "queue": "later",
+  "priority": "P2",
+  "status": "ready",
+  "rank": 9,
+  "areas": [
+    "audio",
+    "whisper",
+    "validation-produit"
+  ],
+  "source": "Product brief, validation de l’aide à la détection",
+  "sourceRefs": [
+    "docs/PRODUCT-BRIEF.md",
+    "docs/backlog/BLI-003.md",
+    "docs/QA.md"
+  ],
+  "summary": "En tant que responsable produit, je veux savoir quand la suggestion locale aide à décider et quand écouter l’extrait reste nécessaire.",
+  "inScope": [
+    "Mesurer le comportement sur des extraits de parole, de silence, de musique et de dialogues multilingues dont le résultat attendu est connu. Faire tourner les essais localement."
+  ],
+  "outOfScope": [
+    "Automatisation de la sélection, changement de modèle ou envoi d’extraits vers un service externe."
+  ],
+  "dependencies": [
+    "BLI-003"
+  ],
+  "acceptanceCriteria": [
+    {
+      "scenario": "Précision et abstention",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "un corpus de recette autorisé, annoté par type et langue attendue"
+        },
+        {
+          "keyword": "When",
+          "text": "le modèle analyse les échantillons"
+        },
+        {
+          "keyword": "Then",
+          "text": "le rapport compte les propositions correctes, erronées et les abstentions, avec les effectifs par catégorie."
+        }
+      ]
+    },
+    {
+      "scenario": "Confirmation explicite",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "une piste reçoit une suggestion erronée ou incertaine"
+        },
+        {
+          "keyword": "When",
+          "text": "l’utilisateur la laisse inconnue"
+        },
+        {
+          "keyword": "Then",
+          "text": "la suggestion seule ne change pas la sélection des pistes."
+        }
+      ]
+    }
+  ],
+  "definitionOfDone": [
+    "Résultats liés au corpus de recette et à la version du modèle. Synthèse des cas où la suggestion peut induire en erreur."
+  ],
+  "evidence": []
+}

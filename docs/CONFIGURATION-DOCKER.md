@@ -31,6 +31,8 @@ Compose refuse de créer automatiquement un dossier source, publication ou trava
 
 ## Mise en place
 
+Pour une livraison de version, suivre le [runbook de déploiement Unraid](DEPLOYMENT-UNRAID.md), qui précise la sélection du `merged_sha`, le prévol, le build distant et le healthcheck. Les commandes ci-dessous ne remplacent pas ses contrôles de SHA et de checkout propre.
+
 Depuis Mombasa, dans une copie propre du dépôt :
 
 ```bash
@@ -56,9 +58,9 @@ Pour consulter : `docker logs --follow pisteurr`. L’arrêt manuel utilise `doc
 - Les sources sont huit bind mounts indépendants en lecture seule. `downloads`, `incomplete`, `nextcloud`, `photos`, `music` et `transcode` ne sont pas inclus par défaut.
 - Chaque `PUBLISH_*` est un bind mount RW explicite sous `/media/publish/<bibliothèque>`. Les sources restent montées séparément en lecture seule. Aucun accès RW global n’est accordé à `/mnt/user/data`.
 - `TEMP_DIR` est monté sous `/work` et doit être accessible à PUID/PGID. Il ne doit pas être une source ni une racine de publication. Les traitements peuvent consommer la taille du fichier produit, puis le copier dans le dossier source si les systèmes de fichiers diffèrent.
-- La publication finale utilise un temporaire caché créé exclusivement dans le dossier destination et une opération atomique sans remplacement; le système de fichiers de destination doit prendre en charge les liens physiques.
+- La publication finale utilise un temporaire caché créé dans le dossier de destination. Le système de fichiers de destination doit prendre en charge les liens physiques pour créer une sortie, ainsi que le renommage atomique pour remplacer une sortie après confirmation.
 - Le conteneur utilise un utilisateur non privilégié, un rootfs en lecture seule, `no-new-privileges`, aucune capability Linux et un tmpfs `/tmp` de 32 Mio.
-- Le preview actif utilise huit sources en lecture seule, un bind persistant `/mnt/user/output` et le port loopback via tunnel SSH. Il est lancé avec Docker CLI car le moteur Docker de PluckyPuffin ne dispose pas actuellement de `docker compose`. `scripts/deploy-to-unraid.sh` transfère les versions depuis Mombasa, puis `scripts/deploy-unraid.sh` prend en charge la migration et les mises à jour sur ce NAS.
+- Le service sur PluckyPuffin utilise huit sources en lecture seule, un dossier de publication sous Movies et un dossier de travail séparé. Il reste accessible sur le port loopback via tunnel SSH. `scripts/deploy-to-unraid.sh` transfère les versions depuis Mombasa et `scripts/deploy-unraid.sh` applique les mises à jour avec Docker CLI.
 
 La configuration Compose est validée par CI. Sur PluckyPuffin, le script CLI utilise les mêmes variables et protections ; aucune installation de Compose n’est nécessaire.
 
