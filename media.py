@@ -415,11 +415,14 @@ def probe(path, fd):
     data = read_probe(path, fd)
     streams = []
     warnings = []
+    video_track = None
     for entry in data.get("streams", []):
         kind = entry.get("codec_type", "unknown")
         disposition = entry.get("disposition", {})
         if disposition.get("attached_pic"):
             kind = "cover"
+        if kind == "video" and video_track is None:
+            video_track = entry
         index = entry["index"]
         codec = entry.get("codec_name", "unknown")
         tags = entry.get("tags", {})
@@ -449,14 +452,30 @@ def probe(path, fd):
         for chapter in data.get("chapters", [])
     ]
     duration = numeric_seconds(data.get("format", {}).get("duration"))
-    if not any(stream["type"] == "video" for stream in streams):
+    if video_track is None:
         warnings.append("Ce fichier ne contient aucune piste vidéo à conserver.")
+    resolution = None
+    video_codec = None
+    dynamic_range = None
+    if video_track is not None:
+        def dimension(key):
+            value = video_track.get(key)
+            return value if isinstance(value, int) and value > 0 else None
+
+        video_codec = video_track.get("codec_name")
+        if not isinstance(video_codec, str) or not video_codec or video_codec == "unknown":
+            video_codec = None
+        resolution = resolution_label(dimension("width"), dimension("height"))
+        dynamic_range = dynamic_range_label(video_track)
     return {
         "path": path,
         "duration": duration if duration and duration > 0 else None,
         "streams": streams,
         "chapters": chapters,
         "warnings": warnings,
+        "resolution": resolution,
+        "codec": video_codec,
+        "dynamic_range": dynamic_range,
     }
 
 

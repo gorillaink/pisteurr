@@ -194,6 +194,53 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .source { padding: 22px; }
 .source h2 { font-size: 23px; letter-spacing: -.03em; margin: 5px 0; overflow-wrap: anywhere; }
 .source p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Technical properties bar: sits between the file title block and the tracks
+   list. Shows pulsing skeletons while /api/probe is in flight, then pills. */
+.propsbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding: 12px 22px;
+}
+
+.propsbar .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.propsbar .skeleton {
+  display: inline-block;
+  width: 88px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+  animation: propsbar-shimmer 1.4s ease-in-out infinite;
+}
+.propsbar .skeleton:nth-of-type(1) { width: 62px; }
+.propsbar .skeleton:nth-of-type(2) { width: 92px; }
+.propsbar .skeleton:nth-of-type(3) { width: 54px; }
+
+@keyframes propsbar-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .propsbar .skeleton { animation: none; }
+}
+
 .section { padding: 20px 22px; border-top: 1px solid var(--line); }
 .sectiontitle { display: flex; gap: 10px; align-items: baseline; margin-bottom: 12px; }
 .sectiontitle h3 { font-size: 14px; margin: 0; }

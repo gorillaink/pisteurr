@@ -113,7 +113,13 @@ function createSandbox({ listing, metadataHandler, probeHandler }) {
   const elements = new Map();
   for (const id of IDS) elements.set(id, new StubElement(id === 'output-form' ? 'form' : 'div'));
   const outputForm = elements.get('output-form');
-  outputForm.elements = { format: [] };
+  // app.js reads outputForm.elements.namedItem("format") at load time (to bind
+  // the radios) and inside selectFile (to reset the container). Provide both
+  // the iterable and the assignable value used by the RadioNodeList contract.
+  outputForm.elements = {
+    format: [],
+    namedItem: (name) => (name === 'format' ? { value: 'mkv', forEach: () => {} } : null),
+  };
   const documentStub = {
     readyState: 'complete',
     getElementById: (id) => elements.get(id) || null,
@@ -195,7 +201,7 @@ function fileButtonFor(env, filePath) {
 
 const okJson = (payload) => ({ ok: true, status: 200, json: async () => payload });
 
-test('les fichiers vidéo sont envoyés à /api/files/metadata et la ligne secondaire apparaît', async () => {
+test('les fichiers vidéo reçoivent chemin et taille de /api/files/metadata, sans données techniques', async () => {
   const listing = { path: '', directories: ['movies'], files: ['A.mkv', 'B.MOV', 'c.txt'] };
   const env = createSandbox({ listing });
   await waitFor(() => fileButtons(env).length === 3, 'liste des fichiers');
@@ -206,14 +212,20 @@ test('les fichiers vidéo sont envoyés à /api/files/metadata et la ligne secon
   assert.ok(shimmer, 'shimmer absent pendant le chargement');
   assert.equal(shimmer.getAttribute('aria-hidden'), 'true');
 
+  // L’API de métadonnées allégée ne renvoie plus que path et size ; les détails
+  // techniques (résolution, codec, plage dynamique) viennent de /api/probe.
   env.pendingMetadata[0].resolve(okJson({ metadata: [
-    { path: 'A.mkv', resolution: '4K', codec: 'hevc', dynamic_range: 'Dolby Vision' },
-    { path: 'B.MOV', resolution: '1080p', codec: 'avc1', dynamic_range: null },
+    { path: 'A.mkv', size: 2684354560 }, // 2,50 GiO
+    { path: 'B.MOV', size: null },
   ] }));
-  await waitFor(() => fileButtonFor(env, 'A.mkv').querySelector('.filemeta').textContent === '4K · HEVC · Dolby Vision', 'ligne résolue A');
-  assert.equal(fileButtonFor(env, 'B.MOV').querySelector('.filemeta').textContent, '1080p · AVC1');
+  await waitFor(() => fileButtonFor(env, 'A.mkv').querySelector('.filemeta').textContent === '2.50 GB', 'ligne résolue A');
+  const metaB = fileButtonFor(env, 'B.MOV').querySelector('.filemeta');
+  assert.ok(metaB.hidden, 'ligne masquée quand la taille est inconnue');
   assert.equal(fileButtonFor(env, 'A.mkv').querySelector('.shimmer'), null);
   assert.equal(fileButtonFor(env, 'c.txt').querySelector('.filemeta'), null);
+  // Aucune donnée technique ne doit transiter par la réponse par lots.
+  const rows = env.elements.get('files').querySelectorAll('.filemeta');
+  assert.equal(rows.some((node) => /4K|HEVC|Dolby|1080p|AVC/i.test(node.textContent)), false);
 });
 
 test('au-delà de 200 fichiers, les demandes sont découpées en lots de 200', async () => {
@@ -245,24 +257,41 @@ test('en cas d’échec de l’API de métadonnées, le shimmer s’arrête', as
   assert.ok(meta.hidden, 'ligne masquée après échec');
 });
 
-test('la sélection englobe les deux lignes dans la même entrée cliquable', async () => {
+test('la sélection d’un fichier appelle /api/probe et affiche les détails dans la barre de propriétés', async () => {
   const listing = { path: '', directories: [], files: ['A.mkv'] };
   const env = createSandbox({
     listing,
     metadataHandler: () => Promise.resolve(okJson({ metadata: [
-      { path: 'A.mkv', resolution: '4K', codec: 'hevc', dynamic_range: 'SDR' },
+      { path: 'A.mkv', size: 5368709120 }, // 5,00 GiO
     ] })),
+    probeHandler: (url) => ({
+      path: new URLSearchParams(url.split('?')[1]).get('path'),
+      duration: 120,
+      resolution: '4K', codec: 'hevc', dynamic_range: 'Dolby Vision',
+      streams: [], chapters: [], warnings: [],
+      publication_directory: '', publication_available: true,
+    }),
   });
-  await waitFor(() => fileButtonFor(env, 'A.mkv').querySelector('.filemeta')?.textContent === '4K · HEVC · SDR', 'métadonnées résolues');
+  await waitFor(() => fileButtonFor(env, 'A.mkv').querySelector('.filemeta')?.textContent === '5.00 GB', 'taille résolue');
   const button = fileButtonFor(env, 'A.mkv');
   assert.equal(button.tagName, 'BUTTON');
   assert.equal(button.type, 'button');
   assert.ok(button.listeners.click?.length === 1, 'gestionnaire de clic preserved');
   button.listeners.click[0]();
   await waitFor(() => fileButtonFor(env, 'A.mkv').getAttribute('aria-current') === 'true', 'sélection');
-  const selected = fileButtonFor(env, 'A.mkv');
-  assert.equal(selected.querySelector('.filename').textContent, 'A.mkv');
-  assert.equal(selected.querySelector('.filemeta').textContent, '4K · HEVC · SDR');
+  assert.equal(fileButtonFor(env, 'A.mkv').querySelector('.filename').textContent, 'A.mkv');
+  // Les détails techniques ne viennent plus du lot : ils sont sondés à la sélection.
+  await waitFor(() => env.calls.some((call) => call.url.startsWith('/api/probe?')), 'sonde de sélection');
+  const probeUrl = env.calls.find((call) => call.url.startsWith('/api/probe?')).url;
+  assert.equal(new URLSearchParams(probeUrl.split('?')[1]).get('path'), 'A.mkv');
+  await waitFor(() => env.elements.get('tracks').querySelectorAll('.badge').length === 3, 'badges techniques');
+  const badges = env.elements.get('tracks').querySelectorAll('.badge').map((node) => node.textContent);
+  assert.deepEqual(badges, ['4K', 'HEVC', 'Dolby Vision']);
+  const bar = env.elements.get('tracks').querySelector('.propsbar');
+  assert.equal(bar.hidden, false);
+  assert.equal(bar.hasAttribute('aria-busy'), false);
+  assert.equal(env.elements.get('source-meta').textContent, 'A.mkv · 2 min');
+  assert.equal(env.elements.get('output-name').value, 'A-ACCRA.mkv');
 });
 
 test('dans un sous-dossier, les chemins demandés sont préfixés et les non-vidéos gardent leur rendu', async () => {
@@ -270,32 +299,36 @@ test('dans un sous-dossier, les chemins demandés sont préfixés et les non-vid
   const env = createSandbox({
     listing,
     metadataHandler: (body) => Promise.resolve(okJson({
-      metadata: body.paths.map((p) => ({ path: p, resolution: '1080p', codec: 'hevc', dynamic_range: 'HDR10' })),
+      metadata: body.paths.map((p) => ({ path: p, size: 805306368 })), // 0,75 GiO
     })),
   });
   await waitFor(() => fileButtons(env).length === 2, 'sous-dossier');
   await waitFor(() => env.calls.some((call) => call.url === '/api/files/metadata'), 'requête de métadonnées');
   const sent = JSON.parse(env.calls.find((call) => call.url === '/api/files/metadata').options.body).paths;
   assert.equal(sent.join(','), 'movies/film.mkv');
-  await waitFor(() => fileButtonFor(env, 'movies/film.mkv').querySelector('.filemeta')?.textContent === '1080p · HEVC · HDR10', 'ligne résolue');
+  await waitFor(() => fileButtonFor(env, 'movies/film.mkv').querySelector('.filemeta')?.textContent === '0.75 GB', 'ligne résolue');
   const note = fileButtonFor(env, 'movies/notes.txt');
   assert.equal(note.querySelector('.filemeta'), null);
   assert.equal(note.querySelector('.filepath').textContent, 'movies/notes.txt');
 });
 
-test('les valeurs manquantes sont ignorées et une ligne vide est masquée', async () => {
+test('une taille absente ou nulle masque la ligne secondaire sans toucher au nom', async () => {
   const listing = { path: '', directories: [], files: ['A.mkv', 'B.mkv'] };
   const env = createSandbox({
     listing,
     metadataHandler: () => Promise.resolve(okJson({ metadata: [
-      { path: 'A.mkv', resolution: null, codec: 'hevc', dynamic_range: 'SDR' },
-      { path: 'B.mkv', resolution: null, codec: null, dynamic_range: null },
+      { path: 'A.mkv' }, // taille inconnue : le champ est absent
+      { path: 'B.mkv', size: 0 },
     ] })),
   });
-  await waitFor(() => fileButtonFor(env, 'A.mkv').querySelector('.filemeta.resolved'), 'résolution A');
-  assert.equal(fileButtonFor(env, 'A.mkv').querySelector('.filemeta').textContent, 'HEVC · SDR');
-  const hidden = fileButtonFor(env, 'B.mkv').querySelector('.filemeta');
-  assert.ok(hidden.hidden, 'ligne vide masquée');
+  await waitFor(() => fileButtonFor(env, 'A.mkv').querySelector('.filemeta.resolved')
+    && fileButtonFor(env, 'B.mkv').querySelector('.filemeta.resolved'), 'métadonnées résolues');
+  const hiddenA = fileButtonFor(env, 'A.mkv').querySelector('.filemeta');
+  assert.ok(hiddenA.hidden, 'ligne masquée sans taille');
+  assert.equal(hiddenA.textContent, '');
+  const hiddenB = fileButtonFor(env, 'B.mkv').querySelector('.filemeta');
+  assert.ok(hiddenB.hidden, 'ligne vide masquée');
+  assert.equal(fileButtonFor(env, 'A.mkv').querySelector('.filename').textContent, 'A.mkv');
   assert.equal(fileButtonFor(env, 'B.mkv').querySelector('.filename').textContent, 'B.mkv');
 });
 
@@ -312,13 +345,13 @@ test('un dossier remplacé ignore la réponse de métadonnées périmée', async
   assert.ok(fileButtonFor(env, 'movies/B.mkv').querySelector('.shimmer'), 'shimmer de la nouvelle liste');
   // La réponse de l’ancien dossier arrive après la nouvelle : elle doit être ignorée.
   env.pendingMetadata[1].resolve(okJson({ metadata: [
-    { path: 'movies/B.mkv', resolution: '4K', codec: 'avc', dynamic_range: 'HLG' },
+    { path: 'movies/B.mkv', size: 4294967296 }, // 4,00 GiO
   ] }));
-  await waitFor(() => fileButtonFor(env, 'movies/B.mkv').querySelector('.filemeta')?.textContent === '4K · AVC · HLG', 'résolution B');
+  await waitFor(() => fileButtonFor(env, 'movies/B.mkv').querySelector('.filemeta')?.textContent === '4.00 GB', 'résolution B');
   env.pendingMetadata[0].resolve(okJson({ metadata: [
-    { path: 'A.mkv', resolution: '1080p', codec: 'hevc', dynamic_range: 'SDR' },
+    { path: 'A.mkv', size: 1073741824 }, // 1,00 GiO — réponse périmée
   ] }));
   await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.equal(fileButtonFor(env, 'movies/B.mkv').querySelector('.filemeta').textContent, '4K · AVC · HLG');
-  assert.equal(env.elements.get('files').querySelectorAll('.filemeta').filter((node) => node.textContent.includes('1080p')).length, 0);
+  assert.equal(fileButtonFor(env, 'movies/B.mkv').querySelector('.filemeta').textContent, '4.00 GB');
+  assert.equal(env.elements.get('files').querySelectorAll('.filemeta').filter((node) => node.textContent.includes('1.00 GB')).length, 0);
 });
