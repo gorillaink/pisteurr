@@ -7,12 +7,6 @@ const filesList = byId("files");
 const sourceTitle = byId("source-title");
 const sourceMeta = byId("source-meta");
 const tracksPanel = byId("tracks");
-// Technical properties bar: mounted as the first child of the tracks panel,
-// between the file title block and the tracks list. Its content is filled on
-// demand from /api/probe (see renderProperties).
-const propertiesBar = element("div", null, "propsbar");
-propertiesBar.hidden = true;
-propertiesBar.setAttribute("aria-label", "Propriétés techniques");
 const outputForm = /** @type {HTMLFormElement | null} */ (byId("output-form"));
 const outputControls = /** @type {HTMLFieldSetElement | null} */ (byId("output-controls"));
 const outputName = /** @type {HTMLInputElement | null} */ (byId("output-name"));
@@ -26,6 +20,7 @@ const outputSuffix = "-ACCRA";
 // The backend accepts at most this many paths per metadata batch (app.MAX_METADATA_PATHS).
 const metadataBatchLimit = 200;
 const videoExtensions = new Set(["mkv", "mp4", "mov"]);
+let fileMetaElements = new Map();
 
 const modeNames = { copy: "Copie", aac: "AAC", ac3: "AC-3", opus: "Opus" };
 const trackGroups = [
@@ -139,23 +134,6 @@ function codecLabel(codec) {
   return Object.hasOwn(codecLabels, key) ? codecLabels[key] : key.toUpperCase();
 }
 
-// Build the technical badges from a full /api/probe inspection. The backend may
-// state resolution and dynamic range directly; otherwise the codec is read from
-// the first ordinary video track. Unknown values simply produce no badge.
-function technicalBadges(info) {
-  const badges = [];
-  const video = (info.streams || []).find(ordinaryVideo);
-  const text = (value) => typeof value === "string" && value.trim() ? value.trim() : null;
-  const resolution = text(info.resolution);
-  const dynamicRange = text(info.dynamic_range);
-  const codec = text(info.codec) || (video ? video.codec : null);
-  if (resolution) badges.push(resolution);
-  const codecText = codecLabel(codec);
-  if (codecText) badges.push(codecText);
-  if (dynamicRange) badges.push(dynamicRange);
-  return badges;
-}
-
 function showText(node, value) {
   if (node.textContent !== PisteurrI18n.t(value)) PisteurrI18n.setText(node, value);
   node.hidden = !value;
@@ -165,6 +143,7 @@ function renderFiles() {
   const term = search.value.trim().toLocaleLowerCase(PisteurrI18n.locale);
   const visibleDirectories = directories.filter((name) => name.toLocaleLowerCase(PisteurrI18n.locale).includes(term));
   const visibleFiles = files.filter((name) => name.toLocaleLowerCase(PisteurrI18n.locale).includes(term));
+  fileMetaElements.clear();
   const buttons = visibleDirectories.map((name) => {
     const path = fileEntryPath(name);
     const button = element("button", null, "file folder");
@@ -195,6 +174,7 @@ function renderFiles() {
     if (isVideoFile(name)) {
       const entry = fileMetadata.get(path);
       const meta = element("span", null, "filemeta");
+      fileMetaElements.set(path, meta);
       if (entry) {
         const text = metadataLine(entry);
         meta.classList.add("resolved");
@@ -286,27 +266,20 @@ async function fetchFileMetadata(controller, paths) {
   metadataRequest = null;
   for (const outcome of settled) {
     if (outcome.status !== "fulfilled") continue;
-    for (const entry of outcome.value?.metadata || []) {
+    const metadata = outcome.value?.metadata || [];
+    for (const entry of metadata) {
       if (entry && typeof entry.path === "string") fileMetadata.set(entry.path, entry);
     }
+    applyFileMetadata(metadata);
   }
-  applyFileMetadata();
 }
 
-function applyFileMetadata() {
-  for (const button of filesList.querySelectorAll(".file[data-path]")) {
-    const meta = button.querySelector(".filemeta");
-    if (!meta || meta.classList.contains("resolved") || meta.hidden) continue;
-    const entry = fileMetadata.get(button.dataset.path);
-    if (!entry) {
-      // The batch finished without this entry: stop the shimmer instead of
-      // implying that the server is still working.
-      if (!metadataPending) {
-        meta.replaceChildren();
-        meta.hidden = true;
-      }
-      continue;
-    }
+function applyFileMetadata(newEntries = null) {
+  const entries = newEntries || fileMetadata.values();
+  for (const entry of entries) {
+    if (!entry || typeof entry.path !== "string") continue;
+    const meta = fileMetaElements.get(entry.path);
+    if (!meta || meta.classList.contains("resolved")) continue;
     const text = metadataLine(entry);
     meta.replaceChildren();
     meta.classList.add("resolved");
@@ -360,30 +333,6 @@ async function loadFiles(path = currentDirectory) {
   }
 }
 
-function showPropertiesLoading() {
-  propertiesBar.replaceChildren(
-    element("span", null, "skeleton"),
-    element("span", null, "skeleton"),
-    element("span", null, "skeleton"),
-  );
-  propertiesBar.hidden = false;
-  propertiesBar.setAttribute("aria-busy", "true");
-  tracksPanel.replaceChildren(propertiesBar);
-}
-
-function renderProperties() {
-  const badges = technicalBadges(inspected);
-  propertiesBar.removeAttribute("aria-busy");
-  propertiesBar.replaceChildren(...badges.map((label) => element("span", label, "badge")));
-  propertiesBar.hidden = !badges.length;
-}
-
-function hideProperties() {
-  propertiesBar.removeAttribute("aria-busy");
-  propertiesBar.replaceChildren();
-  propertiesBar.hidden = true;
-}
-
 async function selectFile(path) {
   if (chosenPath === path && (inspected || probeRequest)) {
     sourceTitle.focus();
@@ -399,10 +348,9 @@ async function selectFile(path) {
   renderFiles();
 
   PisteurrI18n.setText(sourceTitle, basename(path));
-  PisteurrI18n.setText(sourceMeta, path + " · Inspection en cours…");
+  PisteurrI18n.setText(sourceMeta, "Inspection en cours…");
   byId("back").hidden = false;
   byId("summary").hidden = true;
-  showPropertiesLoading();
   outputControls.disabled = true;
   outputName.value = "";
   byId("output-directory").hidden = true;
@@ -427,16 +375,14 @@ async function selectFile(path) {
       ? ""
       : PisteurrI18n.t(inspected.publication_error || "Cette source se trouve hors des dossiers configurés pour publication."));
     byId("publication-issue").hidden = Boolean(inspected.publication_available);
-    PisteurrI18n.setText(sourceMeta, path + " · " + durationLabel(inspected.duration));
-    renderProperties();
+    PisteurrI18n.setText(sourceMeta, durationLabel(inspected.duration));
     renderTracks();
     renderSummary();
     outputControls.disabled = false;
     validate();
   } catch (error) {
     if (probeRequest !== controller || controller.signal.aborted) return;
-    hideProperties();
-    PisteurrI18n.setText(sourceMeta, "Impossible d’inspecter « " + path + " ». " + error.message);
+    PisteurrI18n.setText(sourceMeta, "Impossible d’inspecter le fichier. " + error.message);
   } finally {
     if (probeRequest === controller) probeRequest = null;
   }
@@ -457,7 +403,13 @@ function createTrack(stream) {
   const { type, index, codec, language, title } = stream;
   const isVideo = type === "video";
   const description = isVideo ? "Piste vidéo" : languageName(language);
-  const details = [codec, PisteurrI18n.t("Piste") + " " + index, title, isVideo ? "Copie originale" : type === "audio" ? "Conserver l’original (copie)" : null].filter(Boolean).join(" · ");
+  const details = [
+    codecLabel(codec),
+    ...(isVideo ? [inspected.resolution, inspected.dynamic_range] : []),
+    PisteurrI18n.t("Piste") + " " + index,
+    title,
+    isVideo ? "Copie originale" : type === "audio" ? "Conserver l’original (copie)" : null,
+  ].filter(Boolean).join(" · ");
   const row = element("div", null, "track");
   const info = element("span", null, "trackinfo");
   info.append(element("strong", description), element("span", details));
@@ -474,9 +426,7 @@ function createTrack(stream) {
   } else {
     track.checkbox = element("input");
     track.checkbox.type = "checkbox";
-    track.checkbox.checked = type === "audio"
-      ? PisteurrI18n.matchLanguage(language)
-      : type === "subtitle" && PisteurrI18n.matchSubtitleLanguage(language);
+    track.checkbox.checked = (type === "audio" || type === "subtitle") && PisteurrI18n.matchLanguage(language);
     track.checkbox.setAttribute("aria-label", PisteurrI18n.t("Garder la piste") + " " + index + " · " + description + " · " + codec);
     const label = element("label", null, "track-label");
     label.append(track.checkbox, info);
@@ -640,8 +590,7 @@ function renderTracks() {
     if (!matching.length) section.append(element("p", "Aucune piste.", "small"));
     return section;
   });
-  // The technical properties bar stays mounted above the tracks list.
-  tracksPanel.replaceChildren(propertiesBar, ...sections);
+  tracksPanel.replaceChildren(...sections);
 }
 
 function disposeTrackPreviews() {
@@ -923,7 +872,15 @@ function resumeJob() {
   pollJob(id);
 }
 
-search.addEventListener("input", renderFiles);
+function debounce(fn, delay) {
+  let timeout;
+  return (...args) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => fn(...args), delay);
+  };
+}
+
+search.addEventListener("input", debounce(renderFiles, 150));
 const closeSettings = () => {
   byId("settings-panel").hidden = true;
   byId("settings-toggle").focus();
