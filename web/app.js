@@ -426,9 +426,7 @@ function createTrack(stream) {
   } else {
     track.checkbox = element("input");
     track.checkbox.type = "checkbox";
-    track.checkbox.checked = type === "audio"
-      ? PisteurrI18n.matchLanguage(language)
-      : type === "subtitle" && PisteurrI18n.matchSubtitleLanguage(language);
+    track.checkbox.checked = (type === "audio" || type === "subtitle") && PisteurrI18n.matchLanguage(language);
     track.checkbox.setAttribute("aria-label", PisteurrI18n.t("Garder la piste") + " " + index + " · " + description + " · " + codec);
     const label = element("label", null, "track-label");
     label.append(track.checkbox, info);
