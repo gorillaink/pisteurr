@@ -7,6 +7,12 @@ const filesList = byId("files");
 const sourceTitle = byId("source-title");
 const sourceMeta = byId("source-meta");
 const tracksPanel = byId("tracks");
+// Technical properties bar: mounted as the first child of the tracks panel,
+// between the file title block and the tracks list. Its content is filled on
+// demand from /api/probe (see renderProperties).
+const propertiesBar = element("div", null, "propsbar");
+propertiesBar.hidden = true;
+propertiesBar.setAttribute("aria-label", "Propriétés techniques");
 const outputForm = /** @type {HTMLFormElement | null} */ (byId("output-form"));
 const outputControls = /** @type {HTMLFieldSetElement | null} */ (byId("output-controls"));
 const outputName = /** @type {HTMLInputElement | null} */ (byId("output-name"));
@@ -88,18 +94,12 @@ function fileEntryPath(name) {
   return currentDirectory ? currentDirectory + "/" + name : name;
 }
 
+// The batch metadata endpoint only reports the file size. Resolution, codec and
+// dynamic range are heavy data fetched on demand for the selected file only
+// (see the technical properties bar rendered from /api/probe).
 function metadataLine(entry) {
   if (!entry) return "";
-  const sizeGB = entry.size
-    ? (entry.size / (1024 ** 3)).toFixed(2) + " GB"
-    : null;
-  const parts = [
-    entry.resolution,
-    entry.codec ? String(entry.codec).toUpperCase() : null,
-    entry.dynamic_range,
-    sizeGB,
-  ];
-  return parts.filter(Boolean).join(" · ");
+  return entry.size ? (entry.size / (1024 ** 3)).toFixed(2) + " GB" : null;
 }
 
 function languageName(value) {
@@ -123,6 +123,39 @@ function durationLabel(duration) {
   return parts.join(" ");
 }
 
+const codecLabels = {
+  avc1: "H.264", h264: "H.264", x264: "H.264",
+  hevc: "HEVC", h265: "HEVC", hvc1: "HEVC",
+  vp8: "VP8", vp9: "VP9", av1: "AV1",
+  mpeg2video: "MPEG-2", prores: "ProRes", dnxhd: "DNxHD",
+  xvid: "Xvid", divx: "DivX", theora: "Theora", h263: "H.263",
+  vc1: "VC-1", wmv3: "WMV", mjpeg: "MJPEG",
+};
+
+function codecLabel(codec) {
+  if (typeof codec !== "string") return null;
+  const key = codec.trim().toLowerCase();
+  if (!key) return null;
+  return Object.hasOwn(codecLabels, key) ? codecLabels[key] : key.toUpperCase();
+}
+
+// Build the technical badges from a full /api/probe inspection. The backend may
+// state resolution and dynamic range directly; otherwise the codec is read from
+// the first ordinary video track. Unknown values simply produce no badge.
+function technicalBadges(info) {
+  const badges = [];
+  const video = (info.streams || []).find(ordinaryVideo);
+  const text = (value) => typeof value === "string" && value.trim() ? value.trim() : null;
+  const resolution = text(info.resolution);
+  const dynamicRange = text(info.dynamic_range);
+  const codec = text(info.codec) || (video ? video.codec : null);
+  if (resolution) badges.push(resolution);
+  const codecText = codecLabel(codec);
+  if (codecText) badges.push(codecText);
+  if (dynamicRange) badges.push(dynamicRange);
+  return badges;
+}
+
 function showText(node, value) {
   if (node.textContent !== PisteurrI18n.t(value)) PisteurrI18n.setText(node, value);
   node.hidden = !value;
@@ -140,7 +173,9 @@ function renderFiles() {
     const icon = element("span", "▰", "fileicon");
     icon.setAttribute("aria-hidden", "true");
     const label = element("span");
-    label.append(element("span", name, "filename"), element("span", "Dossier", "filepath"));
+    const dirName = element("span", name, "filename");
+    dirName.title = name;
+    label.append(dirName, element("span", "Dossier", "filepath"));
     button.append(icon, label);
     button.addEventListener("click", () => loadFiles(path));
     return button;
@@ -154,7 +189,9 @@ function renderFiles() {
     const icon = element("span", "▤", "fileicon");
     icon.setAttribute("aria-hidden", "true");
     const label = element("span", null, "filelabel");
-    label.append(element("span", basename(path), "filename"));
+    const fileName = element("span", basename(path), "filename");
+    fileName.title = basename(path);
+    label.append(fileName);
     if (isVideoFile(name)) {
       const entry = fileMetadata.get(path);
       const meta = element("span", null, "filemeta");
@@ -323,6 +360,30 @@ async function loadFiles(path = currentDirectory) {
   }
 }
 
+function showPropertiesLoading() {
+  propertiesBar.replaceChildren(
+    element("span", null, "skeleton"),
+    element("span", null, "skeleton"),
+    element("span", null, "skeleton"),
+  );
+  propertiesBar.hidden = false;
+  propertiesBar.setAttribute("aria-busy", "true");
+  tracksPanel.replaceChildren(propertiesBar);
+}
+
+function renderProperties() {
+  const badges = technicalBadges(inspected);
+  propertiesBar.removeAttribute("aria-busy");
+  propertiesBar.replaceChildren(...badges.map((label) => element("span", label, "badge")));
+  propertiesBar.hidden = !badges.length;
+}
+
+function hideProperties() {
+  propertiesBar.removeAttribute("aria-busy");
+  propertiesBar.replaceChildren();
+  propertiesBar.hidden = true;
+}
+
 async function selectFile(path) {
   if (chosenPath === path && (inspected || probeRequest)) {
     sourceTitle.focus();
@@ -341,7 +402,7 @@ async function selectFile(path) {
   PisteurrI18n.setText(sourceMeta, path + " · Inspection en cours…");
   byId("back").hidden = false;
   byId("summary").hidden = true;
-  tracksPanel.replaceChildren();
+  showPropertiesLoading();
   outputControls.disabled = true;
   outputName.value = "";
   byId("output-directory").hidden = true;
@@ -367,12 +428,14 @@ async function selectFile(path) {
       : PisteurrI18n.t(inspected.publication_error || "Cette source se trouve hors des dossiers configurés pour publication."));
     byId("publication-issue").hidden = Boolean(inspected.publication_available);
     PisteurrI18n.setText(sourceMeta, path + " · " + durationLabel(inspected.duration));
+    renderProperties();
     renderTracks();
     renderSummary();
     outputControls.disabled = false;
     validate();
   } catch (error) {
     if (probeRequest !== controller || controller.signal.aborted) return;
+    hideProperties();
     PisteurrI18n.setText(sourceMeta, "Impossible d’inspecter « " + path + " ». " + error.message);
   } finally {
     if (probeRequest === controller) probeRequest = null;
@@ -577,7 +640,8 @@ function renderTracks() {
     if (!matching.length) section.append(element("p", "Aucune piste.", "small"));
     return section;
   });
-  tracksPanel.replaceChildren(...sections);
+  // The technical properties bar stays mounted above the tracks list.
+  tracksPanel.replaceChildren(propertiesBar, ...sections);
 }
 
 function disposeTrackPreviews() {

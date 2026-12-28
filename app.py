@@ -8,7 +8,6 @@ import re
 import stat
 import threading
 import uuid
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
@@ -17,10 +16,9 @@ from urllib.parse import parse_qs, urlsplit
 
 from media import (
     DIR_FLAGS, OUTPUT_FORMATS, MediaError, audio_excerpt, detect_audio_language,
-    directory_parts, light_probe, list_directory, open_publish_directory, open_source, probe,
+    directory_parts, list_directory, open_publish_directory, open_source, probe,
     publish_result, output_fingerprint, remux, source_parts, temporary_output,
 )
-from metadata_cache import MetadataCache
 
 WEB_ROOT = Path(__file__).resolve().parent / "web"
 ASSETS = {
@@ -32,8 +30,6 @@ ASSETS = {
 }
 MAX_BODY = 128 * 1024
 MAX_METADATA_PATHS = 200
-METADATA_WORKERS = 4
-METADATA_DB = os.environ.get("PISTE_METADATA_DB", "/work/metadata-cache.sqlite3")
 LOCAL_HOST = re.compile(r"(localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?", re.IGNORECASE)
 JOB_ROUTE = re.compile(r"/api/jobs/([a-f0-9]{32})")
 
@@ -208,7 +204,7 @@ def output_error(error):
 
 
 class Application:
-    def __init__(self, source_root, publish_root, temp_root, publish_prefixes, metadata_db=None):
+    def __init__(self, source_root, publish_root, temp_root, publish_prefixes):
         self.source_root = source_root
         self.publish_root = publish_root
         self.temp_root = temp_root
@@ -244,70 +240,33 @@ class Application:
         self._lock = threading.Lock()
         self._jobs = {}
         self._active = False
-        # The SQLite cache opens and creates its schema automatically on first use,
-        # so constructing the application never touches the disk outside the container.
-        self._metadata_db = Path(metadata_db or METADATA_DB)
-        self._metadata_cache = None
-        self._metadata_cache_lock = threading.Lock()
-        self._metadata_pool = ThreadPoolExecutor(
-            max_workers=METADATA_WORKERS, thread_name_prefix="metadata"
-        )
-
-    def _cache(self):
-        cache = self._metadata_cache
-        if cache is None:
-            with self._metadata_cache_lock:
-                if self._metadata_cache is None:
-                    self._metadata_cache = MetadataCache(self._metadata_db)
-                cache = self._metadata_cache
-        return cache
 
     def files(self, path=""):
         return list_directory(self.source_root, path)
 
-    def _probe_metadata(self, path):
-        """Read light metadata for one file and refresh the cache with what was found."""
-        absolute = os.path.join(self.source_root, path)
+    def _stat_size(self, path):
+        """Return the on-disk size of one regular file, or None when unavailable."""
         try:
-            info = os.stat(absolute, follow_symlinks=False)
+            info = os.stat(os.path.join(self.source_root, path), follow_symlinks=False)
             if not stat.S_ISREG(info.st_mode):
-                return path, None
-            with open_source(self.source_root, path) as fd:
-                result = light_probe(path, fd)
-        except (MediaError, OSError):
+                return None
+        except OSError:
             # Missing or unreadable files stay unknown; the browser retries later.
-            return path, None
-        # Cache the outcome even when everything is unknown, so a broken file is
-        # not re-probed on every batch until its mtime or size changes.
-        self._cache().put(
-            absolute, mtime_ns=info.st_mtime_ns, size=info.st_size, **result
-        )
-        result["size"] = info.st_size
-        return path, result
+            return None
+        return info.st_size
 
     def files_metadata(self, paths):
-        """Return cached display metadata, probing only the missing or stale entries."""
-        # The cache is keyed on absolute paths so its mtime and size checks match the disk.
-        absolute = {path: os.path.join(self.source_root, path) for path in paths}
-        cached = self._cache().get_many([absolute[path] for path in paths])
+        """Return light display metadata (path and size) without probing the files.
+
+        Heavy metadata (resolution, codec, dynamic range) is fetched individually
+        by the frontend through /api/probe, so this batch endpoint only reports
+        what a cheap stat call can answer.
+        """
         results = {}
         for path in paths:
-            hit = cached.get(absolute[path])
-            if hit is not None:
-                results[path] = {
-                    "path": path,
-                    "size": hit.size,
-                    "resolution": hit.resolution,
-                    "codec": hit.codec,
-                    "dynamic_range": hit.dynamic_range,
-                }
-        missing = [path for path in paths if path not in results]
-        if missing:
-            futures = [self._metadata_pool.submit(self._probe_metadata, path) for path in missing]
-            for future in futures:
-                path, result = future.result()
-                if result is not None:
-                    results[path] = {"path": path, **result}
+            size = self._stat_size(path)
+            if size is not None:
+                results[path] = {"path": path, "size": size}
         return {"metadata": [results[path] for path in paths if path in results]}
 
     def inspect(self, path):
